@@ -66,7 +66,7 @@
 <body>
 @php
     $bookingConfirmation = str_starts_with($invoice->invoice_no, 'DEMO-');
-    $displayNumber = $bookingConfirmation ? 'AUREL-HD-'.str_pad((string)$booking->id,6,'0',STR_PAD_LEFT) : $invoice->invoice_no;
+    $displayNumber = $bookingConfirmation ? 'ANGEL-HD-'.str_pad((string)$booking->id,6,'0',STR_PAD_LEFT) : $invoice->invoice_no;
 @endphp
 
 {{-- ── HEADER ── --}}
@@ -143,6 +143,8 @@
                 <td>{{ $br->roomType->name }}<br>{{ \Carbon\Carbon::parse($night['date'])->format('d/m/Y') }}
                     @if($night['base_price'] !== null && $night['surcharge'] !== null)
                     <br><span style="color:#64748b;font-size:10px;">Giá cơ bản {{ number_format($night['base_price'], 0, ',', '.') }} ₫<br>Phụ thu +{{ number_format($night['surcharge'], 0, ',', '.') }} ₫</span>
+                    @elseif($night['source'] === 'sale' && !empty($night['label']))
+                    <br><span style="color:#b91c1c;font-size:10px;">{{ $night['label'] }}</span>
                     @endif
                 </td>
                 <td>{{ $br->quantity }}</td>

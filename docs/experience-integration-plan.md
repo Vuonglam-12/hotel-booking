@@ -12,13 +12,13 @@ Dùng lại `/admin/experiences`, `/trai-nghiem`, `/trai-nghiem/{slug}` và các
 - **Điểm cần hướng dẫn:** “Đang hoạt động” là dữ liệu dùng chung với AI; để chỉ ẩn trên Customer có thể bỏ chọn xuất bản. Bản nháp không tự hiện trên website; mã địa phương và nguồn thông tin là điều kiện xác minh.
 - Không phát hiện lỗi mới cần sửa trong phần code đã rà soát. Không bỏ điều kiện xác minh để công bố dữ liệu cũ sai địa phương.
 
-Bằng chứng kiểm thử **đã có**, không phải lượt chạy mới: [báo cáo CRUD](experience-crud-completion.md), [JSON kiểm thử](validation/experience-crud-completion.json): **MySQL 8.0.30 — 6 tests / 134 assertions, Chrome trên cùng MySQL — 20 nhóm PASS**. Bảy file UI/test trong danh sách hash vẫn khớp; không chạy lại các chức năng đã PASS.
+Bằng chứng kiểm thử **đã có**, không phải lượt chạy mới: [báo cáo CRUD](experience-crud-completion.md), [JSON kiểm thử](validation/experiences/experience-crud-completion.json): **MySQL 8.0.30 — 6 tests / 134 assertions, Chrome trên cùng MySQL — 20 nhóm PASS**. Bảy file UI/test trong danh sách hash vẫn khớp; không chạy lại các chức năng đã PASS.
 
 File đối chiếu giao diện/logic: `resources/views/admin/experiences.blade.php`, `resources/views/admin/partials/experiences-script.blade.php`, `resources/views/experiences/index.blade.php`, `show.blade.php`, `styles.blade.php`, `app/Services/Admin/AttractionService.php`, `app/Services/ExperienceCatalogService.php`, `app/Http/Requests/SaveAttractionRequest.php`, `app/Support/ExperienceSchema.php` và `LocationIdentity.php`.
 
 ## 2. Đối chiếu địa phương đã xác minh trong Phase 5C.1
 
-Nguồn: [khảo sát READ-ONLY](catalog-live-readonly-phase5c1.md), [JSON ngày 25/10](validation/catalog-live-readonly-phase5c1-2026-10-25.json), [47 dòng CSV](validation/attraction-live-location-review-phase5c1.csv). Mốc đọc nguồn: **25/10/2026 12:12:01 +07:00**. Đây là dữ liệu đã ghi nhận ở 5C.1, **không phải xác nhận trạng thái main mới trong lượt này**.
+Nguồn: [khảo sát READ-ONLY](catalog-live-readonly-phase5c1.md), [JSON ngày 25/10](validation/catalog/catalog-live-readonly-phase5c1-2026-10-25.json), [47 dòng CSV](validation/catalog/attraction-live-location-review-phase5c1.csv). Mốc đọc nguồn: **25/10/2026 12:12:01 +07:00**. Đây là dữ liệu đã ghi nhận ở 5C.1, **không phải xác nhận trạng thái main mới trong lượt này**.
 
 Trong bằng chứng có **8 location, 47 attraction, 24 hotel**, không có orphan location được phát hiện. Đã đối chiếu đủ 47 tên + loại + ID + quan hệ với snapshot và 47 dòng seeder bằng thao tác đọc file; 20 khớp, 27 lệch. Việc đọc source seeder không chạy seeder.
 
@@ -71,7 +71,7 @@ Các mã trên là định danh nội bộ, không phải mã hành chính. Gán
 
 **Dấu *:** ID **7, 8, 16, 17, 25, 26** là sáu row loại `hotel` trong bảng `attraction`, không phải ID của bảng `hotel`. **Giữ nguyên toàn bộ dữ liệu và quan hệ hiện tại của sáu row này**, không áp dụng địa phương nguồn ở cột cuối. Chúng không hiển thị thành Trải nghiệm. Các quan hệ khác nguồn còn tồn tại theo quyết định giữ legacy; không kết luận cả 47 dòng đã đúng địa lý.
 
-**Phạm vi đã chốt để chuẩn bị thực thi sau phê duyệt riêng:** ID **1–6, 9: 2→1**; **10–15, 18: 3→2**; **19–24, 27: 4→7**. Mỗi nhóm 7 dòng, tổng 21. [Manifest 21 dòng có tên/loại/quan hệ cũ và mới](validation/experience-mapping-21-plan.csv) chỉ là kế hoạch chưa chạy. ID **28–47** khớp Phú Quốc, giữ nguyên cả 20 dòng. Không xóa/tạo lại attraction, đổi ID, đổi tên location, sửa bảng hotel hoặc chạy lại seed để chữa mapping.
+**Phạm vi đã chốt để chuẩn bị thực thi sau phê duyệt riêng:** ID **1–6, 9: 2→1**; **10–15, 18: 3→2**; **19–24, 27: 4→7**. Mỗi nhóm 7 dòng, tổng 21. [Manifest 21 dòng có tên/loại/quan hệ cũ và mới](validation/experiences/experience-mapping-21-plan.csv) chỉ là kế hoạch chưa chạy. ID **28–47** khớp Phú Quốc, giữ nguyên cả 20 dòng. Không xóa/tạo lại attraction, đổi ID, đổi tên location, sửa bảng hotel hoặc chạy lại seed để chữa mapping.
 
 Trước mỗi sửa phải khớp ID + tên + item_type + location cũ với manifest; dừng khi có drift. Chỉ cập nhật `location_id` của 21 dòng trong một transaction riêng, kiểm tra đủ 21 thay đổi rồi mới commit; không ghép transaction DDL vào bước này. Giữ mọi trường còn lại, không tự xác minh/xuất bản. Sửa `location_id` vẫn ảnh hưởng dữ liệu dùng chung dù không sửa code AI. Chưa tạo hoặc chạy công cụ UPDATE trên main.
 

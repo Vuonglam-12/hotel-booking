@@ -81,6 +81,11 @@
 
         // Keep the fixed header and page offset in sync with wrapped labels and disclosures.
         new ResizeObserver(measureHeader).observe(header);
+        // On narrow screens, keep the selected service visible in the horizontal navigation.
+        const currentService = experiences.querySelector('[aria-current="page"]');
+        if (currentService) {
+            experiences.scrollLeft = Math.max(0, currentService.offsetLeft - (experiences.clientWidth - currentService.offsetWidth) / 2);
+        }
         searchPanel.addEventListener('focusin', () => {
             closeNavigationMenus();
             closeMobileMenu();
@@ -232,13 +237,13 @@
                 return;
             }
 
-            if (HolidayVietSearch.closeSuggestions()) {
+            if (window.HolidayVietSearch?.closeSuggestions()) {
                 document.getElementById('searchInput').focus({ preventScroll: true });
                 event.preventDefault();
                 event.stopImmediatePropagation();
                 return;
             }
-            if (HolidayVietSearch.closePanels?.(true)) {
+            if (window.HolidayVietSearch?.closePanels?.(true)) {
                 event.preventDefault();
                 event.stopImmediatePropagation();
                 return;
@@ -247,7 +252,7 @@
                 || (searchPanel.contains(document.activeElement) && document.getElementById('searchInput'));
             if (!focusTarget) return;
             searchExpanded = false;
-            HolidayVietSearch.closeSuggestions();
+            window.HolidayVietSearch?.closeSuggestions();
             if (searchPanel.contains(document.activeElement)) document.activeElement.blur();
             updateHeader();
             requestAnimationFrame(() => focusTarget.focus());

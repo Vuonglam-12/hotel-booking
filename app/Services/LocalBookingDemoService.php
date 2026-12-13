@@ -35,11 +35,16 @@ final class LocalBookingDemoService
             'request_key'=>['required','string','min:16','max:64','regex:/^[a-zA-Z0-9_-]+$/D'],
             'payment_method'=>'sometimes|in:demo',
             'quote_hash'=>'sometimes|nullable|string|size:64',
+            'promo_code'=>'sometimes|nullable|string|max:30',
+            'promo_discount'=>['sometimes','nullable','regex:/^\d{1,10}(?:\.\d{1,2})?$/D'],
         ])->validate();
         foreach(['hotel_id','room_type_id','quantity','num_guests'] as $key)$data[$key]=(int)$data[$key];
         $data['room_id']=isset($data['room_id'])?(int)$data['room_id']:null;
+        $promoCode=PromotionService::normalize($data['promo_code']??null);$shownDiscount=$data['promo_discount']??null;
+        unset($data['promo_code'],$data['promo_discount']);
+        if($promoCode!=='')$data['promo_code']=$promoCode;
         $requestHash=hash('sha256',json_encode(\Illuminate\Support\Arr::except($data,['request_key','payment_method','quote_hash']),JSON_THROW_ON_ERROR));
-        return $db->transaction(function()use($db,$customer,$data,$requestHash){
+        return $db->transaction(function()use($db,$customer,$data,$requestHash,$shownDiscount){
             // All creations for one account serialize, including requests to different hotels.
             abort_unless($db->table('customer')->where('id',$customer)->lockForUpdate()->first(),401);
             $hotel=$db->table('hotel')->where('id',$data['hotel_id'])->lockForUpdate()->first();
@@ -62,11 +67,18 @@ final class LocalBookingDemoService
             $pricing=app(RoomPricingService::class);
             $quote=$pricing->quote($hotel->id,$type->id,$data['check_in'],$data['check_out'],$data['quantity']);
             abort_if(!empty($data['quote_hash'])&&!hash_equals($quote['quote_hash'],$data['quote_hash']),409,'Giá phòng đã thay đổi. Vui lòng xem lại giá từng đêm trước khi đặt.');
-            $total=$quote['total_price'];$now=$this->epoch($db);$minutes=max(1,(int)config('booking-demo.hold_minutes',10));
+            $total=$quote['total_price'];$now=$this->epoch($db);$minutes=\App\Support\SiteSettings::holdMinutes();
+            $promotion=null;
+            if(isset($data['promo_code'])){
+                $promotion=app(PromotionService::class)->apply($db,$data['promo_code'],$total,$customer,true,(int)$hotel->id);
+                abort_if($shownDiscount!==null&&$this->money($shownDiscount)!==$this->money($promotion['discount_amount']),409,'Mức giảm đã thay đổi. Vui lòng bấm Áp dụng lại mã giảm giá.');
+                $total=$promotion['total_price'];
+            }
             $id=$db->table('booking')->insertGetId(['customer_id'=>$customer,'hotel_id'=>$hotel->id,'check_in'=>$data['check_in'],'check_out'=>$data['check_out'],'num_guests'=>$data['num_guests'],'total_price'=>$total,'status'=>'pending','expires_at'=>DB::raw('DATE_ADD(CURRENT_TIMESTAMP, INTERVAL '.$minutes.' MINUTE)'),'created_at'=>DB::raw('CURRENT_TIMESTAMP'),'special_request'=>$data['special_request']??null]);
             $lineId=$db->table('booking_room')->insertGetId(['booking_id'=>$id,'room_type_id'=>$type->id,'room_id'=>$data['room_id'],'quantity'=>$data['quantity'],'nights'=>$nights,'price_at_booking'=>$quote['average_nightly_price']]);
             $pricing->saveSnapshot($lineId,$quote);
             $db->table('booking_demo')->insert(['booking_id'=>$id,'customer_id'=>$customer,'request_key'=>$data['request_key'],'request_hash'=>$requestHash,'room_name'=>$type->name,'expires_at_epoch'=>$now+$minutes*60,'created_at_epoch'=>$now]);
+            if($promotion)app(PromotionService::class)->attach($db,$id,$promotion);
             $this->newPayment($db,$id,$total);return ['booking_id'=>$id,'duplicate'=>false,'demo'=>true];
         },3);
     }
@@ -196,6 +208,7 @@ final class LocalBookingDemoService
             $line=$db->table('booking_room')->where('booking_id',$b->id)->sole();$booking=(array)$b;
             $booking['check_in']=substr($b->check_in,0,10);$booking['check_out']=substr($b->check_out,0,10);
             $booking['nightly_rates']=app(RoomPricingService::class)->snapshot((int)$line->id);
+            $booking['promotion']=app(PromotionService::class)->forBooking((int)$b->id,$db);
             $booking['summary']=['hotel'=>$db->table('hotel')->where('id',$b->hotel_id)->value('name'),'lines'=>[['name'=>$m->room_name,'quantity'=>(int)$line->quantity,'nights'=>(int)$line->nights,'unit_price'=>$line->price_at_booking,'nightly_rates'=>$booking['nightly_rates']]]];
             $events=$db->table('booking_demo_event as e')->join('payment as p','p.id','=','e.payment_id')->where('e.booking_id',$b->id)
                 ->where('e.outcome','!=','late_success')->orderBy('e.id')->get(['e.outcome','p.transaction_id as merchant_ref','p.amount','e.created_at_epoch']);

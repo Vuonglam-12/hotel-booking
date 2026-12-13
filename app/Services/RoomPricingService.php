@@ -42,6 +42,7 @@ final class RoomPricingService
                 ? DB::table('hotel_room_rate')->where('hotel_id', $hotelId)->where('room_type_id', $typeId)
                     ->where('start_date', '<', $checkOut)->where('end_date', '>=', $checkIn)->orderBy('id')->lockForUpdate()->get()
                 : collect();
+            $sale = app(HotelSaleService::class)->forHotel($hotelId);
             $nightly = [];
             $sum = 0;
             for ($i = 0; $i < $nights; $i++) {
@@ -57,14 +58,23 @@ final class RoomPricingService
                 $mode = $rate ? ($rate->amount_mode ?? 'replacement') : 'surcharge';
                 $surcharge = $rate && $mode === 'surcharge' ? $this->cents((string) $rate->price, true) : 0;
                 $price = $rate && $mode === 'replacement' ? $this->cents((string) $rate->price) : $baseCents + $surcharge;
+                $night = ['date' => $date, 'unit_price' => $this->decimal($price), 'source' => $rate?->kind ?? 'base',
+                    'rate_id' => $rate ? (int) $rate->id : null, 'label' => $rate?->label,
+                    'amount_mode' => $mode, 'base_price' => $mode === 'surcharge' ? $this->decimal($baseCents) : null,
+                    'surcharge' => $mode === 'surcharge' ? $this->decimal($surcharge) : null];
+                // Đêm nằm trong đợt giảm giá: giảm trên giá của đêm đó (đã gồm phụ thu nếu có).
+                if ($sale && $sale->starts_on <= $date && $sale->ends_on >= $date) {
+                    $original = $price;
+                    $price = HotelSaleService::discounted($original, (int) $sale->percent);
+                    $night = array_merge($night, ['unit_price' => $this->decimal($price), 'source' => 'sale', 'amount_mode' => null,
+                        'base_price' => null, 'surcharge' => null, 'sale_percent' => (int) $sale->percent, 'original_price' => $this->decimal($original),
+                        'label' => 'Giảm ' . (int) $sale->percent . '% · giá gốc ' . number_format($original / 100, 0, ',', '.') . ' ₫']);
+                }
                 $sum += $price;
                 if ($sum > intdiv(self::MAX_CENTS, $quantity)) {
                     throw ValidationException::withMessages(['total_price' => 'Tổng tiền vượt giới hạn lưu trữ.']);
                 }
-                $nightly[] = ['date' => $date, 'unit_price' => $this->decimal($price), 'source' => $rate?->kind ?? 'base',
-                    'rate_id' => $rate ? (int) $rate->id : null, 'label' => $rate?->label,
-                    'amount_mode' => $mode, 'base_price' => $mode === 'surcharge' ? $this->decimal($baseCents) : null,
-                    'surcharge' => $mode === 'surcharge' ? $this->decimal($surcharge) : null];
+                $nightly[] = $night;
             }
             $quote = ['currency' => 'VND', 'nightly_rates' => $nightly, 'nights' => $nights, 'quantity' => $quantity,
                 'unit_total' => $this->decimal($sum), 'room_subtotal' => $this->decimal($sum * $quantity), 'total_price' => $this->decimal($sum * $quantity),

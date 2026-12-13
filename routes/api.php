@@ -14,6 +14,8 @@ use App\Http\Controllers\AuthAdminController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\NotificationController;
 
+require __DIR__.'/flights-api.php';
+
 // ==========================================
 // PUBLIC — không cần đăng nhập
 // ==========================================
@@ -37,6 +39,8 @@ Route::prefix('hotels')->group(function () {
 });
 
 Route::get('/locations', [HotelController::class, 'locations']);
+// Giới hạn tần suất để không dò mã hàng loạt.
+Route::post('/promotions/preview', [\App\Http\Controllers\PromotionController::class, 'preview'])->middleware('throttle:30,1');
 Route::prefix('guides')->controller(\App\Http\Controllers\GuideController::class)->group(function () {
     Route::get('/', 'listing');
     Route::get('/{slug}', 'detail')->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*');
@@ -139,6 +143,30 @@ Route::prefix('admin')->group(function () {
         Route::delete('/attractions/{id}', [\App\Http\Controllers\Admin\AttractionController::class, 'destroy'])->whereNumber('id');
         Route::put('/attractions/{id}/toggle', [\App\Http\Controllers\Admin\AttractionController::class, 'toggle'])->whereNumber('id');
         Route::post('/attractions/{id}/restore', [\App\Http\Controllers\Admin\AttractionController::class, 'restore'])->whereNumber('id');
+
+        // Giá ưu đãi theo khách sạn
+        Route::prefix('hotel-sales')->controller(\App\Http\Controllers\Admin\HotelSaleController::class)->group(function () {
+            Route::get('/', 'index');
+            Route::post('/', 'store');
+            Route::delete('/{id}', 'destroy')->whereNumber('id');
+        });
+
+        // Mã giảm giá
+        Route::prefix('promotions')->controller(\App\Http\Controllers\Admin\PromotionController::class)->group(function () {
+            Route::get('/', 'index');
+            Route::post('/', 'store');
+            Route::put('/{id}', 'update')->whereNumber('id');
+            Route::put('/{id}/toggle', 'toggle')->whereNumber('id');
+        });
+
+        // Cài đặt
+        Route::prefix('settings')->controller(\App\Http\Controllers\Admin\SettingsController::class)->group(function () {
+            Route::get('/', 'show');
+            Route::post('/bank', 'bank');
+            Route::put('/booking', 'booking');
+            Route::put('/banner', 'banner');
+            Route::put('/password', 'password');
+        });
 
         // Báo cáo doanh thu
         Route::get('/revenue', [AdminController::class, 'revenue']);

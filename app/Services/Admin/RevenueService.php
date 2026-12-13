@@ -19,7 +19,6 @@ class RevenueService
             'period' => 'sometimes|required|in:today,7days,30days,month,year,custom',
             'date_from' => 'required_if:period,custom|nullable|date_format:Y-m-d',
             'date_to' => 'required_if:period,custom|nullable|date_format:Y-m-d|after_or_equal:date_from',
-            'payment_scope' => 'sometimes|required|in:real,demo',
             'page' => 'sometimes|required|integer|min:1',
         ], [
             'period.in' => 'Kỳ báo cáo không hợp lệ.',
@@ -28,19 +27,17 @@ class RevenueService
             'date_from.date_format' => 'Ngày bắt đầu phải có định dạng năm-tháng-ngày.',
             'date_to.date_format' => 'Ngày kết thúc phải có định dạng năm-tháng-ngày.',
             'date_to.after_or_equal' => 'Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.',
-            'payment_scope.in' => 'Nguồn thanh toán không hợp lệ.',
             'page.min' => 'Trang giao dịch phải từ 1 trở lên.',
         ])->validate();
         [$start, $end] = $this->range($data);
-        $scope = $data['payment_scope'] ?? 'real';
         $legacySummary = $input === [];
 
         // Every panel reads the same snapshot. Reporting never changes bookings or payments.
-        return DB::transaction(function () use ($data, $start, $end, $scope, $legacySummary) {
+        return DB::transaction(function () use ($data, $start, $end, $legacySummary) {
             $offset = (int) DB::selectOne('SELECT TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(), NOW()) AS offset_seconds')->offset_seconds;
             $shift = $start->getOffset() - $offset;
             $localDate = 'DATE_ADD(p.paid_at, INTERVAL ' . $shift . ' SECOND)';
-            $base = $this->payments($scope)
+            $base = $this->payments()
                 ->where('p.paid_at', '>=', $start->utc()->addSeconds($offset)->format('Y-m-d H:i:s'))
                 ->where('p.paid_at', '<', $end->addDay()->utc()->addSeconds($offset)->format('Y-m-d H:i:s'));
             $totals = (clone $base)->selectRaw('COALESCE(SUM(p.amount), 0) AS amount, COUNT(*) AS transactions, COUNT(DISTINCT b.hotel_id) AS hotels')->first();
@@ -79,14 +76,13 @@ class RevenueService
 
             return [
                 'period' => ['key' => $data['period'] ?? 'year', 'date_from' => $start->toDateString(), 'date_to' => $end->toDateString(),
-                    'label' => $start->format('d/m/Y') . ' – ' . $end->format('d/m/Y'), 'timezone' => self::TIMEZONE,
-                    'payment_scope' => $scope, 'scope_label' => $scope === 'demo' ? 'Thanh toán DEMO' : 'Thanh toán thực tế'],
+                    'label' => $start->format('d/m/Y') . ' – ' . $end->format('d/m/Y'), 'timezone' => self::TIMEZONE],
                 'currency' => 'VND', 'generated_at' => CarbonImmutable::now(self::TIMEZONE)->toIso8601String(),
                 'total_revenue' => $this->money($totals->amount), 'total_transactions' => (int) $totals->transactions, 'hotel_count' => (int) $totals->hotels,
                 'last_month_revenue' => $lastMonth['total'], 'last_month_label' => $lastMonth['label'],
                 // The customer sidebar's existing no-filter call expects months with actual receipts.
                 'monthly_revenue' => $legacySummary ? array_values(array_filter($monthly, fn ($month) => $month['count'] > 0)) : $monthly,
-                'series' => $series, 'group_by' => $daily ? 'day' : 'month',
+                'series' => $series, 'group_by' => $daily ? 'day' : 'month', 'report' => $this->report($base, $localDate, $daily),
                 'top_hotels' => $top, 'payment_methods' => $methods, 'room_types' => $this->roomTypes($base), 'services' => $this->services($base),
                 'transactions' => ['data' => $transactions->items(), 'current_page' => $transactions->currentPage(),
                     'last_page' => $transactions->lastPage(), 'total' => $transactions->total(), 'from' => $transactions->firstItem(), 'to' => $transactions->lastItem()],
@@ -106,35 +102,43 @@ class RevenueService
         return [$from, $to];
     }
 
-    private function payments(string $scope): Builder
+    private function payments(): Builder
     {
         $query = DB::table('payment as p')->join('booking as b', 'b.id', '=', 'p.booking_id')->join('hotel as h', 'h.id', '=', 'b.hotel_id')
             ->where('p.payment_status', 'success')->whereNotNull('p.paid_at')->where('p.amount', '>', 0)
             ->whereIn('b.status', ['confirmed', 'completed'])->whereColumn('p.amount', 'b.total_price');
-        $this->paymentScope($query, $scope, 'p');
         // Deduplicate across all dates, not only inside this report's period.
-        return $query->whereNotExists(function (Builder $other) use ($scope) {
+        return $query->whereNotExists(function (Builder $other) {
             $other->selectRaw('1')->from('payment as earlier')->whereColumn('earlier.booking_id', 'p.booking_id')
                 ->where('earlier.payment_status', 'success')->whereNotNull('earlier.paid_at')->whereColumn('earlier.amount', 'b.total_price')
                 ->where(fn ($q) => $q->whereColumn('earlier.paid_at', '<', 'p.paid_at')
                     ->orWhere(fn ($same) => $same->whereColumn('earlier.paid_at', 'p.paid_at')->whereColumn('earlier.id', '<', 'p.id')));
-            $this->paymentScope($other, $scope, 'earlier');
         });
     }
 
-    private function paymentScope(Builder $query, string $scope, string $alias): void
+    /** Bảng báo cáo theo ngày/tháng và theo khách sạn. Thực thu = tiền trước giảm − tiền mã giảm giá. */
+    private function report(Builder $base, string $localDate, bool $daily): array
     {
-        $hasDemoBookings = Schema::hasTable('booking_demo');
-        $query->where(function (Builder $match) use ($scope, $alias, $hasDemoBookings) {
-            if ($scope === 'demo') {
-                $match->where($alias . '.payment_method', 'demo')->orWhere($alias . '.transaction_id', 'like', 'DEMO%');
-                if ($hasDemoBookings) $match->orWhereExists(fn ($q) => $q->selectRaw('1')->from('booking_demo as demo_scope')->whereColumn('demo_scope.booking_id', $alias . '.booking_id'));
-            } else {
-                $match->where(fn ($q) => $q->whereNull($alias . '.payment_method')->orWhere($alias . '.payment_method', '!=', 'demo'))
-                    ->where(fn ($q) => $q->whereNull($alias . '.transaction_id')->orWhere($alias . '.transaction_id', 'not like', 'DEMO%'));
-                if ($hasDemoBookings) $match->whereNotExists(fn ($q) => $q->selectRaw('1')->from('booking_demo as demo_scope')->whereColumn('demo_scope.booking_id', $alias . '.booking_id'));
-            }
-        });
+        $query = clone $base;
+        $discount = '0';
+        if (Schema::hasTable('booking_promotion')) {
+            $query->leftJoin('booking_promotion as bp', 'bp.booking_id', '=', 'b.id');
+            $discount = 'COALESCE(bp.discount_amount, 0)';
+        }
+        $sums = "COUNT(*) AS count, COALESCE(SUM(p.amount + $discount), 0) AS gross, COALESCE(SUM($discount), 0) AS discount, COALESCE(SUM(p.amount), 0) AS total";
+        $row = fn (string $key, string $label, object $value) => ['key' => $key, 'label' => $label, 'count' => (int) $value->count,
+            'gross' => $this->money($value->gross), 'discount' => $this->money($value->discount), 'total' => $this->money($value->total)];
+
+        // Chỉ liệt kê ngày/tháng và khách sạn có doanh thu.
+        $format = $daily ? '%Y-%m-%d' : '%Y-%m';
+        $periods = (clone $query)->selectRaw("DATE_FORMAT($localDate, '$format') AS bucket, $sums")
+            ->groupBy('bucket')->orderBy('bucket')->get()
+            ->map(fn ($value) => $row($value->bucket, implode('/', array_reverse(explode('-', $value->bucket))), $value));
+        $hotels = (clone $query)->selectRaw("h.id, h.name, $sums")->groupBy('h.id', 'h.name')->orderByDesc('total')->orderBy('h.id')->get()
+            ->map(fn ($value) => $row((string) $value->id, $value->name, $value));
+
+        return ['by_period' => $periods->all(), 'by_hotel' => $hotels->all(),
+            'totals' => $row('total', 'Tổng cộng', (clone $query)->selectRaw($sums)->first())];
     }
 
     private function roomTypes(Builder $base): array

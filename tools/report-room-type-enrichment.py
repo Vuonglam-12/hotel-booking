@@ -71,7 +71,7 @@ for hotel in BEFORE['hotels']:
         'retained_unmatched_names':'; '.join(unmatched),'note':notes.get(h,''),
         'reviewed_source_categories':len(records)})
 
-out=ROOT/'docs/validation/room-type-enrichment-2026-10-31.csv'
+out=ROOT/'docs/validation/rooms/room-type-enrichment-2026-10-31.csv'
 out.parent.mkdir(parents=True,exist_ok=True)
 with out.open('w',encoding='utf-8-sig',newline='') as f:
     writer=csv.DictWriter(f,fieldnames=list(rows[0]));writer.writeheader();writer.writerows(rows)
@@ -113,7 +113,7 @@ f"- Đọc API Customer qua controller cho đủ 40 khách sạn, có ngày 15�
 '- Sau đợt đầu có thay đổi phát sinh ngoài importer: `hotel_room_type` ID 157 (Regent, RoomType 64) đổi giường, có dòng `hotel_room_rate` ID 1 cho khách sạn 61 và bảng token thay đổi trạng thái sử dụng. Không đọc/in nội dung token. Đợt bổ sung lấy backup mới, giữ nguyên các thay đổi này; bằng chứng đối chiếu trong `post-import-drift.json`. Không phục hồi đè dữ liệu hoạt động mới để ép khớp snapshot cũ.','',
 '## Tệp và chạy lại','',
 '- Manifest dữ liệu không chứa credentials: [`database/data/verified-room-types-2026-10-31.json`](../database/data/verified-room-types-2026-10-31.json).',
-'- Bảng đầy đủ/các tên cũ chưa khớp: [`validation/room-type-enrichment-2026-10-31.csv`](validation/room-type-enrichment-2026-10-31.csv).',
+'- Bảng đầy đủ/các tên cũ chưa khớp: [`validation/rooms/room-type-enrichment-2026-10-31.csv`](validation/rooms/room-type-enrichment-2026-10-31.csv).',
 '- Schema dữ liệu bổ sung: migration `2026_10_31_000004_allow_verified_room_catalog_without_rates` chỉ cho phép thông tin chưa biết để NULL, thêm diện tích và bảng bằng chứng; không kích hoạt V2.',
 '- Importer `tools/import-verified-room-types.php` yêu cầu backup đã phục hồi kiểm tra, manifest trùng với lần diễn tập và trạng thái DB đúng baseline. `--apply=<verified-backup.json>` tự trả kết quả không đổi nếu manifest và trạng thái đã khớp bản ghi chính; `--verify=<verified-backup.json>` chỉ xác minh.',
 '- Bằng chứng HTML/hash, ảnh xem nhanh, backup và báo cáo trước/diễn tập/sau được lưu riêng trong `storage/app/private`; không chép credentials vào dữ liệu công khai hay Git. Không đụng Google Sheet.','']

@@ -14,7 +14,7 @@ class RevenueController extends Controller
     public function index(Request $request): JsonResponse
     {
         return response()->json($this->service->getSummary($request->only([
-            'period', 'date_from', 'date_to', 'payment_scope', 'page',
+            'period', 'date_from', 'date_to', 'page',
         ])))->header('Cache-Control', 'no-store');
     }
 }

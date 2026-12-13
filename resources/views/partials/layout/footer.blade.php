@@ -9,9 +9,11 @@
                 <h2>Khám phá</h2>
                 <ul>
                     <li><a href="{{ route('home') }}">Khách sạn</a></li>
+                    <li><a href="{{ route('flights.index') }}">Chuyến bay</a></li>
+                    <li><a href="{{ route('car-rentals.index') }}">Thuê xe</a></li>
                     <li><a href="{{ route('home', ['city' => 'Hà Nội']) }}">Hà Nội</a></li>
                     <li><a href="{{ route('home', ['city' => 'Đà Nẵng']) }}">Đà Nẵng</a></li>
-                    <li><a href="{{ route('deals') }}">Ưu đãi</a></li>
+                    <li><a href="{{ route('offers.index') }}">Ưu đãi</a></li>
                 </ul>
             </div>
             <div>

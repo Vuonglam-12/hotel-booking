@@ -1,0 +1,197 @@
+/* Vé máy bay phía khách: trang tìm vé, đơn của tôi và trang thanh toán. */
+
+/* Nút dùng chung */
+.fl-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:9px 18px; border:1px solid #d1d5db; border-radius:10px; background:#fff; color:#111827; font-family:inherit; font-size:14px; font-weight:600; line-height:1.4; text-decoration:none; cursor:pointer; transition:background-color .15s,border-color .15s; }
+.fl-btn:hover:not(:disabled) { border-color:#2563eb; color:#2563eb; }
+.fl-btn--primary { border-color:#2563eb; background:#2563eb; color:#fff; }
+.fl-btn--primary:hover:not(:disabled) { border-color:#1d4ed8; background:#1d4ed8; color:#fff; }
+.fl-btn--chosen { border-color:#2563eb; background:#eff6ff; color:#1d4ed8; }
+.fl-btn--danger { border-color:#fecaca; color:#b91c1c; }
+.fl-btn--danger:hover:not(:disabled) { border-color:#dc2626; color:#b91c1c; background:#fef2f2; }
+.fl-btn--block { width:100%; min-height:48px; }
+.fl-btn:disabled { opacity:.5; cursor:not-allowed; }
+.fl-muted { color:#64748b; font-size:13px; line-height:1.6; }
+.fl-muted a { color:#2563eb; text-decoration:underline; }
+
+/* Đầu trang và khung tìm kiếm */
+.transport-flights { padding-bottom:48px; }
+.transport-flights:has(.fl-bar:not([hidden])) { padding-bottom:170px; }
+.fl-hero { padding:38px 0 96px; background:linear-gradient(120deg,#1e40af,#2563eb 55%,#60a5fa); color:#fff; }
+.fl-hero-inner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; }
+.fl-hero h1 { color:#fff; font-size:clamp(28px,3.2vw,40px); font-weight:750; line-height:1.2; }
+.fl-hero p { margin-top:8px; color:#e0ecff; font-size:16px; }
+.fl-hero-link { padding:10px 20px; border:1px solid rgb(255 255 255 / 60%); border-radius:999px; color:#fff; font-size:14px; font-weight:600; }
+.fl-hero-link:hover { background:rgb(255 255 255 / 15%); }
+.fl-search { position:relative; z-index:5; margin-top:-64px; padding:22px 24px 24px; border:1px solid #e5e7eb; border-radius:20px; background:#fff; box-shadow:0 18px 44px rgb(20 43 73 / 12%); scroll-margin-top:150px; }
+.fl-search-note { font-size:14px; color:#64748b; }
+.fl-search-options { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+.fl-search .transport-options { margin:0; }
+.fl-search .transport-options span { min-height:38px; padding:7px 18px; font-weight:600; }
+.fl-search-extra { display:flex; flex-wrap:wrap; align-items:flex-start; gap:10px; }
+.fl-search-extra .transport-guest-field > :is(.transport-field-label,.transport-field-hint) { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.fl-search-extra .transport-guest-toggle { min-width:136px; min-height:40px; padding:7px 12px; font-size:14px; }
+.fl-search-extra .fl-cabin select { min-width:136px; min-height:40px; padding-block:7px; font-size:14px; }
+.fl-search-extra .transport-guest-picker { left:auto; right:0; }
+.fl-search-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:16px; margin-top:14px; }
+.fl-search-row .transport-date-range { position:relative; margin-top:0; }
+.fl-search-row .transport-date-picker { position:absolute; top:calc(100% + 8px); left:0; z-index:30; width:min(700px,calc(100vw - 80px)); margin:0; box-shadow:0 18px 44px rgb(20 43 73 / 18%); }
+.fl-search-row .transport-date-picker[data-months="1"] { width:min(420px,calc(100vw - 80px)); }
+.fl-search-submit { min-height:50px; margin-top:29px; padding-inline:34px; font-size:15px; }
+
+/* Kết quả */
+.flight-results { margin-top:30px; scroll-margin-top:150px; }
+.fl-results-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 16px; }
+.fl-results-head h2 { font-size:22px; font-weight:750; }
+.fl-results-head p { color:#475569; font-size:14px; }
+.flight-date-strip { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(112px,1fr); gap:8px; margin-top:16px; padding-bottom:4px; overflow-x:auto; }
+.flight-date-strip button { padding:10px 8px; border:1px solid #e5e7eb; border-radius:12px; background:#fff; text-align:center; cursor:pointer; }
+.flight-date-strip span { display:block; color:#64748b; font-size:12px; }
+.flight-date-strip strong { display:block; margin-top:4px; font-size:13px; }
+.flight-date-strip button[aria-pressed="true"] { border-color:#2563eb; background:#eff6ff; box-shadow:inset 0 -3px #2563eb; }
+.flight-date-strip button:disabled { opacity:.45; cursor:not-allowed; }
+.fl-filters { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.fl-filters label { display:flex; align-items:center; gap:6px; padding:3px 6px 3px 14px; border:1px solid #e5e7eb; border-radius:999px; background:#fff; color:#64748b; font-size:13px; }
+.fl-filters select { max-width:190px; padding:7px 6px; border:0; background:transparent; color:#111827; font-size:13px; font-weight:600; cursor:pointer; }
+.flight-direction { margin-top:24px; }
+.flight-direction h3 { margin-bottom:12px; font-size:17px; font-weight:750; }
+.flight-direction h3 span { margin-left:8px; color:#64748b; font-size:14px; font-weight:400; }
+
+/* Thẻ chuyến bay */
+.fl-ticket { display:grid; grid-template-columns:minmax(0,210px) minmax(0,1fr) minmax(0,170px); align-items:center; gap:10px 28px; margin-bottom:12px; padding:18px 22px 12px; border:1px solid #e5e7eb; border-radius:16px; background:#fff; transition:border-color .15s,box-shadow .15s; }
+.fl-ticket:hover { border-color:#bfdbfe; box-shadow:0 8px 24px rgb(20 43 73 / 7%); }
+.fl-ticket.is-selected { border-color:#2563eb; box-shadow:0 0 0 2px #2563eb; }
+.fl-ticket-airline { display:grid; justify-items:start; gap:8px; min-width:0; }
+.fl-ticket-airline .flight-airline-brand { gap:8px; }
+.fl-ticket-airline .flight-airline-logo { width:84px; height:36px; }
+.fl-ticket-airline .flight-airline-name { font-size:13px; }
+.fl-ticket-airline small { color:#64748b; font-size:12px; }
+.fl-ticket-route { display:grid; grid-template-columns:auto minmax(80px,1fr) auto; align-items:center; gap:18px; }
+.fl-point { text-align:center; }
+.fl-point strong { display:block; font-size:24px; font-weight:750; line-height:1.25; }
+.fl-point sup { margin-left:2px; color:#d97706; font-size:11px; }
+.fl-point span { color:#64748b; font-size:13px; font-weight:600; }
+.fl-line { display:grid; justify-items:center; gap:5px; color:#64748b; font-size:12px; }
+.fl-line i { position:relative; width:100%; height:2px; background:#cbd5e1; }
+.fl-line i::before,.fl-line i::after { content:''; position:absolute; top:-3px; box-sizing:border-box; width:8px; height:8px; border:2px solid #94a3b8; border-radius:50%; background:#fff; }
+.fl-line i::before { left:0; } .fl-line i::after { right:0; }
+.fl-ticket-buy { display:grid; justify-items:end; gap:4px; text-align:right; }
+.fl-ticket-buy .fl-btn { min-width:120px; margin-top:4px; }
+.fl-price { color:#2563eb; font-size:20px; font-weight:750; }
+.fl-seats { color:#dc2626; font-size:12px; font-weight:600; }
+.fl-combo { grid-column:1/-1; padding:8px 12px; border-radius:8px; background:#fffbeb; color:#92400e; font-size:12px; }
+.fl-ticket .flight-details { grid-column:1/-1; padding-top:6px; border-top:1px dashed #e5e7eb; }
+.flight-details > button { min-height:32px; padding:0; border:0; background:none; color:#2563eb; font-size:13px; font-weight:600; cursor:pointer; }
+.fl-leg { margin-block:8px; padding:14px 16px; border-radius:12px; background:#f8fafc; }
+.fl-leg-head { display:flex; flex-wrap:wrap; align-items:center; gap:12px; color:#475569; font-size:13px; }
+.fl-timeline { margin:14px 0 0; padding:0; list-style:none; }
+.fl-timeline li { position:relative; display:flex; gap:14px; margin-left:5px; padding:0 0 16px 20px; border-left:2px solid #bfdbfe; }
+.fl-timeline li:last-child { padding-bottom:0; border-left-color:transparent; }
+.fl-timeline li::before { content:''; position:absolute; top:5px; left:-6px; box-sizing:border-box; width:10px; height:10px; border:2px solid #2563eb; border-radius:50%; background:#fff; }
+.fl-timeline strong { min-width:46px; font-size:15px; }
+.fl-timeline span { display:block; font-size:14px; }
+.fl-timeline small { display:block; margin-top:2px; color:#64748b; font-size:12px; line-height:1.5; }
+.fl-source { margin-top:12px; color:#64748b; font-size:12px; }
+.fl-source a { color:#2563eb; text-decoration:underline; }
+.fl-layover { margin-top:10px; color:#92400e; font-size:13px; font-weight:600; }
+.fl-empty { padding:32px 24px; border:1px dashed #cbd5e1; border-radius:16px; background:#fff; text-align:center; }
+.fl-empty strong { font-size:17px; }
+.fl-empty > p { margin-top:6px; color:#64748b; font-size:14px; line-height:1.7; }
+.fl-empty-links { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:16px; }
+.flight-inline-state { margin-top:20px; font-size:14px; }
+.flight-inline-state:empty { display:none; }
+
+/* Thanh chuyến đã chọn */
+.fl-bar { position:fixed; right:0; bottom:0; left:0; z-index:40; padding-block:12px; border-top:1px solid #e5e7eb; background:#fff; box-shadow:0 -10px 30px rgb(20 43 73 / 12%); }
+.fl-bar-details { display:flex; flex-wrap:wrap; align-items:center; gap:8px 28px; }
+.fl-bar-leg span,.fl-bar-total span { display:block; color:#64748b; font-size:12px; }
+.fl-bar-leg strong { font-size:15px; }
+.fl-bar-total { margin-left:auto; text-align:right; }
+.fl-bar-total strong { color:#2563eb; font-size:20px; }
+.fl-bar .transport-summary-note { margin-top:4px; color:#92400e; font-size:13px; }
+.fl-bar .transport-summary-note:empty { display:none; }
+
+/* Hộp nhập hành khách */
+.flight-dialog { width:min(640px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); padding:22px 24px 24px; overflow:auto; border:0; border-radius:18px; background:#fff; color:#111827; box-shadow:0 30px 80px rgb(15 23 42 / 30%); }
+.flight-dialog::backdrop { background:rgb(15 23 42 / 50%); }
+.flight-dialog-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.flight-dialog h2 { font-size:20px; font-weight:750; }
+.fl-close { width:36px; height:36px; border:0; border-radius:50%; background:#f1f5f9; color:#475569; font-size:22px; cursor:pointer; }
+.fl-quote { margin-top:14px; padding:2px 16px; border:1px solid #dbeafe; border-radius:12px; background:#f8fbff; }
+.fl-quote p { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; padding:11px 0; border-bottom:1px solid #e0ebff; }
+.fl-quote p:last-child { border-bottom:0; }
+.fl-quote span { min-width:150px; color:#64748b; font-size:13px; }
+.fl-quote small { margin-left:auto; color:#64748b; font-size:12px; }
+.fl-quote-total strong { color:#2563eb; font-size:20px; }
+.flight-passenger { padding-block:16px; border-bottom:1px solid #eef2f7; }
+.flight-passenger h3 { margin-bottom:10px; font-size:15px; font-weight:700; }
+.flight-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.flight-form-grid label { display:grid; gap:6px; color:#475569; font-size:13px; }
+.flight-form-grid input { box-sizing:border-box; width:100%; min-width:0; min-height:44px; padding:10px 12px; border:1px solid #d1d5db; border-radius:10px; background:#fff; color:#111827; font-size:16px; }
+.flight-consent { display:flex; align-items:flex-start; gap:10px; margin-block:16px; font-size:14px; line-height:1.5; }
+.flight-consent input { width:18px; height:18px; flex-shrink:0; }
+#flight-checkout-message { margin-bottom:10px; color:#b91c1c; font-size:14px; line-height:1.6; }
+#flight-checkout-message:empty { display:none; }
+
+/* Vé của tôi và thanh toán */
+.flight-orders { max-width:1040px; margin-inline:auto; color:#111827; }
+.flight-orders [hidden] { display:none!important; }
+.fl-page-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+.fl-page-head h1 { font-size:24px; font-weight:750; }
+.fl-state { margin-bottom:14px; font-size:14px; line-height:1.6; }
+.fl-state:empty { display:none; }
+.fl-order { margin-bottom:14px; padding:18px 20px; border:1px solid #e5e7eb; border-radius:16px; background:#fff; }
+.fl-order-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+.fl-order-code { color:#64748b; font-size:13px; }
+.fl-order-code strong { color:#111827; font-size:15px; }
+.fl-badge { display:inline-flex; padding:4px 12px; border:1px solid #cbd5e1; border-radius:999px; background:#f1f5f9; color:#475569; font-size:12px; font-weight:700; }
+.fl-badge[data-status="held"] { border-color:#fcd34d; background:#fffbeb; color:#92400e; }
+.fl-badge[data-status="confirmed"] { border-color:#86efac; background:#f0fdf4; color:#166534; }
+.fl-order-leg { display:flex; flex-wrap:wrap; align-items:center; gap:10px 20px; padding-block:14px; border-bottom:1px dashed #e5e7eb; }
+.fl-order-leg .flight-airline-logo { width:84px; height:36px; }
+.fl-order-leg .flight-airline-name { font-size:13px; }
+.fl-order-route { flex:1; min-width:230px; }
+.fl-order-route strong { display:block; font-size:17px; }
+.fl-order-route span { color:#64748b; font-size:13px; }
+.fl-passengers { margin-top:12px; color:#475569; font-size:14px; line-height:1.8; }
+.fl-alert { margin-top:12px; padding:12px 14px; border:1px solid #fcd34d; border-radius:10px; background:#fffbeb; color:#92400e; font-size:14px; line-height:1.6; }
+.fl-alert[data-tone="success"] { border-color:#86efac; background:#f0fdf4; color:#166534; }
+.fl-order-foot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-top:14px; }
+.fl-order-total span { display:block; color:#64748b; font-size:12px; }
+.fl-order-total strong { color:#2563eb; font-size:20px; }
+.fl-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.fl-pay-grid { display:grid; grid-template-columns:minmax(0,1fr) 340px; align-items:start; gap:18px; }
+.fl-pay-grid:has(> .fl-transfer[hidden]) { grid-template-columns:minmax(0,1fr); }
+.fl-transfer { padding:20px; border:1px solid #bfdbfe; border-radius:16px; background:#fff; text-align:center; }
+.fl-transfer h2 { font-size:16px; font-weight:750; }
+.fl-transfer img { display:block; width:200px; height:200px; margin:12px auto; object-fit:contain; }
+.fl-transfer dl { margin:0; text-align:left; }
+.fl-transfer dl > div { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-block:9px; border-bottom:1px solid #eef2f7; font-size:14px; }
+.fl-transfer dt { flex-shrink:0; color:#64748b; }
+.fl-transfer dd { margin:0; font-weight:600; text-align:right; overflow-wrap:anywhere; }
+.fl-copy { margin-left:8px; padding:0; border:0; background:none; color:#2563eb; font-size:12px; text-decoration:underline; cursor:pointer; }
+.fl-countdown { margin-top:14px; font-size:14px; }
+.fl-countdown strong { color:#dc2626; font-size:20px; font-variant-numeric:tabular-nums; }
+.fl-transfer > .fl-muted { margin-top:6px; }
+
+@media (max-width:900px) {
+    .fl-ticket { grid-template-columns:minmax(0,1fr) auto; }
+    .fl-ticket-route { grid-column:1/-1; grid-row:2; }
+    .fl-ticket-buy { grid-column:2; grid-row:1; }
+}
+@media (max-width:800px) {
+    .fl-pay-grid { grid-template-columns:minmax(0,1fr); }
+    .fl-transfer { order:-1; }
+}
+@media (max-width:639px) {
+    .fl-hero { padding:26px 0 80px; }
+    .fl-search { margin-top:-58px; padding:16px; border-radius:16px; }
+    .fl-search-row { grid-template-columns:minmax(0,1fr); }
+    .fl-search-row .transport-date-picker,.fl-search-row .transport-date-picker[data-months="1"] { position:static; width:100%; margin-top:12px; box-shadow:none; }
+    .fl-search-submit { width:100%; margin-top:0; }
+    .fl-search-extra .transport-guest-picker { right:auto; left:0; }
+    .flight-form-grid { grid-template-columns:minmax(0,1fr); }
+    .fl-ticket { gap:10px 12px; padding:14px 14px 10px; }
+    .fl-point strong { font-size:20px; }
+    .fl-ticket-buy .fl-btn { min-width:90px; }
+    .fl-bar-total { margin-left:0; text-align:left; }
+}

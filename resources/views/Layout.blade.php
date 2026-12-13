@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Angel') — Đặt Phòng Thông Minh</title>
     @include('partials.site-metadata')
+    @include('partials.language-head')
     @include('partials.accommodation-images')
 
     {{-- System typography: friendly, rounded sans-serif --}}
@@ -174,6 +175,7 @@
                         </div>
                         <a href="/profile" class="dropdown-item">Hồ sơ của tôi</a>
                         <a href="/bookings" class="dropdown-item">Đơn phòng của tôi</a>
+                        <a href="/my-orders" class="dropdown-item">Đơn của tôi · Vé bay</a>
                         <a href="/itineraries" class="dropdown-item">Lịch trình của tôi</a>
                         ${adminItem}
                         <button type="button" onclick="logout()" class="dropdown-item hv-logout text-left">Đăng xuất</button>

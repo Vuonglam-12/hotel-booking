@@ -76,6 +76,10 @@
       </div>
       @endforeach
 
+      @if($booking->invoice && $booking->invoice->discount > 0)
+      <p class="note">Đã giảm {{ number_format($booking->invoice->discount, 0, '.', ',') }} VND bằng mã giảm giá.</p>
+      @endif
+
       <div class="total">
         <div class="label">Tổng thanh toán</div>
         <div class="amount">{{ number_format($booking->total_price, 0, '.', ',') }} VND</div>

@@ -1,8 +1,8 @@
 <section>
     <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
-            <h2 class="section-title">⚡ Flash Sale Cuối Tuần</h2>
-            <p class="section-sub">Giá giảm mạnh – Số lượng có hạn, đặt ngay kẻo lỡ!</p>
+            <h2 class="section-title">⚡ Giá tốt hôm nay</h2>
+            <p class="section-sub">Những khách sạn có giá phòng thấp nhất hiện nay</p>
         </div>
         <div class="flex gap-2 flex-wrap">
             <button class="filter-tab active" onclick="filterDeals('all', this)">Tất cả</button>
@@ -25,7 +25,6 @@
                     <div class="relative h-44 overflow-hidden bg-[#EAF3FF]">
                         <img src="{{ $hotel->cover_image_url }}" alt="{{ $hotel->name }}"
                             class="w-full h-full object-cover pointer-events-none">
-                        <div class="discount-badge">-{{ $hotel->discount }}%</div>
                     </div>
                     <div class="p-5">
                         <div class="flex items-start justify-between gap-2">

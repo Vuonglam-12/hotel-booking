@@ -1,10 +1,10 @@
 /* Shared exploration header; page content stays in its own scope. */
-:root { --hv-header-expanded-height: 180px; --hv-search-panel-height: 116px; }
+:root { --hv-header-expanded-height: 244px; --hv-search-panel-height: 116px; }
 .hv-header--explore { height: auto; overflow: visible; }
 .hv-layout-main { padding-top: var(--hv-header-expanded-height); }
 .hv-header--explore .hv-header-row { position: relative; }
-.hv-header-experiences { position: absolute; top: 10px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: var(--hv-space-3); white-space: nowrap; pointer-events: none; }
-.hv-header-experiences > * { pointer-events: auto; }
+.hv-header-experiences { position: relative; display: flex; justify-content: center; align-items: center; gap: var(--hv-space-3); min-height: 64px; padding: 6px 16px; border-top: 1px solid var(--hv-border); white-space: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.hv-header-experiences > * { flex-shrink: 0; }
 .hv-header-experiences .nav-link { min-height: 44px; padding-inline: var(--hv-space-3); border-radius: 0; border-bottom: 2px solid transparent; }
 .hv-header-experiences .nav-link[aria-current="page"] { background: transparent; border-bottom-color: var(--hv-text); }
 .hv-header--explore .hv-mobile-toggle { display: inline-flex; }
@@ -18,7 +18,7 @@
 .hv-compact-search-icon { box-sizing: content-box; width: 18px; height: 18px; padding: 9px; flex-shrink: 0; margin-left: var(--hv-space-2); border-radius: 50%; background: var(--hv-accent); color: var(--hv-bg); }
 .hv-search-panel { position: relative; padding-block: var(--hv-space-2) var(--hv-space-4); }
 .hv-header--explore.is-compact .hv-search-panel { display: none; }
-.hv-header--explore.is-compact .hv-header-experiences { opacity: 0; visibility: hidden; pointer-events: none; }
+.hv-header--explore.is-compact .hv-header-experiences { display: none; }
 .hv-header--explore.is-compact .hv-compact-search { display: flex; visibility: visible; opacity: 1; }
 .hv-header--explore:not(.is-compact) .hv-compact-search { display: none; }
 .hv-compact-search { min-width: 0; }
@@ -30,14 +30,15 @@
 .hv-search-field.is-active { background: var(--hv-bg); box-shadow: 0 3px 12px rgb(17 24 39 / 12%); }
 .hv-search-field.is-active::before, .hv-search-field.is-active + .hv-search-field::before { opacity: 0; }
 .hv-search-destination { padding: 11px var(--hv-space-8); }
-.hv-search-field label, .hv-search-label { display: block; color: var(--hv-text); font-size: 12px; line-height: 18px; }
-.hv-search-destination input { display: block; width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--hv-text-secondary); font-size: 16px; line-height: 24px; }
+.hv-search-field label, .hv-search-label { display: block; color: var(--hv-text); font-size: 13px; font-weight: 700; line-height: 18px; }
+.hv-search-destination input { display: block; width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--hv-text); font-size: 16px; line-height: 24px; }
+.hv-search-destination input::placeholder { color: var(--hv-text-secondary); font-weight: 500; opacity: 1; }
 .hv-search-destination input:focus { outline: none; }
 .hv-search-destination:focus-within { outline: 2px solid var(--hv-accent); outline-offset: 2px; }
 .hv-search-destination input[type="hidden"] { display: none; }
 .hv-search-trigger { display: block; width: 100%; min-height: 64px; padding: 11px var(--hv-space-8); border-radius: inherit; text-align: left; }
 .hv-search-trigger:hover { background: rgb(17 24 39 / 3%); }
-.hv-search-value { display: block; overflow: hidden; color: var(--hv-text-secondary); font-size: 16px; line-height: 24px; text-overflow: ellipsis; white-space: nowrap; }
+.hv-search-value { display: block; overflow: hidden; color: var(--hv-text); font-size: 16px; line-height: 24px; text-overflow: ellipsis; white-space: nowrap; }
 .hv-search-guests .hv-search-trigger { padding-right: 76px; }
 .hv-search-native { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hv-search-submit { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; justify-content: center; gap: var(--hv-space-2); width: 48px; min-height: 48px; padding: var(--hv-space-3); border-radius: 999px; background: var(--hv-accent); color: var(--hv-bg); font-size: var(--hv-text-small); transition: background-color var(--hv-duration); }
@@ -51,7 +52,7 @@
 .hv-search-submit[aria-busy="true"] svg { visibility: hidden; }
 .hv-search-submit[aria-busy="true"]::after { content: ''; position: absolute; width: 20px; height: 20px; border: 2px solid rgb(255 255 255 / 35%); border-top-color: white; border-radius: 50%; animation: hv-search-spin .8s linear infinite; }
 @keyframes hv-search-spin { to { transform: rotate(360deg); } }
-.hv-search-note { margin-top: var(--hv-space-2); text-align: center; font-size: 12px; line-height: 18px; color: var(--hv-text-secondary); }
+.hv-search-note { margin-top: var(--hv-space-2); text-align: center; font-size: 13px; line-height: 18px; color: #374151; }
 .hv-search-dropdown { position: absolute; z-index: 110; top: calc(100% + 12px); left: 0; width: min(460px, 100%); min-width: 0; max-height: 440px; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 16px; border: 1px solid var(--hv-border); border-radius: 24px; background: var(--hv-bg); box-shadow: 0 12px 40px rgb(20 43 73 / 14%); }
 .hv-search-suggestion { display: flex; align-items: center; gap: var(--hv-space-3); width: 100%; padding: 10px 8px; border-radius: 12px; font-size: var(--hv-text-small); text-align: left; }
 .hv-search-suggestion:hover, .hv-search-suggestion[aria-selected="true"] { background: var(--hv-bg-secondary); }
@@ -177,7 +178,7 @@ body.hv-home-page { background: var(--hv-bg); }
     .hv-destination-row { grid-auto-columns: calc((100% - 24px) / 2); }
 }
 @media (max-width: 639px) {
-    :root { --hv-header-expanded-height: 262px; --hv-search-panel-height: 198px; }
+    :root { --hv-header-expanded-height: 326px; --hv-search-panel-height: 198px; }
     .hv-header--explore .hv-brand { --brand-logo-width: 72px; }
     .hv-header--explore.is-compact .hv-brand { --brand-logo-width: 44px; }
     .hv-header--explore.is-compact #nav-auth > .hv-button { display: none; }

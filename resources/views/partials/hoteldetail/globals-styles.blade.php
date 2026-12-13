@@ -58,7 +58,27 @@ body.hv-detail-page { background: var(--hv-bg); }
 .hv-booking-change:hover { color:#142B49; }
 .hv-room-section { scroll-margin-top:96px; }
 .hv-hotel-detail [data-availability="success"], .hv-detail-dialog [data-availability="success"] { color:#2563EB; font-weight:600; }
-#room-type-display { display:flex; align-items:center; min-height:50px; padding:12px 14px; border:1px solid #CBD5E1; border-radius:12px; background:#F8FAFC; font-size:14px; line-height:1.6; overflow-wrap:anywhere; }
+#room-type-display { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:52px; padding:10px 14px; border:1px solid #94A3B8; border-radius:12px; background:#FFF; color:#0F172A; font:inherit; font-size:14px; line-height:1.5; text-align:left; cursor:pointer; overflow-wrap:anywhere; }
+#room-type-display:hover:not(:disabled) { border-color:#2563EB; }
+#room-type-display:disabled { background:#F8FAFC; cursor:default; }
+#room-type-display-text { display:block; font-weight:600; }
+#room-type-display-price { display:block; margin-top:2px; font-size:13px; }
+#room-type-display-price[hidden] { display:none; }
+#room-type-display svg { flex-shrink:0; transition:transform .15s; }
+#room-type-display[aria-expanded="true"] svg { transform:rotate(180deg); }
+.hv-room-picker-list { margin-top:6px; max-height:320px; overflow-y:auto; border:1px solid #CBD5E1; border-radius:12px; background:#FFF; box-shadow:0 8px 20px rgb(15 23 42 / 10%); }
+.hv-room-picker-list[hidden] { display:none; }
+.hv-room-option { display:block; width:100%; padding:11px 14px; border:0; border-bottom:1px solid #E2E8F0; background:#FFF; color:#0F172A; font:inherit; font-size:14px; line-height:1.5; text-align:left; cursor:pointer; }
+.hv-room-option:last-child { border-bottom:0; }
+.hv-room-option:hover:not(:disabled), .hv-room-option[aria-pressed="true"] { background:#EFF6FF; }
+.hv-room-option strong { display:block; font-weight:600; }
+.hv-room-option[aria-pressed="true"] strong::before { content:'✓ '; color:#1D4ED8; }
+.hv-room-option-line { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-top:2px; font-size:13px; }
+.hv-room-option b, #room-type-display-price b { color:#1D4ED8; font-weight:700; }
+.hv-room-option-stock { color:#15803D; font-size:12px; white-space:nowrap; }
+.hv-room-option:disabled { background:#F8FAFC; cursor:default; }
+.hv-room-option:disabled strong, .hv-room-option:disabled b { color:#64748B; }
+.hv-room-option:disabled .hv-room-option-stock { color:#B91C1C; }
 .hv-hotel-detail .hv-detail-wishlist { color:#DC2626; border-color:#FECACA; background:#FFF; }
 .hv-hotel-detail .hv-detail-wishlist[aria-pressed="true"] { color:#DC2626; border-color:#FCA5A5; background:#FEF2F2; }
 .hv-hotel-detail .hv-detail-wishlist:hover:not(:disabled) { color:#B91C1C; border-color:#FCA5A5; background:#FEF2F2; }
@@ -100,6 +120,18 @@ body.hv-detail-page { background: var(--hv-bg); }
 .hv-room-modal-note { margin-top: 24px; font-size: 14px; }
 .hv-room-modal-note h3 { margin-bottom: 4px; font-size: 16px; }
 .hv-room-modal-note p { color: var(--hv-text-secondary); }
+.hv-room-modal-wide { grid-column: 1 / -1; margin-top: 0; padding-top: 20px; border-top: 1px solid var(--hv-border); }
+.hv-amenities { columns: 3 240px; column-gap: 12px; margin-top: 10px; }
+.hv-amenity-group { break-inside: avoid; margin-bottom: 12px; padding: 12px 14px; border: 1px solid #E2E8F0; border-radius: 12px; }
+.hv-amenity-group h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: #0F172A; font-size: 14px; font-weight: 700; }
+.hv-amenity-group h4 svg { flex-shrink: 0; width: 20px; height: 20px; color: #2563EB; }
+.hv-amenity-group ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.hv-amenity-group li { position: relative; padding-left: 18px; color: #334155; line-height: 1.5; overflow-wrap: anywhere; }
+.hv-amenity-group li::before { content: '✓'; position: absolute; left: 0; color: #16A34A; font-weight: 700; }
+.hv-amenity-more { column-span: all; }
+.hv-amenity-more summary { padding: 4px 0; color: #1D4ED8; font-weight: 600; cursor: pointer; }
+.hv-amenity-more ul { margin: 6px 0 0; padding-left: 18px; list-style: disc; color: #475569; line-height: 1.7; }
+.hv-amenity-more li { margin-bottom: 4px; }
 .hv-room-modal-footer { position: sticky; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 24px; border-top: 1px solid var(--hv-border); background: var(--hv-bg); }
 .hv-modal-photo-stage { position: relative; overflow: hidden; border-radius: 12px; background: var(--hv-bg-secondary); }
 .hv-modal-photo-stage > img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }

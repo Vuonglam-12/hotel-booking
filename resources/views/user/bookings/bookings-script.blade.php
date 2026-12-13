@@ -91,7 +91,7 @@
         const payment = booking.payment;
         const method = payment?.payment_method ?? booking.payment_method;
         const status = payment?.display_status ?? payment?.payment_status;
-        const methods = { demo:'Thanh toán đặt phòng', cash: 'Tiền mặt', banking: 'Chuyển khoản', vnpay: 'VNPay', sepay: 'Chuyển khoản SePay', card: 'Thẻ', momo: 'MoMo', zalopay: 'ZaloPay' };
+        const methods = { demo:'Chuyển khoản QR', cash: 'Tiền mặt', banking: 'Chuyển khoản', vnpay: 'VNPay', sepay: 'Chuyển khoản SePay', card: 'Thẻ', momo: 'MoMo', zalopay: 'ZaloPay' };
         const states = { success: 'Đã thanh toán', pending: 'Chờ thanh toán', failed: 'Thanh toán thất bại', expired: 'Hết hạn thanh toán', refunded: 'Đã hoàn tiền', reconciliation: 'Cần đối soát', cancelled: 'Đã hủy' };
         return {
             method: methods[method] || (method ? 'Chưa xác định (' + String(method) + ')' : 'Chưa xác định'),
@@ -360,7 +360,8 @@
                 <div class="detail-item"><span class="detail-label">Số khách</span><span class="detail-value">${guests}</span></div>
                 <div class="detail-item"><span class="detail-label">Phương thức</span><span class="detail-value">${escapeHtml(payment.method)}</span></div>
                 <div class="detail-item"><span class="detail-label">Thanh toán</span><span class="detail-value"><span class="payment-status" data-tone="${payment.tone}">${escapeHtml(payment.status)}</span></span></div>
-                <div class="detail-item"><span class="detail-label">Hóa đơn</span><span class="detail-value">${booking.invoice?.id ? escapeHtml(booking.is_demo ? 'AUREL-HD-'+String(booking.id).padStart(6,'0') : booking.invoice.invoice_no) : 'Chưa phát hành'}</span></div>
+                <div class="detail-item"><span class="detail-label">Hóa đơn</span><span class="detail-value">${booking.invoice?.id ? escapeHtml(booking.is_demo ? 'ANGEL-HD-'+String(booking.id).padStart(6,'0') : booking.invoice.invoice_no) : 'Chưa phát hành'}</span></div>
+                ${booking.promotion ? `<div class="detail-item"><span class="detail-label">Tiền phòng</span><span class="detail-value">${formatPrice(booking.promotion.subtotal)}</span></div><div class="detail-item"><span class="detail-label">Mã giảm giá</span><span class="detail-value">${escapeHtml(booking.promotion.code)} · −${formatPrice(booking.promotion.discount_amount)}</span></div>` : ''}
                 <div class="detail-item" style="grid-column: span 2;"><span class="detail-label">Ghi chú</span><span class="detail-value">${escapeHtml(note)}</span></div>
             </div>
             <hr class="detail-divider">

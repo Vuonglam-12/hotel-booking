@@ -1,0 +1,34 @@
+{
+    "review_date": "2026-11-27",
+    "schedule_window": {"from": "2026-11-27", "to": "2026-12-03", "timezone": "Asia/Bangkok"},
+    "catalog": [
+        {
+            "verification": "verified",
+            "data": {
+                "code": "VJ",
+                "name": "Vietjet Air",
+                "website_url": "https://www.vietjetair.com",
+                "booking_url": "https://www.vietjetair.com/vi"
+            },
+            "evidence": [
+                {"source_url": "https://www.vietjetair.com/vi", "checked_at": "2026-11-27T01:03:58+00:00", "finding": "Official branded homepage with booking form; Booking link resolves to this page."},
+                {"source_url": "https://seo.vietjetair.com/en/pages/contact-center-1774493882210", "checked_at": "2026-11-27T01:04:29+00:00", "finding": "The airline identifies VJ as VietJet flights, separately from VZ / Thai VietJet."},
+                {"source_url": "https://www.iata.org/en/about/members/airline-list/vietjet/486/", "checked_at": "2026-11-27T01:05:17+00:00", "finding": "IATA member result independently confirms designator VJ and website www.vietjetair.com; supplementary code evidence, not a flight schedule."}
+            ]
+        }
+    ],
+    "skipped_catalog": [
+        {"requested_code": "QH", "requested_name": "Bamboo Airways", "verification": "unverified_on_airline_site", "attempts": [{"source_url": "https://www.bambooairways.com/vn/vi", "checked_at": "2026-11-27T01:03:58+00:00", "result": "502 Bad Gateway"}, {"source_url": "https://www.bambooairways.com/vn/en/bamboo-club/discover-bamboo-club/introduction/terms-and-conditions", "checked_at": "2026-11-27T01:03:58+00:00", "result": "502 Bad Gateway; a public indexed policy was found, but its original page could not be read"}], "reason": "No fully readable original airline page to verify the code and booking URL together. Stopped; no catalog or schedule added."},
+        {"requested_code": "BL", "requested_name": "Pacific Airlines", "verification": "unverified_on_airline_site", "attempts": [{"source_url": "https://www.pacificairlines.com", "checked_at": "2026-11-27T01:03:58+00:00", "result": "403 Forbidden"}], "reason": "Official-site access refused. No retry through alternate identities or bypass; no catalog or schedule added."},
+        {"requested_code": "VU", "requested_name": "Vietravel Airlines", "verification": "unverified_on_airline_site", "attempts": [{"source_url": "https://www.vietravelairlines.com/vn/vi", "checked_at": "2026-11-27T01:03:58+00:00", "result": "502 Bad Gateway"}, {"source_url": "https://www.vietravelairlines.vn", "checked_at": "2026-11-27T01:03:58+00:00", "result": "502 Bad Gateway; candidate current domain discovered, not verified for catalog insertion"}], "reason": "Unable to read an original airline page and establish the current official booking URL. Stopped; no catalog or schedule added."}
+    ],
+    "schedule_reviews": [
+        {"code": "VJ", "candidate_route": "HAN-SGN", "verification": "unverified_for_requested_dates", "source_url": "https://seo.vietjetair.com/vi/pages/lich-bay-can-cu-1785297706639", "checked_at": "2026-11-27T01:04:29+00:00", "finding": "Readable official reference-schedule index lists published days only through 2026-11-26. No dated schedule read for 2026-11-27 through 2026-12-03. Homepage has a dynamic booking form without a selected-day result. Missing publication is not evidence of no flights."},
+        {"code": "QH", "candidate_route": "HAN-SGN", "verification": "not_accessible", "reason": "Airline site returned 502; no selected-date results read."},
+        {"code": "BL", "candidate_route": "HAN-SGN", "verification": "not_accessible", "reason": "Airline site returned 403; no selected-date results read."},
+        {"code": "VU", "candidate_route": "HAN-SGN", "verification": "not_accessible", "reason": "Both candidate official domains returned 502; no selected-date results read."}
+    ],
+    "flights": [],
+    "no_flights_checks": [],
+    "inventory_decision": "No price or capacity is supplied and no segment is inserted. Existing demo_capacity is required, non-nullable with default 0; literal null is not supported without a separate approved change. Do not silently substitute 0 or change validation/schema."
+}

@@ -4,7 +4,7 @@ Ngày: **25/10/2026**. Phạm vi: Admin nhập/sửa và upload ảnh → Larave
 
 **DONE luồng CRUD trên môi trường cô lập; PARTIAL mức sẵn sàng dùng dữ liệu chính.** Không kết nối `hotel_booking`, không dùng credential RO/admin của hệ thống chính, không đọc `.env`, không chạy seed/importer hoặc triển khai. Không sửa code Header, tìm kiếm khách sạn, Booking, Payment, Login, Lịch trình AI hoặc Cẩm nang.
 
-Bằng chứng: [experience-crud-completion.json](validation/experience-crud-completion.json).
+Bằng chứng: [experience-crud-completion.json](validation/experiences/experience-crud-completion.json).
 
 ## 1. Kết quả nghiệp vụ
 
@@ -42,7 +42,7 @@ Không phát hiện lỗi nghiệp vụ mới cần sửa controller/service tro
 | `tests/Support/experience_browser_setup.php` | Dùng lại fixture cho SQLite hoặc MySQL có guard; ảnh thay thế và browser state tách khỏi descriptor sở hữu MySQL |
 | `tests/Frontend/experiences.browser.cjs` | Kiểm thử nháp → xuất bản → Customer → sửa/thay ảnh/địa phương → Customer; chạy được trên cùng MySQL và storage thực của runner |
 
-File tạo: báo cáo này và `docs/validation/experience-crud-completion.json`. Không tạo migration ứng dụng mới hoặc sửa migration lịch sử.
+File tạo: báo cáo này và `docs/validation/experiences/experience-crud-completion.json`. Không tạo migration ứng dụng mới hoặc sửa migration lịch sử.
 
 Code được tận dụng: `routes/web.php`, `routes/api.php`, `app/Http/Controllers/Admin/AttractionController.php`, `app/Http/Requests/SaveAttractionRequest.php`, `app/Services/Admin/AttractionService.php`, `app/Services/ExperienceCatalogService.php`, `app/Services/AdminAccommodationImageService.php`, `app/Models/Attraction.php`, `app/Models/AttractionImage.php` và `resources/views/experiences/`.
 
@@ -76,7 +76,7 @@ node tests/Support/run_catalog_mysql_integration.cjs C:\laragon\bin\mysql\mysql-
 
 ## 4. 27 liên kết địa phương: phương án, chưa thực hiện
 
-Nguồn là [đối chiếu 47 dòng READ-ONLY](validation/attraction-live-location-review-phase5c1.csv), không phải truy vấn mới trong lượt này. Xác nhận lại 20 dòng khớp và 27 dòng lệch so với địa phương chuẩn trong source; gồm 21 mục thuộc loại Trải nghiệm và 6 mục legacy loại hotel.
+Nguồn là [đối chiếu 47 dòng READ-ONLY](validation/catalog/attraction-live-location-review-phase5c1.csv), không phải truy vấn mới trong lượt này. Xác nhận lại 20 dòng khớp và 27 dòng lệch so với địa phương chuẩn trong source; gồm 21 mục thuộc loại Trải nghiệm và 6 mục legacy loại hotel.
 
 | Attraction ID | Hiện đang trỏ location | Đề xuất location đang tồn tại | Số dòng |
 |---|---|---|---:|
@@ -84,7 +84,7 @@ Nguồn là [đối chiếu 47 dòng READ-ONLY](validation/attraction-live-locat
 | 10–18 | 3 — Đà Nẵng | 2 — Hồ Chí Minh | 9 |
 | 19–27 | 4 — Phú Quốc | 7 — Đà Lạt | 9 |
 
-Danh sách từng ID: [CSV đề xuất đã chuẩn bị](validation/attraction-clone-mapping-plan-phase5c2.csv). CSV này chỉ là kế hoạch, không được thực thi. ID 28–47 hiện khớp Phú Quốc, không đề nghị đổi theo nguồn này.
+Danh sách từng ID: [CSV đề xuất đã chuẩn bị](validation/catalog/attraction-clone-mapping-plan-phase5c2.csv). CSV này chỉ là kế hoạch, không được thực thi. ID 28–47 hiện khớp Phú Quốc, không đề nghị đổi theo nguồn này.
 
 Phương án nghiệp vụ: người phụ trách duyệt đúng tên/địa chỉ/địa phương từng mục; khi được phép thay dữ liệu, dùng form Admin chọn location hiện có và lưu nháp theo nhóm nhỏ. Giữ ID và mọi trường không cần sửa, không xóa/tạo lại, không chạy seeder hoặc đổi tên location để chữa mapping. Nếu cần thao tác hàng loạt, phải trình phạm vi và điều kiện kiểm tra ID + tên + loại + location cũ trước, dừng khi dữ liệu đã đổi so với bảng duyệt; không phát hành SQL sửa main trong lượt này.
 

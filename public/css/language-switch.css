@@ -1,0 +1,18 @@
+/* Nút chọn ngôn ngữ VIE / US */
+.lang-switch { display: inline-flex; flex-shrink: 0; gap: 2px; padding: 2px; border: 1px solid #d5deea; border-radius: 999px; background: #fff; }
+.lang-switch button { min-width: 38px; min-height: 30px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent; color: #475569; font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer; }
+.lang-switch button:hover { background: #eff6ff; color: #1d4ed8; }
+.lang-switch button[aria-pressed="true"] { background: #2563eb; color: #fff; }
+.lang-switch button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+/* Trang đăng nhập mở riêng không có thanh điều hướng. */
+.lang-switch--login { display: flex; width: max-content; margin: 0 auto 12px; }
+@media (max-width: 520px) {
+    .lang-switch button { min-width: 30px; padding: 0 5px; font-size: 11px; }
+}
+/* Điện thoại: thanh trên cùng không đủ chỗ cho cả ô tìm kiếm nên nút nằm trong menu ☰. */
+.lang-switch-menu { display: none; padding: 8px 16px; }
+@media (max-width: 520px) {
+    .hv-header .lang-switch { display: none; }
+    .hv-header #mobile-menu .lang-switch-menu { display: block; }
+    .hv-header #mobile-menu .lang-switch { display: inline-flex; }
+}

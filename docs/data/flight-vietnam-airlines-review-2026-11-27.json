@@ -1,0 +1,230 @@
+{
+  "review_date": "2026-11-27",
+  "airline_code": "VN",
+  "schedule_window": {
+    "from": "2026-11-27",
+    "to": "2026-12-03",
+    "timezone": "Asia/Bangkok"
+  },
+  "requested_routes": [
+    "HAN-SGN",
+    "SGN-HAN"
+  ],
+  "verification": "unverified_for_requested_dates",
+  "attempts": [
+    {
+      "source_url": "https://www.vietnamairlines.com/vn/vi/plan-book/timetable-routemap",
+      "checked_at": "2026-11-27T03:41:00.0665965Z",
+      "page_access": "readable",
+      "schedule_access": "no_dated_rows_in_readable_response",
+      "finding": "Read the official timetable page using the web reader and a normal unauthenticated HTTPS GET. Readable content contains the route-map link but no dated HAN-SGN/SGN-HAN flight rows and no linked PDF schedule. Locale links and the presence of a current date in scripts are not evidence of flight operation."
+    },
+    {
+      "source_url": "https://www.vietnamairlines.com/vn/vi/flightstatus",
+      "checked_at": "2026-11-27T03:41:01.8305537Z",
+      "page_access": "readable",
+      "schedule_access": "dynamic_result_not_readable_with_current_tools",
+      "finding": "The official page contains a flight-status component; the readable HTML/text contains no selected-date flight-number/departure/arrival result and no PDF schedule. No login was used, no private API credentials were used and no anti-bot mechanism was bypassed."
+    }
+  ],
+  "imported_segments": [],
+  "created_schedule_checks": [],
+  "prices_and_capacity": {
+    "written": false,
+    "demo_price": "No records inserted; no value supplied.",
+    "demo_capacity": "No records inserted; no value supplied. Existing required NOT NULL integer representation remains unresolved for a future schedule-only import that requires literal null."
+  },
+  "source_rules": "No dated row was verified, so no schedule source_url/checked_at pair was submitted to FlightCatalog. Missing readable results do not mean no flights.",
+  "application_audit": {
+    "checked_at_utc": "2026-11-27T03:41:40+00:00",
+    "before": {
+      "flight_airlines": {
+        "count": 2,
+        "sha256": "e8708b999a2ece5b1cf522b32cdc659a0a98b1f44fe6a8352cd7801b381e76d1"
+      },
+      "flight_airports": {
+        "count": 26,
+        "sha256": "f4bdf9d9c846cd8412aee52585302de8410a554f52f381e7c5d78ca726524746"
+      },
+      "flight_segments": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flight_schedule_checks": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flight_demo_itineraries": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flight_itinerary_legs": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flight_bookings": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flight_booking_legs": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flight_payments": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flight_schedule_changes": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "after": {
+      "flight_airlines": {
+        "count": 2,
+        "sha256": "e8708b999a2ece5b1cf522b32cdc659a0a98b1f44fe6a8352cd7801b381e76d1"
+      },
+      "flight_airports": {
+        "count": 26,
+        "sha256": "f4bdf9d9c846cd8412aee52585302de8410a554f52f381e7c5d78ca726524746"
+      },
+      "flight_segments": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flight_schedule_checks": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flight_demo_itineraries": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flight_itinerary_legs": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flight_bookings": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flight_booking_legs": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flight_payments": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "flight_schedule_changes": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "database_unchanged": true,
+    "duplicate_segment_groups": 0,
+    "search_checks": [
+      {
+        "route": "HAN-SGN",
+        "date": "2026-11-27",
+        "state": "unresearched",
+        "items": 0,
+        "coverage": 0
+      },
+      {
+        "route": "HAN-SGN",
+        "date": "2026-11-28",
+        "state": "unresearched",
+        "items": 0,
+        "coverage": 0
+      },
+      {
+        "route": "HAN-SGN",
+        "date": "2026-11-29",
+        "state": "unresearched",
+        "items": 0,
+        "coverage": 0
+      },
+      {
+        "route": "HAN-SGN",
+        "date": "2026-11-30",
+        "state": "unresearched",
+        "items": 0,
+        "coverage": 0
+      },
+      {
+        "route": "HAN-SGN",
+        "date": "2026-12-01",
+        "state": "unresearched",
+        "items": 0,
+        "coverage": 0
+      },
+      {
+        "route": "HAN-SGN",
+        "date": "2026-12-02",
+        "state": "unresearched",
+        "items": 0,
+        "coverage": 0
+      },
+      {
+        "route": "HAN-SGN",
+        "date": "2026-12-03",
+        "state": "unresearched",
+        "items": 0,
+        "coverage": 0
+      },
+      {
+        "route": "SGN-HAN",
+        "date": "2026-11-27",
+        "state": "unresearched",
+        "items": 0,
+        "coverage": 0
+      },
+      {
+        "route": "SGN-HAN",
+        "date": "2026-11-28",
+        "state": "unresearched",
+        "items": 0,
+        "coverage": 0
+      },
+      {
+        "route": "SGN-HAN",
+        "date": "2026-11-29",
+        "state": "unresearched",
+        "items": 0,
+        "coverage": 0
+      },
+      {
+        "route": "SGN-HAN",
+        "date": "2026-11-30",
+        "state": "unresearched",
+        "items": 0,
+        "coverage": 0
+      },
+      {
+        "route": "SGN-HAN",
+        "date": "2026-12-01",
+        "state": "unresearched",
+        "items": 0,
+        "coverage": 0
+      },
+      {
+        "route": "SGN-HAN",
+        "date": "2026-12-02",
+        "state": "unresearched",
+        "items": 0,
+        "coverage": 0
+      },
+      {
+        "route": "SGN-HAN",
+        "date": "2026-12-03",
+        "state": "unresearched",
+        "items": 0,
+        "coverage": 0
+      }
+    ]
+  },
+  "tests": "Read-only live FlightSearch::search calls for 7 days in each direction, filtered to VN. All 14 return unresearched with zero items/coverage. No PHP/JS logic or schema changed, so existing automated suites were not rerun.",
+  "outcome": "Could not import verified Vietnam Airlines flights using the currently readable public sources. A dated official export or authorized official API is needed to continue."
+}
+

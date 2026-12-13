@@ -45,7 +45,7 @@
     .btn-approve { color:#15803D;background:#F0FDF4;border-color:#86EFAC; }
     .btn-hide { color:#475569;background:#F1F5F9;border-color:#CBD5E1; }
     .review-actions { display:flex;flex-wrap:wrap;gap:6px; }
-    .review-full summary { color:#2563EB;cursor:pointer;font-size:12px;margin-top:6px; }
+    .review-full summary { color:var(--admin-primary,#2563EB);cursor:pointer;font-size:12px;margin-top:6px; }
     .review-full p { white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.7;margin-top:8px; }
     @media(max-width:639px){.stats-grid{grid-template-columns:1fr}.toolbar-search{min-width:0;width:100%;flex-basis:100%}.table-card{overflow-x:auto}}
 

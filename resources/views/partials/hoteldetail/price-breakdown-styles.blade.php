@@ -14,6 +14,7 @@
     .hv-price-date,.hv-price-unit,.hv-price-amount{display:block;line-height:1.5;white-space:nowrap}
     .hv-price-multiplier{display:block;color:#64748b;font-size:11px;margin-top:4px;line-height:1.5;white-space:nowrap}
     .hv-nightly-table .hv-price-surcharge{overflow-wrap:anywhere}
+    .hv-nightly-table .hv-price-sale{color:#b91c1c}.hv-price-sale s{white-space:nowrap}
     .hv-price-card .hv-price-totals{margin:4px 0 0}.hv-price-card .hv-price-totals>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:13px 0;font-size:12px}
     .hv-price-card .hv-price-totals dt{color:#64748b}.hv-price-card .hv-price-totals dd{margin:0;text-align:right;font-weight:650;color:#142b49;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
     .hv-price-card .hv-price-totals>.hv-price-grand-total{border-top:1px solid #dce5ef;padding:15px 0 3px}.hv-price-card .hv-price-grand-total dt{color:#142b49;font-weight:700;font-size:13px}.hv-price-card .hv-price-grand-total dd{color:#1d4ed8;font-size:21px;font-weight:750}

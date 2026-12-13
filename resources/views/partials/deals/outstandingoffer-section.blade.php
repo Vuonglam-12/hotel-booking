@@ -1,8 +1,8 @@
 <section>
     <div class="flex items-center justify-between mb-6">
         <div>
-            <h2 class="section-title">☆ Ưu đãi nổi bật</h2>
-            <p class="section-sub">Những deal tốt nhất được chọn lọc dành riêng cho bạn</p>
+            <h2 class="section-title">☆ Được đánh giá cao</h2>
+            <p class="section-sub">Khách sạn có điểm đánh giá từ 4 trở lên</p>
         </div>
         <a href="{{ route('home') }}" class="text-sm text-[#87CEFA] hover:underline font-semibold flex items-center gap-1">
             Xem tất cả →
@@ -15,7 +15,6 @@
             <div class="relative h-40 overflow-hidden bg-[#EAF3FF]">
                 <img src="{{ $hotel->cover_image_url }}" alt="{{ $hotel->name }}"
                     class="w-full h-full object-cover transition duration-500 hover:scale-110">
-                <div class="discount-badge">-{{ $hotel->discount }}%</div>
             </div>
             <div class="p-5">
                 <div class="flex items-start justify-between gap-2">
@@ -33,8 +32,7 @@
                 </div>
                 <div class="mt-4 pt-3 border-t border-[#EAF3FF] flex items-center justify-between">
                     <div>
-                        <p class="text-xs text-[#C9D3DD]">Giá gốc</p>
-                        <p class="price-original">{{ number_format($hotel->original_price) }}đ</p>
+                        <p class="text-xs text-[#C9D3DD]">Giá từ</p>
                         <p class="font-bold text-[#87CEFA] text-lg">{{ number_format($hotel->rooms_min_price) }}<span class="text-xs font-normal text-[#C9D3DD]">đ/đêm</span></p>
                     </div>
                     <button class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Đặt ngay</button>

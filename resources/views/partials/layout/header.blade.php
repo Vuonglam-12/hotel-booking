@@ -22,21 +22,25 @@
         <div id="nav-auth">
             <button type="button" class="hv-auth-link hv-auth-link--primary" data-customer-login-open aria-haspopup="dialog" aria-controls="customer-login-dialog">Đăng nhập</button>
         </div>
+        @include('partials.language-switch')
         <button type="button" id="mobile-menu-toggle" onclick="toggleMobileMenu()" class="hv-icon-button hv-mobile-toggle" aria-label="Mở menu điều hướng" aria-haspopup="true" aria-expanded="false" aria-controls="mobile-menu">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
     </div>
 
-    <div class="hv-header-experiences" id="header-experiences">
-        <a href="{{ route('home') }}" class="nav-link" @if(request()->routeIs('home')) aria-current="page" @endif>Khách sạn</a>
+    <div class="hv-header-experiences" id="header-experiences" role="group" aria-label="Dịch vụ du lịch">
+        <a href="{{ route('home') }}" class="nav-link" @if(request()->routeIs('home', 'hotel.detail', 'booking')) aria-current="page" @endif>@include('partials.layout.service-icon', ['serviceIcon' => 'hotel']) Khách sạn</a>
+        <a href="{{ route('flights.index') }}" class="nav-link" @if(request()->routeIs('flights.*')) aria-current="page" @endif>@include('partials.layout.service-icon', ['serviceIcon' => 'plane']) Chuyến bay</a>
+        <a href="{{ route('car-rentals.index') }}" class="nav-link" @if(request()->routeIs('car-rentals.*')) aria-current="page" @endif>@include('partials.layout.service-icon', ['serviceIcon' => 'car']) Thuê xe</a>
+        <a href="{{ route('offers.index') }}" class="nav-link" @if(request()->routeIs('offers.*')) aria-current="page" @endif>@include('partials.layout.service-icon', ['serviceIcon' => 'tag']) Ưu đãi</a>
         <div class="nav-dropdown">
-            <a href="{{ $experiencesUrl }}" class="nav-link">Trải nghiệm</a>
+            <a href="{{ $experiencesUrl }}" class="nav-link" @if(request()->routeIs('experiences.*')) aria-current="page" @endif>@include('partials.layout.service-icon', ['serviceIcon' => 'compass']) Trải nghiệm</a>
             <button type="button" class="hv-destinations-toggle" data-shell-menu-toggle aria-expanded="false" aria-controls="header-destinations" aria-label="Mở điểm đến">
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
         </div>
-        <a href="{{ $guideUrl }}" class="nav-link" @if(request()->routeIs('blog', 'blog.detail', 'guides.*')) aria-current="page" @endif>Cẩm nang</a>
-        <a href="/itineraries" class="nav-link" @if(request()->is('itineraries')) aria-current="page" @endif>Lịch trình AI</a>
+        <a href="{{ $guideUrl }}" class="nav-link" @if(request()->routeIs('blog', 'blog.detail', 'guides.*')) aria-current="page" @endif>@include('partials.layout.service-icon', ['serviceIcon' => 'book']) Cẩm nang</a>
+        <a href="/itineraries" class="nav-link" @if(request()->is('itineraries')) aria-current="page" @endif>@include('partials.layout.service-icon', ['serviceIcon' => 'route']) Lịch trình AI</a>
     </div>
 
     <div id="header-destinations" class="hv-navigation-panel hv-shell-container" aria-label="Khách sạn theo điểm đến" hidden>
@@ -49,7 +53,11 @@
     </div>
 
     <div id="mobile-menu">
+        <div class="lang-switch-menu">@include('partials.language-switch')</div>
         <a href="{{ route('home') }}" class="mobile-nav-link">Khách sạn</a>
+        <a href="{{ route('flights.index') }}" class="mobile-nav-link" @if(request()->routeIs('flights.*')) aria-current="page" @endif>Chuyến bay</a>
+        <a href="{{ route('car-rentals.index') }}" class="mobile-nav-link" @if(request()->routeIs('car-rentals.*')) aria-current="page" @endif>Thuê xe <span class="hv-nav-coming">Sắp ra mắt</span></a>
+        <a href="{{ route('offers.index') }}" class="mobile-nav-link" @if(request()->routeIs('offers.*')) aria-current="page" @endif>Ưu đãi</a>
         <div class="hv-mobile-experience-row">
             <a href="{{ $experiencesUrl }}" class="mobile-nav-link">Trải nghiệm</a>
             <button type="button" class="hv-destinations-toggle" data-shell-menu-toggle aria-expanded="false" aria-controls="mobile-destinations" aria-label="Mở điểm đến">

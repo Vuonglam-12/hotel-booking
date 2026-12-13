@@ -9,6 +9,9 @@ class Kernel extends ConsoleKernel
 {
     protected function schedule(Schedule $schedule)
     {
+        $schedule->command('flights:expire')->everyMinute()->withoutOverlapping(2);
+        $schedule->command('flights:sync')->everyFifteenMinutes()->withoutOverlapping(10)
+            ->when(fn() => config('flights.official_adapter') !== null);
         // Chạy mỗi phút — check booking hết hạn
         $schedule->command('bookings:cancel-expired')->everyMinute()->withoutOverlapping(2)
             ->appendOutputTo(storage_path('logs/booking-expiry-scheduler.log'));

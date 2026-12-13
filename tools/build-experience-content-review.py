@@ -46,7 +46,7 @@ drafts = load('original/experiences_21_draft.json')
 live = load('evidence/live-catalog.json')
 rights = {int(r['attraction_id']): r for r in load('evidence/photo-rights-review.json')}
 images = {int(r['attraction_id']): r for r in load('evidence/image-optimization.json')}
-editorial_file = ROOT / 'docs/validation/experience-content-editorial-review.json'
+editorial_file = ROOT / 'docs/validation/experiences/experience-content-editorial-review.json'
 editorial = json.loads(editorial_file.read_text(encoding='utf-8'))
 edits = {int(r['id']): r for r in editorial['records']}
 baseline = load('evidence/round2-baseline.json')
@@ -55,7 +55,7 @@ for old in baseline['images']:
     assert sha(old_file) == old['sha256'] and old_file.stat().st_mtime_ns == old['mtime_ns']
 category_source = (ROOT / 'app/Support/ExperienceCategory.php').read_text(encoding='utf-8')
 assert all("'" + key + "'" in category_source for key in editorial['supported_categories'])
-with (ROOT / 'docs/validation/experience-mapping-21-plan.csv').open(encoding='utf-8-sig', newline='') as f:
+with (ROOT / 'docs/validation/experiences/experience-mapping-21-plan.csv').open(encoding='utf-8-sig', newline='') as f:
     plan = {int(r['attraction_id']): r for r in csv.DictReader(f)}
 with (WORK / 'original/experiences_21_review.csv').open(encoding='utf-8-sig', newline='') as f:
     csv_drafts = list(csv.DictReader(f))
