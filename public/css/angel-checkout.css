@@ -87,3 +87,4 @@ body[data-state="paid"] .ck-steps li[data-s="pay"] span{background:var(--ck-ok)}
 .ck-backrow .ck-link{display:inline-block;padding:8px 14px;border-radius:999px;background:rgb(255 255 255 / 92%);border:1px solid var(--ck-line)}
 .ck-submitbar{margin-top:14px}
 .ck-vietqr{margin:8px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--ck-mut)}.ck-vietqr-mark{padding:2px 9px;border-radius:6px;background:#fff;border:1px solid #D7E0EC;color:#1E3A8A;font-weight:700;font-size:14px;letter-spacing:-.01em}.ck-vietqr-mark b{color:#E11D48}
+.ck-bankname{justify-content:flex-start!important;gap:8px!important}.ck-bankmark{flex:none;min-width:34px;height:24px;padding:0 6px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;background:#E7EEFA;color:#1E3A8A;font-size:11px;font-weight:800;letter-spacing:.02em;border:1px solid #CFDCF0}.ck-banklogo{flex:none;height:24px;width:auto;max-width:56px;object-fit:contain}

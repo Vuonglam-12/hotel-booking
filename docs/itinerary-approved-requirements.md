@@ -514,3 +514,4 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - QR thanh toán là mã VietQR (chuẩn NAPAS): hiện nhãn "VietQR" và dòng "Đơn vị nhận: Angel · Đặt phòng khách sạn". Nội dung chuyển khoản đổi từ `AG{id}` thành `ANGEL{id}` (≤9 ký tự theo giới hạn payOS). Tên chủ tài khoản vẫn là tên thật của tài khoản ngân hàng nhận tiền, không đặt tên công ty giả.
 - "← Quay lại thông tin liên hệ" nằm đầu bước 2, phía trên đồng hồ và mã QR.
 - Sửa theo yêu cầu: nội dung chuyển khoản payOS là "Thanh toan tien phong" (không dấu, 21 ký tự, tối đa 25 với tài khoản đã liên kết); bỏ dòng "Đơn vị nhận". Khi payOS tắt, QR dự phòng vẫn dùng `ANGEL{id}` để đối soát thủ công.
+- Nền trang thanh toán đổi sang chủ đề "gối đôi" (phòng ngủ: giường, hai gối, đèn ngủ, cửa sổ trăng sao), SVG tự vẽ tại `public/image/checkout/angel-checkout-bg.svg`. Dòng "Ngân hàng" hiện logo nếu có file `public/image/banks/{mã BIN}.png` (MB = `970422.png`), không có thì hiện ô chữ viết tắt (MB).

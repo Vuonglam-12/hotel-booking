@@ -162,6 +162,14 @@
         const svg = box.querySelector('svg'); if (svg) { svg.removeAttribute('width'); svg.removeAttribute('height'); svg.setAttribute('role', 'img'); }
         $('ck-save-qr').hidden = false;
     }
+    // Logo ngân hàng: nếu có file /image/banks/{BIN}.png thì dùng, không thì hiện ô chữ viết tắt.
+    function setBank(name, bin) {
+        $('pi-bank').textContent = name;
+        const words = String(name).replace(/\b(bank|ngân hàng)\b/gi, '').trim().split(/\s+/).filter(Boolean);
+        $('pi-bank-mark').textContent = (words[0] && words[0].length <= 4 ? words[0] : words.map((w) => w[0]).join('').slice(0, 3)).toUpperCase();
+        const img = $('pi-bank-logo'); img.hidden = true; $('pi-bank-mark').hidden = false;
+        if (bin) { img.onload = () => { img.hidden = false; $('pi-bank-mark').hidden = true; }; img.onerror = () => { img.hidden = true; }; img.src = '/image/banks/' + bin + '.png'; }
+    }
     function payosRender(link) {
         payosLink = link; if (!cfg.payosEnabled) return;
         const open = openLink(link), box = $('ck-qr');
@@ -169,7 +177,7 @@
         else { qrSvg = ''; $('ck-save-qr').hidden = true; box.innerHTML = '<span class="ck-qr-ph">' + (link?.status === 'PAID' ? 'Đã nhận thanh toán' : 'Chưa có mã QR đang mở') + '</span>'; }
         $('ck-live').hidden = !open;
         const show = open && !!link.account_number; $('ck-bank').hidden = !show;
-        if (show) { $('pi-bank').textContent = BANKS[link.bank_bin] || ('Ngân hàng ' + (link.bank_bin || '')); $('pi-account').textContent = link.account_number; $('pi-name').textContent = link.account_name || '—';
+        if (show) { setBank(BANKS[link.bank_bin] || ('Ngân hàng ' + (link.bank_bin || '')), link.bank_bin); $('pi-account').textContent = link.account_number; $('pi-name').textContent = link.account_name || '—';
             $('pi-amount').textContent = money(link.amount); $('pi-amount').dataset.raw = String(link.amount); $('pi-content').textContent = link.description; }
         $('ck-newqr').hidden = !(pendingOrder() && !open && link?.status !== 'PAID');
     }
@@ -200,7 +208,7 @@
         if (bin && account.length >= 6 && account.length <= 19 && window.qrcode) drawQr(vietQrPayload(bin, account, amount, content), 'Mã QR chuyển khoản có sẵn số tiền');
         else if (bank.qr) { $('ck-qr').innerHTML = '<img src="' + esc(bank.qr) + '" alt="QR chuyển khoản ' + esc(bank.name) + '">'; }
         $('ck-bank').hidden = false;
-        $('pi-bank').textContent = bank.name || '—'; $('pi-account').textContent = bank.account || '—'; $('pi-name').textContent = bank.holder || '—';
+        setBank(bank.name || '—', bin); $('pi-account').textContent = bank.account || '—'; $('pi-name').textContent = bank.holder || '—';
         $('pi-amount').textContent = money(b.total_price); $('pi-amount').dataset.raw = String(b.total_price); $('pi-content').textContent = content;
         const n = $('ck-manual'); n.hidden = false; n.textContent = 'Chuyển khoản đúng số tiền và nội dung ở trên. Đơn sẽ được xác nhận sau khi quản trị viên đối soát khoản chuyển.';
     }

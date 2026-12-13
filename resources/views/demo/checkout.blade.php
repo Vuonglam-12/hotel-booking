@@ -101,7 +101,7 @@
                         <div class="ck-qr-right">
                             <div class="ck-total"><span>Tổng số tiền phải trả</span><strong id="ck-total"></strong></div>
                             <dl id="ck-bank" class="ck-bank" hidden>
-                                <div><dt>Ngân hàng</dt><dd id="pi-bank"></dd></div>
+                                <div><dt>Ngân hàng</dt><dd class="ck-bankname"><span id="pi-bank-mark" class="ck-bankmark" aria-hidden="true"></span><img id="pi-bank-logo" class="ck-banklogo" alt="" hidden><span id="pi-bank"></span></dd></div>
                                 <div><dt>Số tài khoản</dt><dd><span id="pi-account"></span><button type="button" class="ck-copy" data-copy="pi-account">Sao chép</button></dd></div>
                                 <div><dt>Chủ tài khoản</dt><dd id="pi-name"></dd></div>
                                 <div><dt>Số tiền</dt><dd><span id="pi-amount"></span><button type="button" class="ck-copy" data-copy="pi-amount">Sao chép</button></dd></div>
