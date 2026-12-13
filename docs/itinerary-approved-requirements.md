@@ -173,3 +173,7 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Chỉ xác nhận khi payOS báo đã nhận tiền (webhook có chữ ký hợp lệ hoặc server tự hỏi API payOS); trình duyệt không được tự báo thành công. Dùng lại sổ chống trùng, kiểm tra số tiền, đối soát, hóa đơn và thông báo đã chốt. Thiếu/lệch tiền hay tiền đến muộn → đối soát, không tự xác nhận.
 - Link payOS hết hạn cùng thời gian giữ phòng 10 phút; khách hủy đơn thì hủy link. Không lưu/in khóa trong code, log hay Git.
 - Chi tiết, cách cấu hình và kết quả kiểm thử: [tích hợp payOS](payos-integration.md).
+
+## Bổ sung đã chốt ngày 13/12/2026 — tiêu đề trang Quản lý Khách sạn
+
+- Khối tiêu đề trang Admin “Quản lý Khách sạn” được làm đẹp theo yêu cầu người dùng (thẻ nổi nhẹ, ô icon navy, nút “Thêm khách sạn” căn phải, gọn trên điện thoại). Chỉ áp dụng cho trang này qua class `hotels-hero` trong `resources/views/admin/hotels.blade.php`; breadcrumb top bar và các trang Admin khác giữ nguyên. Nút “Thêm khách sạn” (`data-admin-action="add"`, `openAddModal()`), thống kê, bộ lọc và bảng không đổi.

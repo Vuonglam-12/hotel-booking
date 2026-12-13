@@ -15,6 +15,44 @@
     }
     .page-sub { font-size: 13px; color: var(--gray); margin-top: 3px; }
 
+    /* ── Khối tiêu đề trang: thẻ nổi nhẹ, ô icon navy, nút thêm căn phải ── */
+    .admin-main .page-header.hotels-hero {
+        position: relative; overflow: hidden; gap: 16px 24px;
+        padding: 20px 24px 20px 28px; margin: 0 0 24px;
+        border: 1px solid #E3E9F2; border-radius: 16px;
+        background: linear-gradient(120deg, #F3F7FD 0%, #FFFFFF 62%);
+        box-shadow: 0 1px 2px rgb(20 43 73 / 4%), 0 8px 24px -12px rgb(20 43 73 / 12%);
+    }
+    .hotels-hero::before {
+        content: ''; position: absolute; inset: 0 auto 0 0; width: 4px;
+        background: linear-gradient(180deg, #2563EB, #142B49);
+    }
+    .hotels-hero::after {
+        content: ''; position: absolute; right: -70px; top: -90px; width: 240px; height: 240px; border-radius: 50%;
+        background: radial-gradient(circle, rgb(37 99 235 / 9%) 0%, rgb(37 99 235 / 0%) 70%); pointer-events: none;
+    }
+    .hotels-hero__main { position: relative; z-index: 1; display: flex; align-items: center; gap: 16px; min-width: 0; }
+    .hotels-hero__icon {
+        flex: 0 0 auto; width: 52px; height: 52px; border-radius: 14px;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: #142B49; color: #fff; box-shadow: 0 8px 18px -8px rgb(20 43 73 / 55%);
+    }
+    .hotels-hero__icon .admin-icon { width: 24px; height: 24px; }
+    .hotels-hero__text { min-width: 0; }
+    .admin-main .hotels-hero .page-title { font-size: 24px; font-weight: 700; color: #142B49; letter-spacing: -.02em; }
+    .admin-main .hotels-hero .page-sub { margin-top: 4px; font-size: 13px; color: #5B6B80; max-width: 52ch; }
+    .admin-main .hotels-hero .btn-primary {
+        position: relative; z-index: 1; min-height: 42px; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 600;
+        box-shadow: 0 8px 18px -8px rgb(37 99 235 / 60%);
+    }
+    .admin-main .hotels-hero .btn-primary:hover { box-shadow: 0 10px 20px -8px rgb(37 99 235 / 70%); }
+    .admin-main .hotels-hero .btn-primary:focus-visible { outline: 3px solid #93C5FD; outline-offset: 2px; }
+    @media (max-width: 480px) {
+        .admin-main .page-header.hotels-hero { padding: 16px 16px 16px 20px; }
+        .hotels-hero__icon { width: 44px; height: 44px; border-radius: 12px; }
+        .admin-main .hotels-hero .page-title { font-size: 20px; }
+    }
+
     .btn-primary {
         background: linear-gradient(135deg, var(--sky), var(--sky-dark));
         color: var(--dark); font-weight: 700; font-size: 13px;
@@ -442,10 +480,13 @@
 @section('content')
 
 {{-- Page header --}}
-<div class="page-header">
-    <div>
-        <h1 class="page-title">Quản lý Khách sạn</h1>
-        <div class="page-sub">Thêm, sửa và quản lý trạng thái khách sạn</div>
+<div class="page-header hotels-hero">
+    <div class="hotels-hero__main">
+        <span class="hotels-hero__icon">@include('admin.partials.icon', ['name' => 'hotel'])</span>
+        <div class="hotels-hero__text">
+            <h1 class="page-title">Quản lý Khách sạn</h1>
+            <div class="page-sub">Thêm, sửa và quản lý trạng thái khách sạn</div>
+        </div>
     </div>
     <button class="btn-primary" data-admin-action="add" onclick="openAddModal()">
         <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
