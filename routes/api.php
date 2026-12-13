@@ -253,6 +253,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('v2/itineraries')->middleware(\App\Http\Middleware\ItineraryV2Access::class)
         ->controller(\App\Http\Controllers\Api\V2\ItineraryController::class)->group(function () {
             Route::get('/destinations', 'destinations');
+            Route::post('/destinations', 'addDestination')->middleware('throttle:20,1');
             Route::post('/generate', 'generate')->middleware('throttle:6,1');
             Route::post('/planner/generate', [\App\Http\Controllers\Api\V2\ItineraryPlannerController::class, 'generate'])->middleware('throttle:6,1');
             Route::post('/planner/check-hours', [\App\Http\Controllers\Api\V2\ItineraryPlannerController::class, 'checkHours']);

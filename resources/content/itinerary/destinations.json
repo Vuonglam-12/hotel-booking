@@ -1,0 +1,478 @@
+{
+ "reviewed_on": "2026-12-13",
+ "note": "Danh mục địa danh du lịch Việt Nam cho phép người dùng chọn thêm điểm đến ở Lịch trình AI. Toạ độ gần đúng (trung tâm địa danh). Chỉ các tên trong danh mục này mới được tạo thành điểm đến.",
+ "destinations": [
+  {
+   "name": "Hà Nội",
+   "region": "Bắc",
+   "latitude": 21.0285,
+   "longitude": 105.8542,
+   "aliases": [
+    "ha noi",
+    "hanoi"
+   ]
+  },
+  {
+   "name": "Hồ Chí Minh",
+   "region": "Nam",
+   "latitude": 10.7769,
+   "longitude": 106.7009,
+   "aliases": [
+    "ho chi minh",
+    "sai gon",
+    "saigon",
+    "tp hcm",
+    "tphcm",
+    "sg"
+   ]
+  },
+  {
+   "name": "Đà Nẵng",
+   "region": "Trung",
+   "latitude": 16.0544,
+   "longitude": 108.2022,
+   "aliases": [
+    "da nang",
+    "danang"
+   ]
+  },
+  {
+   "name": "Huế",
+   "region": "Trung",
+   "latitude": 16.4637,
+   "longitude": 107.5909,
+   "aliases": [
+    "hue",
+    "thua thien hue",
+    "co do hue"
+   ]
+  },
+  {
+   "name": "Hội An",
+   "region": "Trung",
+   "latitude": 15.8801,
+   "longitude": 108.338,
+   "aliases": [
+    "hoi an",
+    "pho co hoi an"
+   ]
+  },
+  {
+   "name": "Nha Trang",
+   "region": "Trung",
+   "latitude": 12.2388,
+   "longitude": 109.1967,
+   "aliases": [
+    "nha trang",
+    "khanh hoa"
+   ]
+  },
+  {
+   "name": "Đà Lạt",
+   "region": "Trung",
+   "latitude": 11.9404,
+   "longitude": 108.4583,
+   "aliases": [
+    "da lat",
+    "dalat",
+    "lam dong"
+   ]
+  },
+  {
+   "name": "Phú Quốc",
+   "region": "Nam",
+   "latitude": 10.2899,
+   "longitude": 103.984,
+   "aliases": [
+    "phu quoc",
+    "dao phu quoc"
+   ]
+  },
+  {
+   "name": "Hạ Long",
+   "region": "Bắc",
+   "latitude": 20.9101,
+   "longitude": 107.1839,
+   "aliases": [
+    "ha long",
+    "vinh ha long",
+    "quang ninh"
+   ]
+  },
+  {
+   "name": "Sa Pa",
+   "region": "Bắc",
+   "latitude": 22.3364,
+   "longitude": 103.8438,
+   "aliases": [
+    "sa pa",
+    "sapa"
+   ]
+  },
+  {
+   "name": "Ninh Bình",
+   "region": "Bắc",
+   "latitude": 20.2506,
+   "longitude": 105.9745,
+   "aliases": [
+    "ninh binh",
+    "trang an",
+    "tam coc"
+   ]
+  },
+  {
+   "name": "Hà Giang",
+   "region": "Bắc",
+   "latitude": 22.8233,
+   "longitude": 104.9836,
+   "aliases": [
+    "ha giang",
+    "dong van"
+   ]
+  },
+  {
+   "name": "Cần Thơ",
+   "region": "Nam",
+   "latitude": 10.0452,
+   "longitude": 105.7469,
+   "aliases": [
+    "can tho",
+    "mien tay"
+   ]
+  },
+  {
+   "name": "Vũng Tàu",
+   "region": "Nam",
+   "latitude": 10.346,
+   "longitude": 107.0843,
+   "aliases": [
+    "vung tau",
+    "ba ria vung tau"
+   ]
+  },
+  {
+   "name": "Mũi Né",
+   "region": "Nam",
+   "latitude": 10.9333,
+   "longitude": 108.2833,
+   "aliases": [
+    "mui ne",
+    "phan thiet",
+    "binh thuan"
+   ]
+  },
+  {
+   "name": "Quy Nhơn",
+   "region": "Trung",
+   "latitude": 13.7765,
+   "longitude": 109.2237,
+   "aliases": [
+    "quy nhon",
+    "binh dinh"
+   ]
+  },
+  {
+   "name": "Côn Đảo",
+   "region": "Nam",
+   "latitude": 8.6833,
+   "longitude": 106.6081,
+   "aliases": [
+    "con dao"
+   ]
+  },
+  {
+   "name": "Cát Bà",
+   "region": "Bắc",
+   "latitude": 20.7276,
+   "longitude": 107.0488,
+   "aliases": [
+    "cat ba",
+    "hai phong cat ba"
+   ]
+  },
+  {
+   "name": "Mộc Châu",
+   "region": "Bắc",
+   "latitude": 20.8417,
+   "longitude": 104.633,
+   "aliases": [
+    "moc chau",
+    "son la moc chau"
+   ]
+  },
+  {
+   "name": "Tam Đảo",
+   "region": "Bắc",
+   "latitude": 21.4568,
+   "longitude": 105.6469,
+   "aliases": [
+    "tam dao",
+    "vinh phuc"
+   ]
+  },
+  {
+   "name": "Buôn Ma Thuột",
+   "region": "Trung",
+   "latitude": 12.6667,
+   "longitude": 108.05,
+   "aliases": [
+    "buon ma thuot",
+    "dak lak",
+    "daklak"
+   ]
+  },
+  {
+   "name": "Pleiku",
+   "region": "Trung",
+   "latitude": 13.9833,
+   "longitude": 108.0,
+   "aliases": [
+    "pleiku",
+    "gia lai"
+   ]
+  },
+  {
+   "name": "Hải Phòng",
+   "region": "Bắc",
+   "latitude": 20.8449,
+   "longitude": 106.6881,
+   "aliases": [
+    "hai phong"
+   ]
+  },
+  {
+   "name": "Phong Nha",
+   "region": "Trung",
+   "latitude": 17.5922,
+   "longitude": 106.2833,
+   "aliases": [
+    "phong nha",
+    "phong nha ke bang",
+    "quang binh"
+   ]
+  },
+  {
+   "name": "Đồng Hới",
+   "region": "Trung",
+   "latitude": 17.4689,
+   "longitude": 106.6223,
+   "aliases": [
+    "dong hoi"
+   ]
+  },
+  {
+   "name": "Cao Bằng",
+   "region": "Bắc",
+   "latitude": 22.6657,
+   "longitude": 106.2522,
+   "aliases": [
+    "cao bang",
+    "thac ban gioc"
+   ]
+  },
+  {
+   "name": "Điện Biên Phủ",
+   "region": "Bắc",
+   "latitude": 21.386,
+   "longitude": 103.023,
+   "aliases": [
+    "dien bien",
+    "dien bien phu"
+   ]
+  },
+  {
+   "name": "Lào Cai",
+   "region": "Bắc",
+   "latitude": 22.4856,
+   "longitude": 103.9707,
+   "aliases": [
+    "lao cai"
+   ]
+  },
+  {
+   "name": "Mai Châu",
+   "region": "Bắc",
+   "latitude": 20.66,
+   "longitude": 105.05,
+   "aliases": [
+    "mai chau",
+    "hoa binh"
+   ]
+  },
+  {
+   "name": "Bắc Hà",
+   "region": "Bắc",
+   "latitude": 22.5333,
+   "longitude": 104.2833,
+   "aliases": [
+    "bac ha"
+   ]
+  },
+  {
+   "name": "Phan Rang – Tháp Chàm",
+   "region": "Trung",
+   "latitude": 11.5667,
+   "longitude": 108.9833,
+   "aliases": [
+    "phan rang",
+    "ninh thuan",
+    "vinh hy"
+   ]
+  },
+  {
+   "name": "Tuy Hòa",
+   "region": "Trung",
+   "latitude": 13.0882,
+   "longitude": 109.32,
+   "aliases": [
+    "tuy hoa",
+    "phu yen"
+   ]
+  },
+  {
+   "name": "Lý Sơn",
+   "region": "Trung",
+   "latitude": 15.3833,
+   "longitude": 109.1167,
+   "aliases": [
+    "ly son"
+   ]
+  },
+  {
+   "name": "Vinh",
+   "region": "Trung",
+   "latitude": 18.6796,
+   "longitude": 105.6813,
+   "aliases": [
+    "vinh",
+    "nghe an",
+    "cua lo"
+   ]
+  },
+  {
+   "name": "Sầm Sơn",
+   "region": "Trung",
+   "latitude": 19.7333,
+   "longitude": 105.9,
+   "aliases": [
+    "sam son",
+    "thanh hoa"
+   ]
+  },
+  {
+   "name": "Tây Ninh",
+   "region": "Nam",
+   "latitude": 11.367,
+   "longitude": 106.17,
+   "aliases": [
+    "tay ninh",
+    "nui ba den"
+   ]
+  },
+  {
+   "name": "Mỹ Tho",
+   "region": "Nam",
+   "latitude": 10.36,
+   "longitude": 106.36,
+   "aliases": [
+    "my tho",
+    "tien giang",
+    "ben tre"
+   ]
+  },
+  {
+   "name": "Châu Đốc",
+   "region": "Nam",
+   "latitude": 10.7,
+   "longitude": 105.1167,
+   "aliases": [
+    "chau doc",
+    "an giang"
+   ]
+  },
+  {
+   "name": "Hà Tiên",
+   "region": "Nam",
+   "latitude": 10.3833,
+   "longitude": 104.4833,
+   "aliases": [
+    "ha tien",
+    "kien giang"
+   ]
+  },
+  {
+   "name": "Cà Mau",
+   "region": "Nam",
+   "latitude": 9.1769,
+   "longitude": 105.1524,
+   "aliases": [
+    "ca mau",
+    "mui ca mau"
+   ]
+  },
+  {
+   "name": "Bạc Liêu",
+   "region": "Nam",
+   "latitude": 9.28,
+   "longitude": 105.7167,
+   "aliases": [
+    "bac lieu"
+   ]
+  },
+  {
+   "name": "Kon Tum",
+   "region": "Trung",
+   "latitude": 14.35,
+   "longitude": 108.0,
+   "aliases": [
+    "kon tum"
+   ]
+  },
+  {
+   "name": "Bảo Lộc",
+   "region": "Trung",
+   "latitude": 11.5481,
+   "longitude": 107.8078,
+   "aliases": [
+    "bao loc"
+   ]
+  },
+  {
+   "name": "Lạng Sơn",
+   "region": "Bắc",
+   "latitude": 21.8537,
+   "longitude": 106.7615,
+   "aliases": [
+    "lang son"
+   ]
+  },
+  {
+   "name": "Thái Nguyên",
+   "region": "Bắc",
+   "latitude": 21.5928,
+   "longitude": 105.8442,
+   "aliases": [
+    "thai nguyen"
+   ]
+  },
+  {
+   "name": "Quảng Ngãi",
+   "region": "Trung",
+   "latitude": 15.1205,
+   "longitude": 108.7923,
+   "aliases": [
+    "quang ngai"
+   ]
+  },
+  {
+   "name": "Tam Kỳ",
+   "region": "Trung",
+   "latitude": 15.5736,
+   "longitude": 108.474,
+   "aliases": [
+    "tam ky",
+    "quang nam"
+   ]
+  }
+ ]
+}

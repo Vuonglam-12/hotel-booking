@@ -66,3 +66,8 @@
 .trip-guide-card small{font-size:12px;color:#94A3B8}.trip-inspire-empty{margin:0;padding:14px 16px;border-radius:12px;background:#F8FAFC;border:1px dashed #CBD5E1;color:#64748B;font-size:14px}
 @media(max-width:1000px){.trip-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.trip-guide-grid{grid-template-columns:1fr}.trip-inspire h2{font-size:19px}}
+
+/* Thêm tỉnh/thành khác vào điểm đến */
+.trip-other{margin-top:8px}.trip-other-box{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.trip-other-box input{flex:1 1 240px;min-height:42px;padding:8px 12px;border:1px solid #CBD5E1;border-radius:10px;font:inherit}
+.trip-other-box input:focus{outline:2px solid #93C5FD;border-color:#2563EB}.trip-other-box span{flex:1 0 100%;font-size:13px;color:#64748B}

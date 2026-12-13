@@ -25,8 +25,15 @@ final class ItineraryController extends Controller
     {
         $data = $request->validate(['q' => ['nullable', 'string', 'max:150']]);
 
-        return response()->json(['data' => $destinations->listing($data['q'] ?? null),
+        return response()->json(['data' => $destinations->listing($data['q'] ?? null), 'suggestions' => $destinations->suggestions(),
             'place_restrictions'=>array_map(fn($entry)=>array_intersect_key($entry,array_flip(['location_name','names','coordinates','address','provider_place_id','status'])),app(\App\Services\Itinerary\PlaceAvailability::class)->restrictions())]);
+    }
+
+    /** Người dùng chọn thêm một điểm đến (tỉnh/thành khác) từ danh mục du lịch. */
+    public function addDestination(Request $request, DestinationService $destinations)
+    {
+        $data = $request->validate(['destination' => ['required', 'string', 'max:100']]);
+        return response()->json(['data' => $destinations->resolve($data['destination'])]);
     }
 
     public function index(Request $request)

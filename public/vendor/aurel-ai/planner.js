@@ -164,13 +164,27 @@
     async function loadDestinations() {
         $('tripRetryDestinations').hidden = true; $('tripDestinationStatus').textContent = 'Đang tải…';
         try {
-            const result = await api('/v2/itineraries/destinations'); destinations = result.data || []; restrictions = result.place_restrictions || [];
+            const result = await api('/v2/itineraries/destinations'); destinations = result.data || []; restrictions = result.place_restrictions || []; fillSuggestions(result.suggestions || []);
             document.dispatchEvent(new Event('aurel:place-restrictions'));
             $('tripDestination').replaceChildren(new Option('Chọn điểm đến của bạn', ''), ...destinations.map(d => new Option(d.name, d.id)));
             $('tripDestination').disabled = !destinations.length; $('tripGenerate').disabled = !destinations.length;
             $('tripDestinationStatus').textContent = destinations.length ? '' : 'Chưa có điểm đến được hỗ trợ.';
             if (trip) fillForm();
         } catch (e) { $('tripDestinationStatus').textContent = e.message; $('tripRetryDestinations').hidden = false; notice(e.message, true, e.login); }
+    }
+    // Thêm tỉnh/thành khác: chỉ nhận tên trong danh mục du lịch (máy chủ kiểm tra), rồi chọn luôn điểm đến đó.
+    function fillSuggestions(list) { $('tripOtherList').replaceChildren(...list.map(name => { const o = document.createElement('option'); o.value = name; return o; })); }
+    async function addOtherDestination() {
+        const input = $('tripOtherInput'), status = $('tripOtherStatus'), name = input.value.trim();
+        if (!name) { status.textContent = 'Nhập tên tỉnh/thành bạn muốn đến.'; input.focus(); return; }
+        $('tripOtherAdd').disabled = true; status.textContent = 'Đang kiểm tra…';
+        try {
+            const d = (await api('/v2/itineraries/destinations', 'POST', {destination: name})).data;
+            if (!destinations.some(x => x.id === d.id)) { destinations = [...destinations, d].sort((a, b) => a.name.localeCompare(b.name, 'vi')); $('tripDestination').replaceChildren(new Option('Chọn điểm đến của bạn', ''), ...destinations.map(x => new Option(x.name, x.id))); }
+            $('tripDestination').value = d.id; $('tripDestination').dispatchEvent(new Event('change', {bubbles:true}));
+            input.value = ''; status.textContent = 'Đã chọn ' + d.name + '.'; $('tripOtherBox').hidden = true; $('tripOtherToggle').setAttribute('aria-expanded', 'false');
+        } catch (e) { status.textContent = e.message; }
+        finally { $('tripOtherAdd').disabled = false; }
     }
     function dayWarnings(items) {
         const warnings = [];
@@ -516,6 +530,9 @@
     $('tripLibraryRefresh').addEventListener('click',()=>loadLibrary());
     $('tripLibraryMore').addEventListener('click', () => { libraryPage++; loadLibrary(true); });
     $('tripRetryDestinations').addEventListener('click',loadDestinations);
+    $('tripOtherToggle').addEventListener('click',()=>{const box=$('tripOtherBox');box.hidden=!box.hidden;$('tripOtherToggle').setAttribute('aria-expanded',String(!box.hidden));if(!box.hidden)$('tripOtherInput').focus();});
+    $('tripOtherAdd').addEventListener('click',addOtherDestination);
+    $('tripOtherInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addOtherDestination();}});
     root.querySelectorAll('[name=tripStay]').forEach(r => r.addEventListener('change',syncStay));
     root.querySelectorAll('[data-trip-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
     window.addEventListener('beforeunload', e => { if (dirty) {e.preventDefault();e.returnValue='';} });
