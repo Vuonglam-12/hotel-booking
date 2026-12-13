@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="vendor/autoload.php" colors="true" cacheResult="false">
+    <testsuites><testsuite name="Daily slot dated hours">
+        <file>tests/Feature/DailySlotDatedHoursTest.php</file>
+    </testsuite></testsuites>
+</phpunit>

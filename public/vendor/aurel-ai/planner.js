@@ -91,7 +91,8 @@
     }
     function formData() {
         return {location_id:Number($('tripDestination').value), duration_days:Number($('tripDays').value), people:Number($('tripPeople').value),
-            estimated_budget:$('tripBudget').value === '' ? null : Number($('tripBudget').value), stay_mode:document.querySelector('[name=tripStay]:checked').value};
+            estimated_budget:$('tripBudget').value === '' ? null : Number($('tripBudget').value), stay_mode:document.querySelector('[name=tripStay]:checked').value,
+            pace:$('tripPace').value, ...($('tripStartDate').value ? {visit_start_date:$('tripStartDate').value} : {})};
     }
     function itemData(item) {
         return {id:item.id || null, item_type:item.item_type || 'activity', title:item.title, place_name:item.place_name || null,
@@ -158,7 +159,7 @@
     function fillForm() {
         if (!trip) return;
         $('tripDestination').value = trip.location_id; $('tripDays').value = trip.duration_days; $('tripPeople').value = trip.people;
-        $('tripBudget').value = trip.estimated_budget ?? ''; const option = document.querySelector('[name=tripStay][value="' + trip.stay_mode + '"]'); if (option) option.checked = true;
+        $('tripBudget').value = trip.estimated_budget ?? ''; $('tripStartDate').value = trip.visit_start_date || ''; $('tripPace').value = ({relaxed:'relaxed',packed:'packed'})[trip.pace] || 'moderate'; const option = document.querySelector('[name=tripStay][value="' + trip.stay_mode + '"]'); if (option) option.checked = true;
         $('tripGenerate').querySelector('span').textContent = 'Cập nhật thông tin'; syncStay();
     }
     async function loadDestinations() {
@@ -392,6 +393,7 @@
         document.dispatchEvent(new Event('aurel:planner-start'));
         notice(manual ? 'Bạn đang lập lịch thủ công. Có thể thêm hoạt động hoặc trao đổi với trợ lý bên phải.' : 'Lịch AI đã sẵn sàng. Bạn có thể chỉnh lại từng hoạt động. Giờ tham quan và phương tiện là dự kiến.');
     }
+    (() => { const d = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10); $('tripStartDate').min = d; })(); // hôm nay theo giờ Việt Nam
     $('tripForm').addEventListener('submit', e => { e.preventDefault(); if ($('tripForm').reportValidity()) start(formData()); });
     $('tripContinueManual').addEventListener('click', () => { if ($('tripForm').reportValidity()) start(formData(),true); });
     $('tripNewButton').addEventListener('click', async () => {

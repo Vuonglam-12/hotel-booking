@@ -101,4 +101,11 @@ final class ItineraryDestinationCatalogTest extends TestCase
         \App\Services\Itinerary\DestinationService::clearUpdating($id);
         $this->assertFalse(collect($this->getJson('/api/v2/itineraries/destinations')->json('data'))->firstWhere('id', $id)['updating']);
     }
+
+    public function test_explain_day_command_reports_missing_sources_instead_of_crashing(): void
+    {
+        config(['services.geoapify.api_key' => null]);
+        $this->assertSame(1, \Illuminate\Support\Facades\Artisan::call('itinerary:explain-day', ['destination' => 'Sài Gòn']));
+        $this->assertStringContainsString('[geoapify_key_missing]', \Illuminate\Support\Facades\Artisan::output());
+    }
 }
