@@ -141,7 +141,7 @@ final class LocalBookingDemoService
      * A verified payment gateway (payOS) reports money received for one payment attempt.
      * Same ledger, reconciliation and confirmation path as the Admin notification tool; never trusts the browser.
      */
-    public function confirmGatewayPayment(int $id,int $payment,string $receivedAmount,string $notification,string $kind='payos'): array
+    public function confirmGatewayPayment(int $id,int $payment,string $receivedAmount,string $notification,string $kind='payos',bool $sendMail=true): array
     {
         abort_unless(preg_match('/^[a-z]{3,12}$/D',$kind)===1&&$notification!=='',422);
         $result=$this->locked($id,null,true,function($db,$b,$m,$p)use($payment,$receivedAmount,$notification,$kind){
@@ -149,8 +149,28 @@ final class LocalBookingDemoService
             abort_unless($target&&$target->payment_method==='demo'&&str_starts_with($target->transaction_id,'DEMO_LOCAL_'),409,'Lượt thanh toán không thuộc đơn này.');
             return $this->receiveSuccess($db,$b,$m,$target,null,$kind,$receivedAmount,$notification,[$kind,$notification]);
         });
-        $this->afterSuccess($id,$result);
+        // A customer waiting on a status poll must not also wait for PDF rendering and SMTP: the page asks for the email afterwards.
+        if($sendMail)$this->afterSuccess($id,$result);
         return $result;
+    }
+
+    /** Sends (or reports) the booking confirmation email. Idempotent through the delivery journal. */
+    public function sendConfirmationEmail(int $id,?int $customer=null): array
+    {
+        $db=LocalBookingDemo::connection();
+        $booking=$db->table('booking as b')->join('customer as c','c.id','=','b.customer_id')->where('b.id',$id)
+            ->when($customer!==null,fn($q)=>$q->where('b.customer_id',$customer))->first(['b.status','c.email']);
+        abort_unless($booking,404);
+        abort_unless(in_array($booking->status,['confirmed','completed'],true),409,'Đơn chưa được xác nhận thanh toán.');
+        $result=app(LocalBookingConfirmationMailService::class)->deliver($id);
+        return ['status'=>$result['status'],'to'=>self::maskEmail((string)$booking->email)];
+    }
+
+    public static function maskEmail(string $email): string
+    {
+        if(!str_contains($email,'@'))return '';
+        [$name,$domain]=explode('@',$email,2);
+        return mb_substr($name,0,1).str_repeat('*',max(2,min(6,mb_strlen($name)-2))).(mb_strlen($name)>1?mb_substr($name,-1):'').'@'.$domain;
     }
 
     /** Idempotent success notice: an identical repeat returns the stored result, a repeat with another amount is refused. */

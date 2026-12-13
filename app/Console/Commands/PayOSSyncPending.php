@@ -18,6 +18,8 @@ final class PayOSSyncPending extends Command
         }
         $result = $payos->syncPending(max(1, min(200, (int) $this->option('limit'))));
         $this->line(now()->toDateTimeString().' payOS: đã kiểm tra '.$result['checked'].' mã, lỗi '.$result['failed'].'.');
+        $mail = $payos->sendPendingEmails();
+        if ($mail['checked'] > 0) $this->line('Email xác nhận: thử gửi '.$mail['checked'].' đơn, gửi được '.$mail['sent'].'.');
         return $result['failed'] > 0 ? self::FAILURE : self::SUCCESS;
     }
 }

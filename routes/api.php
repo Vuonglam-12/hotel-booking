@@ -204,7 +204,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/demo/bookings/{id}/simulate', [$c,'simulate'])->whereNumber('id');
         Route::post('/demo/bookings/{id}/retry', [$c,'retry'])->whereNumber('id');
         Route::post('/demo/bookings/{id}/payos', [\App\Http\Controllers\PayOSController::class,'create'])->whereNumber('id')->middleware('throttle:20,1');
-        Route::get('/demo/bookings/{id}/payos', [\App\Http\Controllers\PayOSController::class,'status'])->whereNumber('id')->middleware('throttle:60,1');
+        Route::get('/demo/bookings/{id}/payos', [\App\Http\Controllers\PayOSController::class,'status'])->whereNumber('id')->middleware('throttle:90,1');
+        Route::post('/demo/bookings/{id}/confirmation-email', [\App\Http\Controllers\PayOSController::class,'confirmationEmail'])->whereNumber('id')->middleware('throttle:10,1');
     });
     Route::get('/bookings/my',            [BookingController::class, 'myBookings']);
     Route::get('/bookings/{id}',          [BookingController::class, 'show']);

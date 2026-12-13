@@ -23,7 +23,7 @@ final class PayOSBookingPaymentService
     }
 
     /** Customer: reuse the open payOS link of the current attempt, or create one that expires with the room hold. */
-    public function linkFor(int $bookingId, int $customerId): array
+    public function linkFor(int $bookingId, int $customerId, ?string $origin = null): array
     {
         abort_unless($this->enabled(), 503, 'Thanh toán payOS chưa được bật.');
         $state = $this->bookings->detail($bookingId, $customerId); // ownership + lazy hold expiry
@@ -37,7 +37,8 @@ final class PayOSBookingPaymentService
         $expires = (int) strtotime($state['expires_at_utc']);
         abort_unless($expires > $now + 60, 409, 'Thời gian giữ phòng sắp hết. Vui lòng đặt lại để thanh toán.');
         $orderCode = $this->newOrderCode();
-        $base = rtrim((string) (config('services.payos.return_base_url') ?: config('app.url')), '/');
+        // payOS sends the customer back here after paying: the address the customer is actually using beats APP_URL.
+        $base = rtrim((string) (config('services.payos.return_base_url') ?: $origin ?: config('app.url')), '/');
         $page = $base.'/payments/bookings/'.$bookingId;
         $description = 'AG'.$bookingId; // payOS: tối đa 9 ký tự với tài khoản không liên kết, 25 ký tự nói chung.
         abort_if(strlen($description) > 25, 422, 'Mã đơn quá dài cho nội dung chuyển khoản payOS.');
@@ -57,12 +58,18 @@ final class PayOSBookingPaymentService
             $other = $db->table('payos_payment_link')->where('payment_id', $payment['id'])->whereIn('status', self::ACTIVE)
                 ->where('expires_at_epoch', '>', $this->epoch() + 30)->lockForUpdate()->first();
             if (!$current || $current->payment_status !== 'pending' || $other) return $other ?: null;
-            $id = $db->table('payos_payment_link')->insertGetId([
+            $values = [
                 'booking_id' => $bookingId, 'payment_id' => $payment['id'], 'order_code' => $orderCode,
                 'payment_link_id' => $data['paymentLinkId'] ?? null, 'amount' => $amount, 'description' => $description,
                 'checkout_url' => $data['checkoutUrl'], 'qr_code' => $data['qrCode'], 'status' => strtoupper((string) ($data['status'] ?? 'PENDING')),
                 'expires_at_epoch' => $expires, 'created_at' => DB::raw('CURRENT_TIMESTAMP'), 'updated_at' => DB::raw('CURRENT_TIMESTAMP'),
-            ]);
+            ];
+            if ($this->hasReceiverColumns()) {
+                $values += ['bank_bin' => isset($data['bin']) ? substr((string) $data['bin'], 0, 10) : null,
+                    'account_number' => isset($data['accountNumber']) ? substr((string) $data['accountNumber'], 0, 30) : null,
+                    'account_name' => isset($data['accountName']) ? mb_substr((string) $data['accountName'], 0, 100) : null];
+            }
+            $id = $db->table('payos_payment_link')->insertGetId($values);
             return $db->table('payos_payment_link')->find($id);
         }, 3);
         if (!$row || (int) $row->order_code !== $orderCode) {
@@ -73,28 +80,39 @@ final class PayOSBookingPaymentService
         return $this->present($row);
     }
 
-    /** Customer page polling: ask payOS (not the browser) for the latest state of this booking's link. */
-    public function statusFor(int $bookingId, int $customerId): array
+    /**
+     * Customer page polling. One cheap read of our own tables; payOS is asked only when the last answer is old enough
+     * (shorter when the customer has just come back from payOS), and never to send mail: the page does that afterwards.
+     */
+    public function statusFor(int $bookingId, int $customerId, bool $fresh = false): array
     {
         abort_unless($this->enabled(), 503, 'Thanh toán payOS chưa được bật.');
-        $this->bookings->detail($bookingId, $customerId); // ownership
-        $link = LocalBookingDemo::connection()->table('payos_payment_link')->where('booking_id', $bookingId)->orderByDesc('id')->first();
-        if (!$link) return ['link' => null];
-        $recent = LocalBookingDemo::connection()->table('payos_payment_link')->where('id', $link->id)
-            ->whereRaw('last_synced_at > (CURRENT_TIMESTAMP - INTERVAL 3 SECOND)')->exists();
-        if (!$recent && $this->needsSync($link)) {
+        $db = LocalBookingDemo::connection();
+        $booking = $db->table('booking as b')->join('customer as c', 'c.id', '=', 'b.customer_id')->where('b.id', $bookingId)->where('b.customer_id', $customerId)
+            ->first(['b.id', 'b.status', 'c.email']);
+        abort_unless($booking, 404);
+        $throttle = $fresh ? 1 : 4;
+        $link = $db->table('payos_payment_link')->where('booking_id', $bookingId)->orderByDesc('id')
+            ->selectRaw('*, (last_synced_at IS NOT NULL AND last_synced_at > (CURRENT_TIMESTAMP - INTERVAL '.$throttle.' SECOND)) AS recent')->first();
+        if ($link && !$link->recent && $this->needsSync($link, $booking->status)) {
             try {
-                $this->sync($link);
+                $this->sync($link, false);
             } catch (\Throwable $e) {
                 Log::warning('payOS status check failed.', ['order_code' => $link->order_code, 'error' => $e->getMessage()]);
             }
-            $link = LocalBookingDemo::connection()->table('payos_payment_link')->find($link->id);
+            $link = $db->table('payos_payment_link')->find($link->id);
+            $booking = $db->table('booking as b')->join('customer as c', 'c.id', '=', 'b.customer_id')->where('b.id', $bookingId)->first(['b.id', 'b.status', 'c.email']);
         }
-        return ['link' => $this->present($link)];
+        $confirmed = in_array($booking->status, ['confirmed', 'completed'], true);
+        $mail = $confirmed ? app(\App\Services\LocalBookingConfirmationMailService::class)->status($bookingId) : ['status' => 'not_sent'];
+        return [
+            'link' => $link ? $this->present($link) : null, 'booking_status' => $booking->status,
+            'email' => ['status' => $mail['status'] ?? 'not_sent', 'to' => \App\Services\LocalBookingDemoService::maskEmail((string) $booking->email)],
+        ];
     }
 
     /** Applies payOS's authoritative state for one link. Safe to repeat: the notice ledger deduplicates. */
-    public function sync(object $link): array
+    public function sync(object $link, bool $sendMail = true): array
     {
         $data = $this->client->getPaymentLink((int) $link->order_code);
         if ((string) ($data['orderCode'] ?? '') !== (string) $link->order_code) throw new PayOSException('payOS trả về mã đơn khác.');
@@ -108,7 +126,7 @@ final class PayOSBookingPaymentService
         if ($paid > 0) {
             // Partial/over payments become reconciliation records through the existing amount check.
             $result = $this->bookings->confirmGatewayPayment((int) $link->booking_id, (int) $link->payment_id,
-                $paid.'.00', 'payos:'.$link->order_code.':'.$paid);
+                $paid.'.00', 'payos:'.$link->order_code.':'.$paid, 'payos', $sendMail);
         }
         return ['status' => $status, 'amount_paid' => $paid, 'result' => $result];
     }
@@ -132,6 +150,27 @@ final class PayOSBookingPaymentService
             }
         }
         return ['checked' => $links->count(), 'failed' => $failed];
+    }
+
+    /**
+     * Sends the confirmation email for payOS-paid bookings that never got one (customer closed the page, SMTP was down).
+     * The delivery journal keeps it to one email per booking and stops after three failed attempts.
+     */
+    public function sendPendingEmails(int $limit = 10): array
+    {
+        if (!$this->enabled() || config('booking-demo.confirmation_mail_enabled') !== true) return ['checked' => 0, 'sent' => 0];
+        $mail = app(\App\Services\LocalBookingConfirmationMailService::class);
+        $ids = LocalBookingDemo::connection()->table('payos_payment_link as l')->join('booking as b', 'b.id', '=', 'l.booking_id')
+            ->where('l.status', 'PAID')->whereIn('b.status', ['confirmed', 'completed'])->where('l.updated_at', '>', DB::raw('(CURRENT_TIMESTAMP - INTERVAL 3 DAY)'))
+            ->orderByDesc('l.id')->limit(50)->pluck('b.id')->unique()->values();
+        $checked = 0; $sent = 0;
+        foreach ($ids as $id) {
+            if ($checked >= $limit) break;
+            if (!in_array($mail->status((int) $id)['status'] ?? '', ['not_sent', 'preparation_failed'], true)) continue;
+            $checked++;
+            if (($mail->deliver((int) $id)['status'] ?? '') === 'sent') $sent++;
+        }
+        return ['checked' => $checked, 'sent' => $sent];
     }
 
     /** Webhook: verify the payOS signature, then re-read the state from payOS before changing anything. */
@@ -160,10 +199,10 @@ final class PayOSBookingPaymentService
         }
     }
 
-    private function needsSync(object $link): bool
+    private function needsSync(object $link, string $bookingStatus): bool
     {
         if (in_array($link->status, self::ACTIVE, true)) return true;
-        return $link->status === 'PAID' && LocalBookingDemo::connection()->table('booking')->where('id', $link->booking_id)->value('status') === 'pending';
+        return $link->status === 'PAID' && $bookingStatus === 'pending';
     }
 
     private function cancelQuietly(int $orderCode, string $reason): bool
@@ -183,8 +222,16 @@ final class PayOSBookingPaymentService
             'order_code' => (string) $link->order_code, 'status' => $link->status, 'amount' => (int) $link->amount,
             'amount_paid' => (int) $link->amount_paid, 'description' => $link->description,
             'checkout_url' => $link->checkout_url, 'qr_code' => $link->qr_code,
+            'bank_bin' => $link->bank_bin ?? null, 'account_number' => $link->account_number ?? null, 'account_name' => $link->account_name ?? null,
             'expires_at_utc' => gmdate('Y-m-d\TH:i:s\Z', (int) $link->expires_at_epoch),
         ];
+    }
+
+    private static ?bool $receiverColumns = null;
+
+    private function hasReceiverColumns(): bool
+    {
+        return self::$receiverColumns ??= \Illuminate\Support\Facades\Schema::connection(LocalBookingDemo::connection()->getName())->hasColumn('payos_payment_link', 'bank_bin');
     }
 
     private function wholeVnd(string $value): int

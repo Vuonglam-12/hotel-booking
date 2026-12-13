@@ -20,7 +20,7 @@ class PayOSPaymentTest extends TestCase
     {
         parent::setUp();$this->db=HotelRoomTypeFixture::initialize();HotelRoomTypeFixture::migrate();
         foreach(['2026_10_12_000005_replace_booking_status_unique','2026_10_26_000001_create_local_booking_demo_audit','2026_10_31_000004_create_booking_demo_reconciliation',
-            '2026_10_31_000005_create_booking_demo_payment_notices','2026_12_13_000001_create_payos_payment_links'] as $m)(require base_path('database/migrations/'.$m.'.php'))->up();
+            '2026_10_31_000005_create_booking_demo_payment_notices','2026_12_13_000001_create_payos_payment_links','2026_12_13_000002_add_payos_receiver_details'] as $m)(require base_path('database/migrations/'.$m.'.php'))->up();
         $this->db->table('customer')->insert(['id'=>3,'name'=>'Other customer','email'=>'other@example.test','role'=>'user']);
         $this->db->table('hotel_room_type')->where('hotel_id',1)->where('room_type_id',1)->update(['base_price'=>'800000.00']);
         config(['booking-demo.local_enabled'=>true,'app.url'=>'http://localhost','app.debug'=>true,'logging.channels.stderr.level'=>'critical',
@@ -89,6 +89,7 @@ class PayOSPaymentTest extends TestCase
     {
         $this->enable();$id=$this->make();
         $first=$this->postJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertOk()->assertJsonPath('amount',1600000)->assertJsonPath('description','AG'.$id)->json();
+        $this->assertSame(['970422','0123456789','ANGEL TEST'],[$first['bank_bin'],$first['account_number'],$first['account_name']],'who receives the money is shown next to the QR');
         $this->postJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertOk()->assertJsonPath('order_code',$first['order_code']);
         Http::assertSentCount(1);
         Http::assertSent(function(HttpRequest $r)use($id){
@@ -107,7 +108,7 @@ class PayOSPaymentTest extends TestCase
         $this->getJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertOk()->assertJsonPath('link.status','PENDING');
         $this->assertSame('pending',$this->db->table('booking')->where('id',$id)->value('status'));
         $this->pay($order,1600000);$this->db->table('payos_payment_link')->update(['last_synced_at'=>null]); // past the 3-second throttle
-        $this->getJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertOk()->assertJsonPath('link.status','PAID');
+        $this->getJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertOk()->assertJsonPath('link.status','PAID')->assertJsonPath('booking_status','confirmed');
         $this->assertSame('confirmed',$this->db->table('booking')->where('id',$id)->value('status'));
         $this->assertSame('success',$this->db->table('payment')->where('booking_id',$id)->value('payment_status'));
         $this->assertSame(1,$this->db->table('invoice')->where('booking_id',$id)->count());
@@ -119,6 +120,86 @@ class PayOSPaymentTest extends TestCase
         $this->assertSame(1,$this->db->table('booking_demo_event')->where('booking_id',$id)->where('outcome','success')->count());
         $this->assertSame(1,$this->db->table('booking_demo_payment_notice')->count());
         $this->assertSame(1,$this->db->table('invoice')->where('booking_id',$id)->count());
+    }
+
+    private function mailTransport(): \Illuminate\Mail\Transport\ArrayTransport
+    {
+        $directory=storage_path('app/private/confirmation-mail-tests');
+        if(!is_dir($directory))mkdir($directory,0700,true);
+        config(['booking-demo.confirmation_mail_enabled'=>true,'booking-demo.confirmation_mail_path'=>$directory.'/'.bin2hex(random_bytes(6)),
+            'mail.default'=>'array','mail.from.address'=>'angel@example.test','mail.from.name'=>'Angel']);
+        Mail::swap(new \Illuminate\Mail\MailManager(app()));
+        return Mail::mailer('array')->getSymfonyTransport();
+    }
+
+    public function test_status_poll_confirms_fast_and_the_email_goes_out_in_its_own_step_exactly_once(): void
+    {
+        $transport=$this->mailTransport();
+        $this->enable();$id=$this->make();$order=$this->postJson('http://localhost/api/demo/bookings/'.$id.'/payos')->json('order_code');
+        $this->pay($order,1600000);$this->db->table('payos_payment_link')->update(['last_synced_at'=>null]);
+        $this->getJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertOk()->assertJsonPath('booking_status','confirmed')
+            ->assertJsonPath('email.status','not_sent')->assertJsonPath('email.to',fn($to)=>str_ends_with($to,'@example.test')&&str_contains($to,'*'));
+        $this->assertCount(0,$transport->messages(),'a customer waiting on the poll must not also wait for PDF + SMTP');
+        $this->postJson('http://localhost/api/demo/bookings/'.$id.'/confirmation-email')->assertOk()->assertJsonPath('status','sent');
+        $this->assertCount(1,$transport->messages());
+        $message=$transport->messages()->first()->getOriginalMessage();
+        $this->assertSame('customer@example.test',$message->getTo()[0]->getAddress());
+        $this->assertNotEmpty($message->getAttachments(),'the invoice PDF is attached');
+        $this->postJson('http://localhost/api/demo/bookings/'.$id.'/confirmation-email')->assertOk()->assertJsonPath('status','sent');
+        $this->webhook($order,1600000)->assertOk();$this->artisan('payos:sync-pending')->assertSuccessful();
+        $this->assertCount(1,$transport->messages(),'repeats from the page, webhook or scheduler never send it twice');
+        $this->getJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertOk()->assertJsonPath('email.status','sent');
+    }
+
+    public function test_webhook_confirmation_sends_the_email_straight_away(): void
+    {
+        $transport=$this->mailTransport();
+        $this->enable();$id=$this->make();$order=$this->postJson('http://localhost/api/demo/bookings/'.$id.'/payos')->json('order_code');
+        $this->pay($order,1600000);
+        $this->webhook($order,1600000)->assertOk();
+        $this->assertSame('confirmed',$this->db->table('booking')->where('id',$id)->value('status'));
+        $this->assertCount(1,$transport->messages(),'nobody is waiting on a webhook, so it can send inline');
+    }
+
+    public function test_scheduler_sends_the_email_for_paid_orders_that_never_got_one(): void
+    {
+        $transport=$this->mailTransport();
+        $this->enable();$id=$this->make();$order=$this->postJson('http://localhost/api/demo/bookings/'.$id.'/payos')->json('order_code');
+        $this->pay($order,1600000);$this->db->table('payos_payment_link')->update(['last_synced_at'=>null]);
+        $this->getJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertOk(); // customer closes the tab right here
+        $this->assertCount(0,$transport->messages());
+        $this->artisan('payos:sync-pending')->expectsOutputToContain('Email xác nhận: thử gửi 1 đơn, gửi được 1')->assertSuccessful();
+        $this->assertCount(1,$transport->messages());
+        $this->artisan('payos:sync-pending')->assertSuccessful();$this->assertCount(1,$transport->messages());
+    }
+
+    public function test_return_address_follows_the_address_the_customer_is_using(): void
+    {
+        $this->enable();$id=$this->make();
+        $this->postJson('http://127.0.0.1:8000/api/demo/bookings/'.$id.'/payos')->assertOk();
+        Http::assertSent(fn(HttpRequest $r)=>str_starts_with((string)($r->data()['returnUrl']??''),'http://127.0.0.1:8000/payments/bookings/'.$id.'?payos=return')
+            &&str_starts_with((string)($r->data()['cancelUrl']??''),'http://127.0.0.1:8000/payments/bookings/'.$id.'?payos=cancel'));
+    }
+
+    public function test_server_timing_header_is_added_in_local_only(): void
+    {
+        $this->getJson('http://localhost/api/demo/bookings/1')->assertHeaderMissing('Server-Timing');
+        $this->app['env']='local';
+        $header=$this->getJson('http://localhost/api/demo/bookings/1')->headers->get('Server-Timing');
+        $this->assertMatchesRegularExpression('~^app;dur=\d+, db;dur=\d+;desc="\d+ queries"$~',(string)$header);
+    }
+
+    public function test_mail_status_command_explains_the_setup_and_the_booking_state(): void
+    {
+        $this->mailTransport();
+        $this->enable();$id=$this->make();
+        $this->artisan('booking:mail-status',['booking'=>$id])->expectsOutputToContain('Gửi email xác nhận: BẬT')
+            ->expectsOutputToContain('Mailer (MAIL_MAILER): array')->expectsOutputToContain('Nhật ký gửi: not_sent')->assertSuccessful();
+        $order=$this->postJson('http://localhost/api/demo/bookings/'.$id.'/payos')->json('order_code');
+        $this->pay($order,1600000);$this->db->table('payos_payment_link')->update(['last_synced_at'=>null]);
+        $this->getJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertOk();
+        $this->artisan('booking:mail-status',['booking'=>$id,'--send'=>true])->expectsOutputToContain('Kết quả gửi: sent')->assertSuccessful();
+        $this->artisan('booking:mail-status',['booking'=>$id])->expectsOutputToContain('Nhật ký gửi: sent')->assertSuccessful();
     }
 
     public function test_signed_webhook_confirms_and_forged_webhook_changes_nothing(): void

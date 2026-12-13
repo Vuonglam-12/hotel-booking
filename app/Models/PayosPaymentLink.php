@@ -10,7 +10,7 @@ class PayosPaymentLink extends Model
     protected $table = 'payos_payment_link';
 
     protected $fillable = [
-        'booking_id', 'payment_id', 'order_code', 'payment_link_id', 'amount', 'description',
+        'booking_id', 'payment_id', 'order_code', 'payment_link_id', 'amount', 'description', 'bank_bin', 'account_number', 'account_name',
         'checkout_url', 'qr_code', 'status', 'amount_paid', 'expires_at_epoch', 'last_synced_at',
     ];
 

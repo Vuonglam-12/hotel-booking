@@ -13,7 +13,9 @@ final class PayOSController extends Controller
     public function create(Request $r, int $id, PayOSBookingPaymentService $payos)
     {
         try {
-            return response()->json($payos->linkFor($id, (int) $r->user('sanctum')->id));
+            $host = strtolower($r->getHost());
+            $origin = in_array($host, ['localhost', '127.0.0.1', '::1', '[::1]'], true) ? $r->getSchemeAndHttpHost() : null;
+            return response()->json($payos->linkFor($id, (int) $r->user('sanctum')->id, $origin));
         } catch (PayOSException $e) {
             Log::warning('payOS link creation failed.', ['booking_id' => $id, 'error' => $e->getMessage()]);
             $body = ['message' => 'Chưa tạo được mã thanh toán payOS. Vui lòng thử lại sau ít phút.'];
@@ -25,7 +27,13 @@ final class PayOSController extends Controller
     /** Customer: latest state, read from payOS on the server side. */
     public function status(Request $r, int $id, PayOSBookingPaymentService $payos)
     {
-        return response()->json($payos->statusFor($id, (int) $r->user('sanctum')->id));
+        return response()->json($payos->statusFor($id, (int) $r->user('sanctum')->id, $r->boolean('fresh')));
+    }
+
+    /** Customer page, right after it sees the payment confirmed: send the confirmation email (off the status poll). */
+    public function confirmationEmail(Request $r, int $id, \App\Services\LocalBookingDemoService $bookings)
+    {
+        return response()->json($bookings->sendConfirmationEmail($id, (int) $r->user('sanctum')->id));
     }
 
     /** Public payOS webhook. Only a payload signed with the checksum key is acted upon. */

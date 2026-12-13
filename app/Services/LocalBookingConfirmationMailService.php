@@ -54,6 +54,13 @@ final class LocalBookingConfirmationMailService
         } finally { if (is_file($temporary)) unlink($temporary); }
     }
 
+    /** Explicit operator action only: forget the delivery journal so the email can be attempted again. */
+    public function resetJournal(int $bookingId): bool
+    {
+        $path = $this->path($bookingId);
+        return is_file($path) && unlink($path);
+    }
+
     public function status(int $bookingId): array
     {
         if (config('booking-demo.confirmation_mail_enabled') !== true) return ['status'=>'disabled'];

@@ -490,3 +490,8 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 ## Bổ sung đã chốt ngày 13/12/2026 — tab Thanh toán riêng cho khách
 
 - Người dùng yêu cầu thanh toán không nằm dưới “Lịch sử đặt phòng”: tạo model và một tab/trang riêng. Đã thêm mục **Thanh toán** trong khung tài khoản khách (`/payments`), trang trả tiền sáng mục này thay vì “Lịch sử đặt phòng”, model `PayosPaymentLink`. Giữ nguyên trang lịch sử đặt phòng, trang trả tiền và bảng “Lịch sử thanh toán” trong trang trả tiền. Chi tiết: [tab Thanh toán của khách](customer-payments.md).
+
+## Bổ sung đã chốt ngày 13/12/2026 — thanh toán chạy trong dự án, tốc độ, quay lại và email
+
+- Người dùng yêu cầu khách thanh toán ngay trong dự án (mở tab payOS chỉ là lựa chọn phụ, giao diện phải thiết kế lại), tối ưu thời gian tải 3–4 giây, màn hình thành công khi quay lại và email xác nhận sau thanh toán. Đã làm: khung thanh toán mới, thẻ “Thanh toán thành công”, email tách khỏi request xác nhận, công cụ chẩn đoán email (`booking:mail-status`) và đo thời gian (`Server-Timing`). Chi tiết: [tốc độ và email](payment-speed-and-email.md).
+- Phần chậm do máy chủ một luồng (`php artisan serve`) và OPcache CLI chưa bật chỉ khắc phục được trên máy chạy site, đã ghi hướng dẫn; chưa đo được trên máy thật của người dùng.

@@ -7,12 +7,12 @@
 @endonce
 <span class="hv-brand-logo" style="display: inline-flex; align-items: center; width: var(--brand-logo-width, 120px); max-width: 100%; aspect-ratio: 3 / 1; flex-shrink: 0; vertical-align: middle;">
     @if($brandLogoAlwaysWhite)
-        <img src="{{ asset(config('brand.logo_white_url')) }}" alt="{{ config('brand.name') }}" width="2172" height="724" decoding="async"
+        <img src="{{ asset(config('brand.logo_white_web_url')) }}" alt="{{ config('brand.name') }}" width="640" height="213" decoding="async"
              style="display: block; width: 100%; max-width: 100%; height: auto;">
     @else
-        <img class="brand-logo-on-light" src="{{ asset(config('brand.logo_url')) }}" alt="{{ config('brand.name') }}" width="2172" height="724" decoding="async"
+        <img class="brand-logo-on-light" src="{{ asset(config('brand.logo_web_url')) }}" alt="{{ config('brand.name') }}" width="640" height="213" decoding="async"
              style="display: block; width: 100%; max-width: 100%; height: auto;">
-        <img class="brand-logo-on-dark" src="{{ asset(config('brand.logo_white_url')) }}" alt="{{ config('brand.name') }}" width="2172" height="724" decoding="async" loading="lazy"
+        <img class="brand-logo-on-dark" src="{{ asset(config('brand.logo_white_web_url')) }}" alt="{{ config('brand.name') }}" width="640" height="213" decoding="async" loading="lazy"
              style="width: 100%; max-width: 100%; height: auto;">
         <img class="brand-logo-mark" src="{{ asset(config('brand.mark_url')) }}" alt="" aria-hidden="true" width="512" height="512" decoding="async" loading="lazy">
     @endif

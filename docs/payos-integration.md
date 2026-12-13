@@ -68,3 +68,9 @@ PAYOS_RETURN_BASE_URL=
 
 - **payOS bật:** QR do payOS tạo cho từng đơn, hiển thị đúng chuỗi `qrCode` payOS trả về (đã gắn số tiền và nội dung theo đơn; khách không phải nhập tay).
 - **payOS tắt (QR dự phòng):** trang tự dựng QR VietQR riêng cho từng đơn từ tài khoản trong Cài đặt, gắn sẵn số tiền (`total_price`, số nguyên ≥ 1.000 ₫) và nội dung `AG{mã đơn}`. Chỉ áp dụng cho ngân hàng có mã BIN đã biết (MB, Vietcombank, Techcombank, VietinBank, BIDV, Agribank, ACB, Sacombank, VPBank, TPBank); ngân hàng khác hoặc số tiền lẻ thì giữ ảnh QR tĩnh Admin tải lên. Hàm dựng chuỗi đã đối chiếu với bản Python và quét lại đúng số tiền, nội dung, CRC.
+
+## Cập nhật 13/12/2026 — giao diện, quay lại, email, tốc độ
+
+- Khung thanh toán trong trang: 3 bước, QR, thông tin chuyển khoản (ngân hàng, số tài khoản, chủ tài khoản, số tiền, nội dung) có nút sao chép; liên kết sang trang payOS chỉ còn là lựa chọn phụ mở tab mới.
+- Cần chạy `php artisan migrate` (thêm cột người nhận `bank_bin`, `account_number`, `account_name`); code vẫn chạy nếu chưa migrate nhưng sẽ không hiện thông tin người nhận.
+- Chi tiết tốc độ, quay lại từ payOS và email: [tốc độ và email](payment-speed-and-email.md).

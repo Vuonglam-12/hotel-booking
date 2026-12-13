@@ -18,7 +18,7 @@
     async function request(url,options={}) {
         const token=localStorage.getItem(admin?'admin_token':'token');if(!token){location.assign(admin?'/admin/login':'/login');throw new Error('Vui lòng đăng nhập.');}
         const r=await fetch(url,{...options,headers:{Accept:'application/json','Content-Type':'application/json',Authorization:'Bearer '+token,...options.headers}});
-        const data=await r.json();if(!r.ok){const error=new Error(Object.values(data.errors||{}).flat().join(' ')||data.message||'Chưa thể xử lý. Vui lòng cập nhật trạng thái.');error.detail=data.detail;throw error;}return data;
+        const data=await r.json();if(!r.ok){const error=new Error(Object.values(data.errors||{}).flat().join(' ')||data.message||'Chưa thể xử lý. Vui lòng cập nhật trạng thái.');error.detail=data.detail;error.status=r.status;throw error;}return data;
     }
     function feedback(text,error=false,tone='info'){const node=$('demo-feedback');node.textContent=text;node.dataset.error=String(error);node.dataset.tone=error?'danger':tone;node.setAttribute('role',error?'alert':'status');}
     // QR chuyển khoản theo đơn: gắn sẵn số tiền và nội dung (VietQR/NAPAS). Chỉ dùng cho ngân hàng có mã BIN đã biết;
@@ -54,7 +54,7 @@
         if(b.promotion)$('demo-summary').insertAdjacentHTML('beforeend',`<dt>Tiền phòng</dt><dd>${money(b.promotion.subtotal)}</dd><dt>Mã giảm giá</dt><dd>${esc(b.promotion.code)} · −${money(b.promotion.discount_amount)}</dd>`);
         $('demo-nightly').hidden=!nightly.length;
         $('demo-nightly-rows').innerHTML=nightly.map(night=>{const quantity=Number(night.quantity||s.lines[0]?.quantity||1);const parts=night.source==='sale'&&night.label?`<small style="display:block;color:#b91c1c">${esc(night.label)}</small>`:night.base_price!=null&&night.surcharge!=null?`<small style="display:block">Giá cơ bản ${money(night.base_price)}<br>Phụ thu +${money(night.surcharge)}</small>`:'';return `<tr><td>${esc(night.date||night.night_date)}</td><td>${parts}${money(night.unit_price)} × ${quantity} phòng<br><strong>${money(Math.round(Number(night.unit_price)*100)*quantity/100)}</strong></td><td>${quantity}</td></tr>`;}).join('');
-        $('demo-details').hidden=false;$('demo-amount').textContent=money(b.total_price);$('demo-transaction').textContent=reference(p.transaction_id);qr(p.transaction_id);staticQr(b);
+        $('demo-details').hidden=false;$('demo-amount').textContent=money(b.total_price);$('demo-transaction').textContent=reference(p.transaction_id);qr(p.transaction_id);staticQr(b);renderPaid(b);
         syncActions();
         if($('demo-retry'))$('demo-retry').hidden=b.status!=='pending'||p.payment_status!=='failed';
         if($('demo-invoice'))$('demo-invoice').hidden=!state.invoice;
@@ -75,39 +75,80 @@
     if(!admin)window.addEventListener('aurel:notification',event=>{if(Number(event.detail?.data?.booking_id)===Number(id))load().catch(e=>feedback(e.message,true));});
     $('demo-retry')?.addEventListener('click',async()=>{if(busy)return;busy=true;try{await request(base+id+'/retry',{method:'POST',body:'{}'});await load();}catch(e){feedback(e.message,true);}finally{busy=false;await load().catch(()=>{});}});
     $('demo-invoice')?.addEventListener('click',async()=>{try{const token=localStorage.getItem('token');const r=await fetch('/api/invoices/'+id+'/pdf',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw new Error('Chưa tải được hóa đơn.');const url=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=url;a.download='ANGEL-hoa-don-'+id+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}catch(e){feedback(e.message,true);}});
-    const payosBox=!admin&&localPayment?$('payos-box'):null;let payosLink=null,payosBusy=false,payosFailed=false;
+    // ---- Thanh toán payOS ngay trong trang + màn hình thành công --------------------------------------------------
+    const payosBox=!admin&&localPayment?$('payos-box'):null;let payosLink=null,payosBusy=false,payosFailed=false,paidHandled=false;
+    const params=new URLSearchParams(location.search),returning=params.get('payos')==='return',returnUntil=Date.now()+90000;
+    const BANKS={'970422':'MB Bank','970436':'Vietcombank','970407':'Techcombank','970415':'VietinBank','970418':'BIDV','970405':'Agribank','970416':'ACB','970403':'Sacombank','970432':'VPBank','970423':'TPBank'};
+    const openLink=l=>!!l&&['PENDING','PROCESSING','UNDERPAID'].includes(l.status)&&Date.parse(l.expires_at_utc)>Date.now();
     function payosRender(link){
-        payosLink=link;if(!payosBox)return;const open=link&&['PENDING','PROCESSING','UNDERPAID'].includes(link.status)&&Date.parse(link.expires_at_utc)>Date.now();
-        const box=$('payos-qr');
-        if(open&&window.qrcode){const q=window.qrcode(0,'M');q.addData(link.qr_code);q.make();box.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true,alt:'Mã QR thanh toán payOS'});}
+        payosLink=link;if(!payosBox)return;const open=openLink(link),box=$('payos-qr');
+        if(open&&window.qrcode){const q=window.qrcode(0,'M');q.addData(link.qr_code);q.make();box.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true,alt:'Mã QR thanh toán'});}
         else box.innerHTML='<span class="payos-qr-placeholder">'+(link?.status==='PAID'?'Đã nhận thanh toán':'Chưa có mã QR đang mở')+'</span>';
-        $('payos-checkout').hidden=!open;if(open)$('payos-checkout').href=link.checkout_url;
-        $('payos-transfer').hidden=!open;if(open)$('payos-transfer').textContent='Nội dung chuyển khoản: '+link.description+' · Số tiền: '+money(link.amount);
+        $('payos-live').hidden=!open;$('payos-checkout').hidden=!open;if(open)$('payos-checkout').href=link.checkout_url;
+        const info=$('payos-info'),show=open&&!!link.account_number;info.hidden=!show;
+        if(show){$('pi-bank').textContent=BANKS[link.bank_bin]||('Ngân hàng '+(link.bank_bin||''));$('pi-account').textContent=link.account_number;$('pi-name').textContent=link.account_name||'—';
+            $('pi-amount').textContent=money(link.amount);$('pi-amount').dataset.raw=String(link.amount);$('pi-content').textContent=link.description;}
         const pending=state&&state.booking.status==='pending'&&state.payment.payment_status==='pending';
         $('payos-new').hidden=!(pending&&!open&&link?.status!=='PAID');
     }
-    function payosShowError(text){const node=$('payos-error');if(!node)return;node.textContent=text;node.hidden=!text;}
-    async function payosEnsure(force=false){
-        if(!payosBox||payosBusy||!state)return;const pending=state.booking.status==='pending'&&state.payment.payment_status==='pending';
-        if(!pending){payosRender(payosLink);return;}
-        if(!force&&(payosFailed||(payosLink&&['PENDING','PROCESSING','UNDERPAID'].includes(payosLink.status)&&Date.parse(payosLink.expires_at_utc)>Date.now())))return;
+    function payosShowError(text,tone){const node=$('payos-error');if(!node)return;node.textContent=text;node.hidden=!text;node.dataset.tone=tone||'error';}
+    async function payosEnsure(force=false,early=false){
+        if(!payosBox||payosBusy||paidHandled)return;
+        if(!early){if(!state)return;const pending=state.booking.status==='pending'&&state.payment.payment_status==='pending';if(!pending){payosRender(payosLink);return;}}
+        if(!force&&(payosFailed||openLink(payosLink)))return;
         if(!force&&payosLink&&['CANCELLED','EXPIRED','FAILED'].includes(payosLink.status)){payosRender(payosLink);return;}
-        payosBusy=true;try{payosRender(await request(base+id+'/payos',{method:'POST',body:'{}'}));payosFailed=false;payosShowError('');}catch(e){payosFailed=true;payosShowError(e.message+(e.detail?' ('+e.detail+')':''));payosRender(payosLink);}finally{payosBusy=false;}
+        payosBusy=true;
+        try{payosRender(await request(base+id+'/payos',{method:'POST',body:'{}'}));payosFailed=false;if($('payos-error')?.dataset.tone!=='info')payosShowError('');}
+        catch(e){
+            if(!(early&&e.status===409)){payosFailed=true;payosShowError(e.message+(e.detail?' ('+e.detail+')':''));}  // 409: đơn không còn chờ thanh toán, load() sẽ giải thích
+            payosRender(payosLink);
+        }finally{payosBusy=false;}
+    }
+    function showMail(status,to){
+        const line=$('ps-mail');if(!line)return;line.dataset.tone='ok';line.hidden=false;
+        if(status==='sent')line.textContent='Đã gửi email xác nhận kèm hóa đơn tới '+to+'.';
+        else if(status==='disabled'||!status){line.hidden=true;}
+        else if(['sending','not_sent'].includes(status))line.textContent='Đang gửi email xác nhận tới '+to+'…';
+        else{line.dataset.tone='warn';line.textContent='Chưa gửi được email xác nhận tới '+to+'. Bạn vẫn tải được hóa đơn ở nút bên dưới; hệ thống sẽ tự thử lại.';}
+    }
+    async function mailBeat(info){
+        if(!$('ps-mail'))return;showMail(info?.status||'not_sent',info?.to||'email của bạn');
+        if(['sent','disabled','sending'].includes(info?.status))return;
+        try{const r=await request(base+id+'/confirmation-email',{method:'POST',body:'{}'});showMail(r.status,r.to);}catch{showMail('failed',info?.to||'email của bạn');}
+    }
+    function renderPaid(b){
+        if(admin||!$('pay-success'))return;const paid=['confirmed','completed'].includes(b.status);
+        document.querySelector('.demo-pay').classList.toggle('is-paid',paid);$('pay-success').hidden=!paid;
+        if(paid)$('pay-returning').hidden=true;else if(returning&&!paidHandled&&Date.now()<returnUntil)$('pay-returning').hidden=false;
+        if(!paid)return;
+        const s=state.booking.summary;$('ps-lead').textContent='Đơn đặt phòng #'+b.id+' đã được xác nhận. Cảm ơn bạn đã tin chọn Angel.';
+        $('ps-amount').textContent=money(b.total_price);$('ps-hotel').textContent=s.hotel||'—';$('ps-stay').textContent=String(b.check_in).slice(0,10)+' → '+String(b.check_out).slice(0,10);$('ps-code').textContent='#'+b.id;
+        if(!payosBox&&state.confirmation_email?.status==='sent'){const l=$('ps-mail');l.hidden=false;l.dataset.tone='ok';l.textContent='Email xác nhận kèm hóa đơn đã được gửi.';}
     }
     async function payosPoll(){
-        if(!payosBox||payosBusy||document.hidden||!state)return;
-        try{const r=await request(base+id+'/payos');const before=payosLink?.status;payosRender(r.link);
-            if(r.link&&(r.link.status!==before||r.link.amount_paid>0)&&(r.link.status==='PAID'||r.link.amount_paid>0||state.booking.status==='pending'))await load();
+        if(!payosBox||payosBusy||paidHandled)return;
+        if(document.hidden&&!returning)return;
+        try{
+            const r=await request(base+id+'/payos'+(returning?'?fresh=1':''));const before=payosLink?.status;if(r.link)payosRender(r.link);
+            if(['confirmed','completed'].includes(r.booking_status)){paidHandled=true;await load();mailBeat(r.email);return;}
+            if(r.link&&r.link.status!==before&&state?.booking.status==='pending')await load();
+            if(returning&&Date.now()>=returnUntil&&$('pay-returning')){$('pay-returning-title').textContent='Chưa thấy tiền về';$('pay-returning-text').textContent='Nếu bạn đã chuyển khoản, hệ thống sẽ tự cập nhật trong ít phút, bạn có thể đóng trang. Nếu chưa, hãy quét lại mã QR bên dưới.';}
         }catch{}
     }
     if(payosBox){
-        const params=new URLSearchParams(location.search);
-        if(params.get('payos')==='cancel')setTimeout(()=>feedback('Bạn đã hủy trên trang payOS. Có thể tạo mã QR mới trong thời hạn giữ phòng.',false,'warning'),400);
+        if(params.get('payos')==='cancel')payosShowError('Bạn đã hủy thanh toán trên trang payOS. Quét mã QR bên dưới hoặc bấm "Tạo mã QR mới" nếu muốn trả tiếp.','info');
+        if(returning)$('pay-returning').hidden=false;
         $('payos-new').addEventListener('click',()=>{payosFailed=false;payosEnsure(true);});
+        document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{
+            const node=$(button.dataset.copy),text=node.dataset.raw||node.textContent;
+            try{await navigator.clipboard.writeText(text);}catch{const area=document.createElement('textarea');area.value=text;document.body.append(area);area.select();document.execCommand('copy');area.remove();}
+            const label=button.textContent;button.textContent='Đã chép';setTimeout(()=>button.textContent=label,1500);
+        }));
         const original=load;load=async function(){await original();await payosEnsure();};
-        (async()=>{try{const r=await request(base+id+'/payos');if(r.link)payosRender(r.link);}catch{}})();
-        setInterval(payosPoll,4000);
+        setTimeout(()=>payosEnsure(false,true),0); // tạo mã QR song song với việc tải chi tiết đơn, không đợi nhau
+        const loop=()=>{payosPoll().finally(()=>setTimeout(loop,returning&&Date.now()<returnUntil?1200:2000));};setTimeout(loop,returning?700:1500);
     }
+    $('ps-invoice')?.addEventListener('click',()=>$('demo-invoice')?.click());
     load().catch(e=>feedback(e.message,true));setInterval(tick,1000);setInterval(()=>{if(!busy&&!document.hidden)load().catch(()=>{});},10000);
 })();
 </script>
