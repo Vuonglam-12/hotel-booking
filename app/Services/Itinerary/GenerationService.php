@@ -22,10 +22,9 @@ final class GenerationService
         if (!$data['activity_window_confirmed'] || empty($data['activity_window_start']) || empty($data['activity_window_end']) || !in_array($data['transport'] ?? '', ['walk','drive','bicycle'], true)) {
             $this->geo->unavailable('Chọn phương tiện và xác nhận khung giờ hoạt động trước khi tạo lịch.', 'generation_window_required', 422);
         }
-        $key = config('services.groq.api_key');
-        if (!is_string($key) || trim($key) === '') $this->geo->unavailable('Chưa cấu hình dịch vụ tạo lịch trình AI.', 'groq_key_missing');
-        $model = config('services.groq.model');
-        if (!is_string($model) || trim($model) === '') $this->geo->unavailable('Mô hình AI hiện chưa khả dụng. Vui lòng thử lại sau.', 'groq_model_unavailable');
+        if (!AiGateway::enabled()) $this->geo->unavailable('Chưa cấu hình dịch vụ tạo lịch trình AI.', 'groq_key_missing');
+        $model = AiGateway::model();
+        if ($model === null) $this->geo->unavailable('Mô hình AI hiện chưa khả dụng. Vui lòng thử lại sau.', 'groq_model_unavailable');
         $location = Location::findOrFail($data['location_id']);
         $pool ??= app(TravelCatalog::class)->pool($location->id,false,'general',$progress);
         return app(FixedSlotPlanner::class)->prepare($data,$pool,$progress);

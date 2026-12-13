@@ -73,6 +73,15 @@ return [
         'timeout' => (int) env('PAYOS_TIMEOUT', 15),
     ],
 
+    // Nhà cung cấp AI cho Lịch trình AI: groq (mặc định) hoặc anthropic (Claude). Khóa nằm trong .env, không commit.
+    'ai' => ['provider' => env('AI_PROVIDER', 'groq')],
+    'anthropic' => [
+        'api_key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-sonnet-5-5'),
+        'version' => '2023-06-01',
+        'base_url' => 'https://api.anthropic.com/v1',
+    ],
+
     // Groq AI API
     'groq' => [
         'api_key' => env('GROQ_API_KEY'),              // API key từ Groq

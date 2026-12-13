@@ -84,7 +84,7 @@ final class ItineraryTripResource extends JsonResource
             'readiness' => ['validation_status' => $manual ? 'manually_edited' : ($generated ? ($unverifiedRoute?'route_unverified':'route_checked') : 'not_checked'), 'activities_generated' => $generated && ! $manual,
                 'provider_region_verified' => $regionVerified, 'provider_lookup_permitted' => $regionVerified, 'provider_candidates_available' => $generated,
                 'opening_hours_verified'=>false,'prices_verified'=>false,
-                'generation_available' => ($sheetPrimary || (bool)config('services.geoapify.api_key')) && (bool)config('services.groq.api_key'), 'phase' => $generated ? 2 : 1],
+                'generation_available' => ($sheetPrimary || (bool)config('services.geoapify.api_key')) && \App\Services\Itinerary\AiGateway::enabled(), 'phase' => $generated ? 2 : 1],
             'created_at' => $this->created_at, 'updated_at' => $this->updated_at,
         ];
     }

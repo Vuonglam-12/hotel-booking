@@ -537,3 +537,11 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Người dùng chỉ cần **hiển thị** đánh giá lấy từ Google Maps, không cần chức năng viết thêm. Đã thêm khối "Từ Google Maps" ngay dưới "Đánh giá khách hàng" ở trang khách sạn: điểm Google, số đánh giá và tối đa 5 đánh giá gần đây, có ghi nguồn Google, tên tác giả và liên kết "Xem trên Google Maps". Đánh giá của khách Angel vẫn là phần chính, hai khối tách riêng.
 - Dùng Places API (New) qua `GET /api/hotels/{id}/google-reviews` (`App\Services\GooglePlacesReviews`). Khóa nằm trong `.env` (`GOOGLE_PLACES_API_KEY`), không in/commit. Chỉ cache 1 giờ, **không lưu nội dung đánh giá của Google vào cơ sở dữ liệu** (chỉ `hotel.google_place_id`). Không có khóa, không có Place ID hoặc Google lỗi thì khối tự ẩn, trang không bị ảnh hưởng.
 - Lệnh `php artisan hotels:find-google-places [--apply]` gợi ý Place ID theo tên + địa chỉ khách sạn (mặc định chỉ liệt kê; `--apply` chỉ ghi khi tên khớp ≥ 60%).
+
+## Bổ sung đã chốt ngày 13/12/2026 — chọn Claude làm AI cho Lịch trình AI
+
+- Người dùng nhận xét câu trả lời của AI trong Lịch trình AI/trợ lý chưa tự nhiên (mô hình đang dùng là `openai/gpt-oss-20b` chạy trên **Groq**) và muốn chuyển sang **Claude**.
+- Đã thêm lớp `App\Services\Itinerary\AiGateway`: mọi lời gọi AI (tư vấn chat, tạo lịch theo khung giờ, trình tạo lịch cũ, chat lịch trình cũ) đi qua đây. `AI_PROVIDER=groq` (mặc định, giữ nguyên hành vi cũ) hoặc `AI_PROVIDER=anthropic`. Claude dùng `ANTHROPIC_API_KEY` và `ANTHROPIC_MODEL` (mặc định `claude-sonnet-5-5`); khóa nằm trong `.env`, không in/commit.
+- **Gói Claude Pro không kèm API.** Cần API key riêng từ Anthropic Console (trả theo lượng dùng). Chưa có khóa thì giữ `AI_PROVIDER=groq`.
+- Khi dùng Claude, schema JSON của bộ lập lịch được đưa vào chỉ dẫn hệ thống; kiểm tra kết quả (`FixedSlotPlanner::issues`) giữ nguyên nên câu trả lời sai vẫn bị từ chối và thử lại.
+- Chưa thử với khóa Claude thật (chỉ kiểm tra bằng Http::fake). `groq-config`, `itineraries`, `itinerary-planner`, `itinerary-geoapify`, `travel-assistant` cho kết quả y như trước khi thêm lớp này.

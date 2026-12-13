@@ -7,7 +7,7 @@ final class GroqItineraryContract
 {
     public function fixedSlotFormat(string $model,array $dates,int $candidateCount): array
     {
-        if(!in_array($model,['openai/gpt-oss-20b','openai/gpt-oss-120b'],true))return ['type'=>'json_object'];
+        if(!AiGateway::structured($model))return ['type'=>'json_object'];
         $choice=['type'=>'object','additionalProperties'=>false,'properties'=>['candidate_id'=>['type'=>'integer','enum'=>range(0,$candidateCount-1)],'reason'=>['type'=>'string']],'required'=>['candidate_id','reason']];
         $slots=[];foreach(array_keys(DailySlotPolicy::SLOTS) as $slot)$slots[$slot]=['type'=>'array','items'=>['$ref'=>'#/$defs/choice']];
         $slots['warnings']=['type'=>'array','items'=>['type'=>'string']];
@@ -22,7 +22,7 @@ final class GroqItineraryContract
 
     public function responseFormat(string $model,array $dates,int $candidateCount): array
     {
-        if(!in_array($model,['openai/gpt-oss-20b','openai/gpt-oss-120b'],true))return ['type'=>'json_object'];
+        if(!AiGateway::structured($model))return ['type'=>'json_object'];
         $item=['type'=>'object','additionalProperties'=>false,
             'properties'=>[
                 'candidate_id'=>['type'=>'integer','enum'=>range(0,$candidateCount-1)],

@@ -57,7 +57,7 @@ final class FixedSlotPlanner
         foreach($eligible as $index=>$p){if(count($selected)>=$limit)break;$selected[$index]=$p;}
         ksort($selected);$candidates=array_values($selected);$plan=null;
         if($candidates){
-            $model=config('services.groq.model');if(!is_string($model)||$model==='')app(GeoapifyClient::class)->unavailable('Mô hình AI hiện chưa khả dụng.','groq_model_unavailable');
+            $model=AiGateway::model();if($model===null)app(GeoapifyClient::class)->unavailable('Mô hình AI hiện chưa khả dụng.','groq_model_unavailable');
             $facts=[];
             foreach($candidates as $id=>$p)$facts[]=['candidate_id'=>$id,'name'=>$p['name'],'category'=>$this->policy->category($p),
                 'description'=>mb_substr($p['description'] ?? '',0,200),'interests'=>array_slice($p['categories'] ?? [],0,6),'area'=>$p['area'] ?? null,

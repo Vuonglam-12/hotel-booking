@@ -109,12 +109,10 @@ class ItineraryController extends Controller
         $items     = [];
 
         try {
-            $groqKey = config('services.groq.api_key');
-            if ($groqKey) {
-                $response = Http::timeout(30)
-                    ->withToken($groqKey)
-                    ->post('https://api.groq.com/openai/v1/chat/completions', [
-                        'model'       => 'llama-3.3-70b-versatile',
+            if (\App\Services\Itinerary\AiGateway::enabled()) {
+                $response = app(\App\Services\Itinerary\AiGateway::class)
+                    ->post([
+                        'model'       => \App\Services\Itinerary\AiGateway::provider() === 'anthropic' ? \App\Services\Itinerary\AiGateway::model() : 'llama-3.3-70b-versatile',
                         'max_tokens'  => 3000,
                         'temperature' => 0.6,
                         'messages'    => $messages,

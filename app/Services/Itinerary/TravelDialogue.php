@@ -187,16 +187,15 @@ PROMPT;
 
     private function request(string $system, array $payload, array $history, ?TravelProgress $progress = null): array
     {
-        $key = config('services.groq.api_key');$model = config('services.groq.model');
-        if (!is_string($key) || trim($key) === '') $this->fail('Dịch vụ tư vấn AI chưa sẵn sàng. Vui lòng thử lại sau.', 'groq_key_missing');
-        if (!is_string($model) || trim($model) === '') $this->fail('Mô hình AI hiện chưa khả dụng. Vui lòng thử lại sau.', 'groq_model_unavailable');
+        $model = AiGateway::model();
+        if (!AiGateway::enabled()) $this->fail('Dịch vụ tư vấn AI chưa sẵn sàng. Vui lòng thử lại sau.', 'groq_key_missing');
+        if ($model === null) $this->fail('Mô hình AI hiện chưa khả dụng. Vui lòng thử lại sau.', 'groq_model_unavailable');
         $messages = [['role' => 'system', 'content' => $system]];
         foreach (array_slice($history, -8) as $entry) $messages[] = ['role' => $entry['role'], 'content' => mb_substr($entry['content'], 0, 2500)];
         $messages[] = ['role' => 'user', 'content' => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)];
         try {
             $progress?->emit('considering');
-            $response = Http::acceptJson()->withToken($key)->connectTimeout(5)->timeout(40)->withOptions(['allow_redirects' => false])
-                ->post('https://api.groq.com/openai/v1/chat/completions', ['model' => $model, 'messages' => $messages,
+            $response = app(AiGateway::class)->post(['model' => $model, 'messages' => $messages,
                     'temperature' => (float)config('services.groq.chat.temperature'), 'max_tokens' => (int)config('services.groq.chat.max_tokens'),
                     'response_format' => ['type' => 'json_object']]);
         } catch (ConnectionException $error) { $this->fail('Chưa kết nối được dịch vụ tư vấn AI. Vui lòng thử lại.', 'groq_unreachable'); }
