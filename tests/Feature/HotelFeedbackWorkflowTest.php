@@ -15,7 +15,7 @@ class HotelFeedbackWorkflowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();$this->db=HotelRoomTypeFixture::initialize();HotelRoomTypeFixture::migrate();
-        foreach(['2026_10_12_000005_replace_booking_status_unique','2026_10_26_000001_create_local_booking_demo_audit','2026_04_02_013436_create_wishlist_table','2026_04_02_013439_add_foreign_keys_to_wishlist_table'] as $name)(require base_path('database/migrations/'.$name.'.php'))->up();
+        foreach(['2026_10_12_000005_replace_booking_status_unique','2026_10_26_000001_create_local_booking_demo_audit','2026_10_31_000004_create_booking_demo_reconciliation','2026_10_31_000005_create_booking_demo_payment_notices','2026_04_02_013436_create_wishlist_table','2026_04_02_013439_add_foreign_keys_to_wishlist_table'] as $name)(require base_path('database/migrations/'.$name.'.php'))->up();
         $this->db->table('customer')->insert(['id'=>3,'name'=>'Other customer','email'=>'other@example.test','role'=>'user']);
         config(['booking-demo.local_enabled'=>true,'app.url'=>'http://localhost','app.debug'=>true,'logging.channels.stderr.level'=>'critical']);$this->withoutVite();Mail::fake();Http::preventStrayRequests();
     }
@@ -28,7 +28,7 @@ class HotelFeedbackWorkflowTest extends TestCase
         $this->actor();$id=$this->postJson('http://localhost/api/bookings',['hotel_id'=>1,'room_type_id'=>1,'quantity'=>1,'num_guests'=>2,'check_in'=>now()->addDays(30)->toDateString(),'check_out'=>now()->addDays(32)->toDateString(),'request_key'=>bin2hex(random_bytes(16))])->assertCreated()->json('booking_id');
         if($status!=='pending'){
             $this->actor(1,true);$this->postJson('http://localhost/api/admin/demo/bookings/'.$id.'/simulate',['action'=>'success','payment_id'=>$this->db->table('payment')->value('id')])->assertOk();
-            if($status==='completed')$this->putJson('http://localhost/api/admin/bookings/'.$id.'/status',['status'=>'completed'])->assertOk();
+            if($status==='completed'){\Illuminate\Support\Carbon::setTestNow(now()->addDays(33)->setTime(15,0));try{$this->putJson('http://localhost/api/admin/bookings/'.$id.'/status',['status'=>'completed'])->assertOk();}finally{\Illuminate\Support\Carbon::setTestNow();}}
             auth('admin')->forgetUser();$this->actor();
         }
         return $id;
@@ -78,30 +78,38 @@ class HotelFeedbackWorkflowTest extends TestCase
     }
     public function test_review_is_available_after_successful_payment_without_waiting_for_completion(): void
     {
-        $id=$this->booking('confirmed');$this->review($id)->assertCreated()->assertJsonPath('review.status','pending');
+        $id=$this->booking('confirmed');$this->review($id)->assertCreated()->assertJsonPath('review.status','approved');
         $this->assertSame('confirmed',$this->db->table('booking')->where('id',$id)->value('status'));
         $this->review($id)->assertUnprocessable();$this->assertSame(1,$this->db->table('review')->count());
     }
-    public function test_pending_review_requires_admin_approval_before_publication_and_rating(): void
+    public function test_review_is_published_immediately_without_admin_approval(): void
     {
-        $id=$this->booking();$review=$this->review($id)->assertCreated()->assertJsonPath('review.status','pending')->json('review.id');
-        $this->getJson('http://localhost/api/hotels/1/reviews')->assertOk()->assertJsonPath('stats.total',0)->assertJsonCount(0,'reviews.data');$this->getJson('http://localhost/api/reviews/my')->assertOk()->assertJsonPath('0.status','pending');
+        $id=$this->booking();$review=$this->review($id)->assertCreated()->assertJsonPath('review.status','approved')->json('review.id');
+        $this->getJson('http://localhost/api/hotels/1/reviews')->assertOk()->assertJsonPath('stats.total',1)->assertJsonPath('reviews.data.0.status','approved');$this->getJson('http://localhost/api/reviews/my')->assertOk()->assertJsonPath('0.status','approved');
+        $this->getJson('http://localhost/api/hotels/1')->assertOk()->assertJsonPath('review_count',1);
+        $this->assertEquals(4,$this->db->table('hotel')->where('id',1)->value('avg_rating'));
+        $this->assertSame(1,$this->db->table('customer_notifications')->where('type','review_submitted')->count());$this->assertSame(0,$this->db->table('customer_notifications')->where('type','review_approved')->count());
         $this->review($id)->assertUnprocessable();$this->assertSame(1,$this->db->table('review')->count());
-        $this->actor(1,true);$this->patchJson('http://localhost/api/admin/reviews/'.$review.'/status',['status'=>'approved'])->assertOk();$this->patchJson('http://localhost/api/admin/reviews/'.$review.'/status',['status'=>'approved'])->assertOk();
-        $this->getJson('http://localhost/api/hotels/1/reviews')->assertOk()->assertJsonPath('stats.total',1)->assertJsonPath('reviews.data.0.status','approved');$this->getJson('http://localhost/api/hotels/1')->assertOk()->assertJsonPath('review_count',1);
-        $this->assertEquals(4,$this->db->table('hotel')->where('id',1)->value('avg_rating'));$this->assertSame(1,$this->db->table('customer_notifications')->where('type','review_approved')->count());
+        $this->actor(1,true);$this->patchJson('http://localhost/api/admin/reviews/'.$review.'/status',['status'=>'hidden'])->assertStatus(404); // Admin không còn duyệt/ẩn: không còn route
+        $this->assertSame('approved',$this->db->table('review')->where('id',$review)->value('status'));
     }
-    public function test_hiding_review_preserves_content_and_excludes_it_from_customer_and_average(): void
+    public function test_migration_publishes_old_pending_reviews_but_keeps_hidden_ones_hidden(): void
     {
-        $id=$this->booking();$review=$this->review($id)->assertCreated()->json('review.id');$this->actor(1,true);
-        $this->patchJson('http://localhost/api/admin/reviews/'.$review.'/status',['status'=>'approved'])->assertOk();$this->patchJson('http://localhost/api/admin/reviews/'.$review.'/status',['status'=>'hidden'])->assertOk();
+        $this->db->table('review')->insert([['hotel_id'=>1,'customer_id'=>2,'rating'=>5,'status'=>'pending','comment'=>'Old pending','created_at'=>now()],['hotel_id'=>1,'customer_id'=>3,'rating'=>1,'status'=>'hidden','comment'=>'Old hidden','created_at'=>now()]]);
+        (require base_path('database/migrations/2026_12_13_000005_publish_pending_reviews.php'))->up();
+        $this->assertSame('approved',$this->db->table('review')->where('comment','Old pending')->value('status'));$this->assertSame('hidden',$this->db->table('review')->where('comment','Old hidden')->value('status'));
+        $this->assertEquals(5,$this->db->table('hotel')->where('id',1)->value('avg_rating'));
+    }
+    public function test_admin_delete_removes_review_and_recalculates_average(): void
+    {
+        $id=$this->booking();$review=$this->review($id)->assertCreated()->json('review.id');$this->assertEquals(4,$this->db->table('hotel')->where('id',1)->value('avg_rating'));
+        $this->actor(1,true);$this->deleteJson('http://localhost/api/admin/reviews/'.$review)->assertOk();
         $this->getJson('http://localhost/api/hotels/1/reviews')->assertOk()->assertJsonPath('stats.total',0);$this->assertEquals(0,$this->db->table('hotel')->where('id',1)->value('avg_rating'));
-        auth('admin')->forgetUser();$this->actor();$this->getJson('http://localhost/api/reviews/my')->assertOk()->assertJsonPath('0.status','hidden')->assertJsonPath('0.comment','Trải nghiệm lưu trú thực tế của khách.');
     }
     public function test_admin_search_status_rating_pagination_and_stats_are_database_backed(): void
     {
         foreach([[1,1,'pending','Pending search'],[2,3,'approved','Approved search'],[3,5,'hidden','Hidden search']] as [$customer,$rating,$status,$comment])$this->db->table('review')->insert(['customer_id'=>$customer,'hotel_id'=>1,'rating'=>$rating,'status'=>$status,'comment'=>$comment,'created_at'=>now()]);
-        $this->actor(3,true);$this->getJson('http://localhost/api/admin/reviews')->assertForbidden();$this->patchJson('http://localhost/api/admin/reviews/1/status',['status'=>'approved'])->assertForbidden();$this->deleteJson('http://localhost/api/admin/reviews/1')->assertForbidden();
+        $this->actor(3,true);$this->getJson('http://localhost/api/admin/reviews')->assertForbidden();$this->deleteJson('http://localhost/api/admin/reviews/1')->assertForbidden();
         $this->actor(1,true);$this->getJson('http://localhost/api/admin/reviews?rating=3&status=approved&search=Approved')->assertOk()->assertJsonPath('total',1)->assertJsonPath('data.0.rating',3)->assertJsonPath('stats.total',3)->assertJsonPath('stats.avg_rating',3);
         $this->getJson('http://localhost/api/admin/reviews?per_page=1&page=2')->assertOk()->assertJsonCount(1,'data')->assertJsonPath('current_page',2);$this->getJson('http://localhost/api/admin/reviews?per_page=9999')->assertUnprocessable();
     }
@@ -109,16 +117,17 @@ class HotelFeedbackWorkflowTest extends TestCase
     {
         $id=$this->booking();$review=$this->review($id)->assertCreated()->json('review.id');$this->db->table('review_image')->insert(['review_id'=>$review,'image_url'=>'/test-only/review.jpg','created_at'=>now()]);
         $this->actor(3);$this->deleteJson('http://localhost/api/reviews/'.$review)->assertNotFound();$this->assertSame(1,$this->db->table('review')->count());
-        $this->actor(1,true);$this->patchJson('http://localhost/api/admin/reviews/'.$review.'/status',['status'=>'approved'])->assertOk();$this->deleteJson('http://localhost/api/admin/reviews/'.$review)->assertOk();
+        $this->actor(1,true);$this->deleteJson('http://localhost/api/admin/reviews/'.$review)->assertOk();
         $this->assertSame(0,$this->db->table('review')->count());$this->assertSame(0,$this->db->table('review_image')->count());$this->assertEquals(0,$this->db->table('hotel')->where('id',1)->value('avg_rating'));
     }
     public function test_admin_can_complete_paid_stay_without_changing_payment_or_duplicate_invoice(): void
     {
         $id=$this->booking('pending');$this->actor(1,true);$this->putJson('http://localhost/api/admin/bookings/'.$id.'/status',['status'=>'completed'])->assertUnprocessable();
         $this->postJson('http://localhost/api/admin/demo/bookings/'.$id.'/simulate',['action'=>'success','payment_id'=>$this->db->table('payment')->value('id')])->assertOk();
+        \Illuminate\Support\Carbon::setTestNow(now()->addDays(33)->setTime(15,0)); // chỉ hoàn thành đơn sau giờ trả phòng
         $this->putJson('http://localhost/api/admin/bookings/'.$id.'/status',['status'=>'completed'])->assertOk()->assertJsonPath('duplicate',false);$this->putJson('http://localhost/api/admin/bookings/'.$id.'/status',['status'=>'completed'])->assertOk()->assertJsonPath('duplicate',true);
         $this->putJson('http://localhost/api/admin/bookings/'.$id.'/status',['status'=>'confirmed'])->assertUnprocessable();$this->assertSame(1,$this->db->table('invoice')->count());$this->assertSame('success',$this->db->table('payment')->value('payment_status'));
-        Mail::assertNothingSent();Http::assertNothingSent();
+        \Illuminate\Support\Carbon::setTestNow();Mail::assertNothingSent();Http::assertNothingSent();
     }
     public function test_text_reviews_work_when_optional_image_table_is_absent(): void
     {
@@ -126,7 +135,6 @@ class HotelFeedbackWorkflowTest extends TestCase
         $this->db->getSchemaBuilder()->drop('review_image');
         $id=$this->booking();$review=$this->review($id)->assertCreated()->json('review.id');
         $this->getJson('http://localhost/api/reviews/my')->assertOk()->assertJsonPath('0.id',$review);
-        $this->actor(1,true);$this->patchJson('http://localhost/api/admin/reviews/'.$review.'/status',['status'=>'approved'])->assertOk();
         $this->getJson('http://localhost/api/hotels/1/reviews')->assertOk()->assertJsonPath('reviews.data.0.id',$review);
     }
 
@@ -172,7 +180,7 @@ class HotelFeedbackWorkflowTest extends TestCase
     {
         $this->db->table('review')->insert(['hotel_id'=>1,'customer_id'=>2,'rating'=>5,'status'=>'pending','comment'=>'Waiting for approval','created_at'=>now()]);
         $this->getJson('http://localhost/api/hotels/1/reviews')->assertOk()->assertJsonPath('stats.total',0)->assertJsonPath('stats.avg_overall',null)->assertJsonPath('stats.cleanliness_count',0)->assertJsonCount(0,'reviews.data');
-        $html=$this->get('http://localhost/hotels/1')->assertOk()->assertSee('Chưa có đánh giá được duyệt')->assertDontSee('Waiting for approval')->getContent();
+        $html=$this->get('http://localhost/hotels/1')->assertOk()->assertSee('Chưa có đánh giá')->assertDontSee('Waiting for approval')->getContent();
         $dom=new \DOMDocument();@$dom->loadHTML('<?xml encoding="UTF-8">'.$html);$xpath=new \DOMXPath($dom);
         $this->assertSame('—',$xpath->query('//*[@data-review-overall]')->item(0)->textContent);
         $this->assertCount(0,$xpath->query('//*[@id="hotel-review-metrics"]/div[not(@hidden)]'));

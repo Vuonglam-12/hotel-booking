@@ -205,7 +205,8 @@
             'Vui lòng chọn số sao': 'Please choose a star rating',
             'Không tìm thấy thông tin khách sạn': 'Hotel information not found',
             'Lỗi gửi đánh giá': 'Failed to submit review',
-            'Đã gửi đánh giá, đang chờ Admin duyệt.': 'Review submitted and awaiting admin approval.',
+            'Đã đăng đánh giá của bạn.': 'Your review has been posted.',
+            'Đã đăng': 'Posted',
             'Đang tải đặt phòng…': 'Loading bookings…',
             'Chưa tải được đánh giá của bạn': 'Could not load your review',
 

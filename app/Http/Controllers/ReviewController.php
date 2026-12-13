@@ -24,7 +24,7 @@ class ReviewController extends Controller
             'rating_service'=>'nullable|integer|between:1,5','rating_location'=>'nullable|integer|between:1,5',
             'comment'=>'nullable|string|max:2000','status'=>'prohibited',
         ]);
-        return response()->json(['message'=>'Đã gửi đánh giá. Nội dung đang chờ Admin duyệt.','review'=>$this->service->create((int)auth('sanctum')->id(),$data)],201);
+        return response()->json(['message'=>'Đã đăng đánh giá của bạn. Cảm ơn bạn đã chia sẻ!','review'=>$this->service->create((int)auth('sanctum')->id(),$data)],201);
     }
 
     public function destroy(int $id)

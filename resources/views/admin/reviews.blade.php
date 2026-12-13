@@ -57,7 +57,7 @@
 <div class="page-header">
     <div>
         <h1 class="page-title">Quản lý đánh giá</h1>
-        <div class="page-sub">Xem, duyệt và quản lý đánh giá từ khách đã thanh toán thành công</div>
+        <div class="page-sub">Đánh giá của khách đã thanh toán thành công được đăng ngay, Admin chỉ xem và xóa khi cần</div>
     </div>
 </div>
 
@@ -93,7 +93,7 @@
         <option value="4">4 sao</option>
         <option value="5">5 sao</option>
     </select>
-    <select id="reviewStatusFilter" aria-label="Trạng thái đánh giá" onchange="loadReviews(1)"><option value="">Tất cả trạng thái</option><option value="pending">Chờ duyệt</option><option value="approved">Đã duyệt</option><option value="hidden">Tạm ẩn</option></select>
+    <select id="reviewStatusFilter" aria-label="Trạng thái đánh giá" onchange="loadReviews(1)"><option value="">Tất cả trạng thái</option><option value="approved">Đang hiển thị</option><option value="hidden">Tạm ẩn (cũ)</option></select>
     <button class="btn-action" style="background:var(--bg);border-color:var(--border);color:var(--gray);" onclick="clearFilters()">Xoá bộ lọc</button>
 </div>
 
@@ -176,26 +176,17 @@
                 <td>${escHtml(r.customer?.name ?? '—')}</td>
                 <td>${escHtml(r.hotel?.name ?? '—')}</td>
                 <td><span class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span></td>
-                <td><span class="badge ${r.status==='approved'?'badge-approved':r.status==='pending'?'badge-pending':'badge-rejected'}">${({pending:'Chờ duyệt',approved:'Đã duyệt',hidden:'Tạm ẩn'})[r.status]||'Chưa xác định'}</span></td>
+                <td><span class="badge ${r.status==='approved'?'badge-approved':r.status==='pending'?'badge-pending':'badge-rejected'}">${({approved:'Đang hiển thị',hidden:'Tạm ẩn',pending:'Đang hiển thị'})[r.status]||'Chưa xác định'}</span></td>
                 <td class="comment-cell">
                     <div class="comment-text" title="${escHtml(r.comment ?? '')}">${escHtml(r.comment ?? '—')}</div>
                     ${(r.comment||'').length>150?`<details class="review-full"><summary>Xem đầy đủ</summary><p>${escHtml(r.comment)}</p></details>`:''}
                 </td>
                 <td style="color:var(--gray);white-space:nowrap;">${formatDate(r.created_at)}</td>
                 <td>
-                    <div class="review-actions">${r.status!=='approved'?`<button class="btn-action btn-approve" data-review-action="approve" onclick="moderateReview(${Number(r.id)},'approved',this)">Duyệt</button>`:''}${r.status!=='hidden'?`<button class="btn-action btn-hide" data-review-action="hide" onclick="moderateReview(${Number(r.id)},'hidden',this)">Ẩn</button>`:''}<button class="btn-action btn-delete" data-review-action="delete" onclick="deleteReview(${Number(r.id)})">Xóa</button></div>
+                    <div class="review-actions"><button class="btn-action btn-delete" data-review-action="delete" onclick="deleteReview(${Number(r.id)})">Xóa</button></div>
                 </td>
             </tr>
         `).join('');
-    }
-
-    async function moderateReview(id,status,button) {
-        button.disabled=true;
-        try {
-            const res=await adminApi('/reviews/'+id+'/status',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
-            const data=await res.json();if(!res.ok)throw new Error(data.message||'Chưa cập nhật được đánh giá.');
-            adminToast(status==='approved'?'Đã duyệt đánh giá.':'Đã ẩn đánh giá.');await loadReviews(currentPage);
-        }catch(error){adminToast(error.message||'Chưa cập nhật được đánh giá.');}finally{button.disabled=false;}
     }
 
     async function deleteReview(id) {

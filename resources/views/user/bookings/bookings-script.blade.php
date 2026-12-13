@@ -280,7 +280,7 @@
                         <span>${accountIcon('calendar-days')} ${checkIn} → ${checkOut}</span><span>${nights} đêm · ${guests} khách · ${rooms} phòng</span>
                         <span class="room-line">${escapeHtml(summary.labels)}</span>
                         <span class="payment-line"><strong>Thanh toán:</strong> <span class="payment-status" data-tone="${payment.tone}">${escapeHtml(payment.status)}</span> · ${escapeHtml(payment.method)}</span>
-                        ${ownReview?`<span class="payment-line"><strong>Đánh giá:</strong> <span class="payment-status" data-tone="${ownReview.status==='approved'?'success':ownReview.status==='pending'?'warning':'neutral'}">${({pending:'Chờ duyệt',approved:'Đã duyệt',hidden:'Tạm ẩn'})[ownReview.status]||'Đã gửi'}</span></span>`:''}
+                        ${ownReview?`<span class="payment-line"><strong>Đánh giá:</strong> <span class="payment-status" data-tone="${ownReview.status==='hidden'?'neutral':'success'}">${({approved:'Đã đăng',pending:'Đã đăng',hidden:'Tạm ẩn'})[ownReview.status]||'Đã gửi'}</span></span>`:''}
                     </div>
                     <div class="booking-card-footer"><div class="booking-price">${totalPrice}</div><div class="booking-actions">${actionButtons}</div></div>
                 </div></article>`;
@@ -606,7 +606,7 @@
             // Mark as reviewed
             reviewedBookingIds.add(selectedReviewBookingId);
             ownHotelReviews.set(Number(hotelId),data.review);
-            showToast(data.message || 'Đã gửi đánh giá, đang chờ Admin duyệt.', 'success');
+            showToast(data.message || 'Đã đăng đánh giá của bạn.', 'success');
             if (btn) btn.disabled = false;
             closeReviewModal();
             // Re-render list to hide review button

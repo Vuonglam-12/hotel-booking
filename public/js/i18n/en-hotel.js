@@ -130,6 +130,7 @@
             'Đang tải nhận xét…': 'Loading reviews…',
             'Chưa có nhận xét phù hợp': 'No matching reviews',
             'Chưa có đánh giá được duyệt': 'No approved reviews yet',
+            'Chưa có đánh giá': 'No reviews yet',
             'Thử chọn tất cả số sao để xem các nhận xét khác.': 'Try selecting all ratings to see other reviews.',
             'Nhận xét của bạn sẽ giúp những khách hàng tiếp theo hiểu thêm về khách sạn.': 'Your review will help future guests learn about this hotel.',
             '0 nhận xét phù hợp': '0 matching reviews',
@@ -386,6 +387,7 @@
             [/^Còn (\d+) phòng$/, m => `${plural(m[1], 'room')} left`],
             [/^(.+) \/ (\d+) phòng$/, (m) => `${m[1]} / ${plural(m[2], 'room')}`],
 
+            [/^Từ (\d+) đánh giá$/, m => `Based on ${plural(m[1], 'review')}`],
             [/^Từ (\d+) đánh giá đã duyệt$/, m => `Based on ${plural(m[1], 'approved review')}`],
             [/^(\d+) đánh giá đã duyệt$/, m => plural(m[1], 'approved review')],
             [/^([\d.,]+) trên 5 sao$/, '$1 out of 5 stars'],

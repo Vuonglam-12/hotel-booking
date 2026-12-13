@@ -519,3 +519,10 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Hóa đơn PDF: logo hiện đúng trong file đính kèm email (sửa cấu hình `chroot` của dompdf bị `setOptions` ghi đè), thông tin khách trên hóa đơn dùng họ tên/email/điện thoại người lưu trú nhập ở bước Thông tin (nếu có). Tên người gửi email là ảnh/logo: không làm được (Gmail chỉ hiện tên chữ + ảnh đại diện của tài khoản gửi), logo đã nằm trong header email.
 - Hóa đơn PDF không lấy tên tài khoản: "Họ tên" = Họ + Tên đệm nhập ở bước Thông tin (đơn cũ chưa có thì hiện "—"); lời chào email dùng "Quý khách" khi chưa có tên người lưu trú. Đang chờ người dùng chọn kiểu giao diện hóa đơn mới (3 mẫu: banner / tối giản / biên lai).
 - Hóa đơn PDF đổi sang kiểu **biên lai** (mẫu C người dùng chọn): thẻ trắng bo góc trên nền trang xanh nhạt `#DCE8F8` (để thẻ không chìm), đầu thẻ xanh có logo trắng, số tiền lớn, đường xé đứt nét, chi tiết từng đêm, tổng cộng. Giữ nguyên dữ liệu: giá cơ bản/phụ thu từng đêm, giảm giá, tên người lưu trú.
+
+## Bổ sung đã chốt ngày 13/12/2026 — bỏ quyền Admin duyệt đánh giá
+
+- Người dùng yêu cầu bỏ bước Admin duyệt đánh giá. Quyết định: đánh giá của khách đã thanh toán thành công được **đăng ngay** (`review.status='approved'`), vẫn giữ các điều kiện cũ (chủ đơn, đã thanh toán đủ, mỗi khách một đánh giá/khách sạn). Thông báo cho khách đổi thành "đã được đăng".
+- Admin chỉ còn **xem, lọc và xóa** đánh giá; đã bỏ route `PATCH /api/admin/reviews/{id}/status` và các nút Duyệt/Ẩn. Dashboard Admin: "Đánh giá chờ duyệt" đổi thành "Đánh giá mới" (7 ngày) và danh sách 5 đánh giá mới nhất.
+- Migration `2026_12_13_000005_publish_pending_reviews`: đánh giá đang "pending" cũ được đăng và tính lại điểm trung bình; đánh giá "hidden" Admin từng ẩn giữ nguyên ẩn.
+- `tests/Frontend/hotel-feedback.browser.cjs` còn mô tả luồng duyệt cũ (không chạy được trong môi trường này), cần viết lại khi có máy chạy trình duyệt thật.

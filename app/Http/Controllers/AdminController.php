@@ -126,6 +126,9 @@ class AdminController extends Controller
             'pending_bookings'     => Booking::where('status', 'pending')->count(),
             'recent_bookings'      => $recentBookings,
             'pending_reviews_list' => $pendingReviewsList,
+            'new_reviews'          => Review::where('status', 'approved')->where('created_at', '>=', now()->subDays(7))->count(),
+            'latest_reviews_list'  => Review::with(['customer:id,name', 'hotel:id,name'])->where('status', 'approved')->orderByDesc('created_at')->orderByDesc('id')->take(5)->get()
+                ->map(fn($r) => ['id'=>$r->id,'rating'=>$r->rating,'comment'=>$r->comment,'created_at'=>$r->created_at,'user'=>$r->customer ? ['name'=>$r->customer->name] : null,'hotel'=>$r->hotel ? ['name'=>$r->hotel->name] : null]),
             'revenue_7days'        => $revenue7days,
         ]);
     }
@@ -694,15 +697,9 @@ class AdminController extends Controller
     {
         $this->checkAdmin($request);
 
-        $data=$request->validate(['search'=>'nullable|string|max:120','status'=>'nullable|in:pending,approved,hidden','rating'=>'nullable|integer|between:1,5','max_rating'=>'nullable|integer|between:1,5','per_page'=>'sometimes|integer|between:1,100','page'=>'sometimes|integer|min:1']);
+        $data=$request->validate(['search'=>'nullable|string|max:120','status'=>'nullable|in:approved,hidden','rating'=>'nullable|integer|between:1,5','max_rating'=>'nullable|integer|between:1,5','per_page'=>'sometimes|integer|between:1,100','page'=>'sometimes|integer|min:1']);
         $service=app(\App\Services\Admin\ReviewService::class);
         return response()->json(array_merge($service->getList($data)->toArray(),['stats'=>$service->stats()]));
-    }
-
-    public function updateReviewStatus(Request $request,int $id)
-    {
-        $this->checkAdmin($request);$data=$request->validate(['status'=>'required|in:pending,approved,hidden']);
-        return response()->json(['message'=>'Đã cập nhật trạng thái đánh giá.','review'=>app(\App\Services\ReviewService::class)->moderate($id,$data['status'])]);
     }
 
     public function deleteReview(Request $request, $id)

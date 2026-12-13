@@ -127,7 +127,6 @@ Route::prefix('admin')->group(function () {
 
         // Quản lý review
         Route::get('/reviews',          [AdminController::class, 'reviews']);
-        Route::patch('/reviews/{id}/status', [AdminController::class, 'updateReviewStatus'])->whereNumber('id');
         Route::delete('/reviews/{id}',  [AdminController::class, 'deleteReview']);
 
         // Quản lý locations (điểm đến)

@@ -145,7 +145,7 @@
     </div>
     <section class="dash-card" aria-labelledby="pendingReviewsTitle">
         <div class="card-head">
-            <h2 class="card-title" id="pendingReviewsTitle">Đánh giá chờ duyệt</h2>
+            <h2 class="card-title" id="pendingReviewsTitle">Đánh giá mới nhất</h2>
             <a href="{{ route('admin.reviews') }}" class="card-link">Xem tất cả @include('admin.partials.icon', ['name' => 'arrow-right'])</a>
         </div>
         <div id="reviewsWrap" aria-busy="true"><div class="dash-empty"><p>Đang tải đánh giá...</p></div></div>
@@ -166,7 +166,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         renderStats(data);
         renderBookings(data.recent_bookings || []);
         renderChart(Array.from(data.revenue_7days || []));
-        renderReviews(data.pending_reviews_list || []);
+        renderReviews(data.latest_reviews_list || []);
     } catch (err) {
         console.error('Dashboard load error:', err);
         document.getElementById('dashLoadError').hidden = false;
@@ -184,7 +184,7 @@ function renderStats(data, unavailable = false) {
         { icon: 'calendar-check', label: 'Tổng booking', value: data.total_bookings ?? 0, change: data.booking_change ?? null, changeLabel: 'tháng này' },
         { icon: 'wallet', label: 'Doanh thu tháng', value: data.monthly_revenue ?? 0, money: true, change: data.revenue_change ?? null, changeLabel: 'so với tháng trước' },
         { icon: 'user-round-plus', label: 'Khách hàng mới', value: data.new_customers ?? 0, change: data.customer_change ?? null, changeLabel: 'tháng này' },
-        { icon: 'message-square-text', label: 'Đánh giá chờ duyệt', value: data.pending_reviews ?? 0, change: null, changeLabel: 'Cần xử lý hôm nay' },
+        { icon: 'message-square-text', label: 'Đánh giá mới', value: data.new_reviews ?? 0, change: null, changeLabel: '7 ngày gần đây' },
     ];
     document.getElementById('statsGrid').innerHTML = cards.map(card => {
         const hasChange = !unavailable && card.change !== null;
@@ -274,7 +274,7 @@ function renderReviews(reviews, unavailable = false) {
     if (!reviews.length) {
         document.getElementById('reviewsWrap').innerHTML = unavailable
             ? emptyState('circle-alert', 'Chưa tải được đánh giá', 'Vui lòng tải lại trang để thử lại.')
-            : emptyState('message-square-text', 'Không có đánh giá chờ duyệt', 'Các đánh giá cần xử lý sẽ xuất hiện tại đây.');
+            : emptyState('message-square-text', 'Chưa có đánh giá', 'Đánh giá mới của khách sẽ xuất hiện tại đây.');
         return;
     }
     document.getElementById('reviewsWrap').innerHTML = reviews.slice(0, 5).map(review => {
