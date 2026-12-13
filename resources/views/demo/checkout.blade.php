@@ -101,7 +101,6 @@
                         <div class="ck-qr-right">
                             <div class="ck-total"><span>Tổng số tiền phải trả</span><strong id="ck-total"></strong></div>
                             <dl id="ck-bank" class="ck-bank" hidden>
-                                <div><dt>Đơn vị nhận</dt><dd>Angel · Đặt phòng khách sạn</dd></div>
                                 <div><dt>Ngân hàng</dt><dd id="pi-bank"></dd></div>
                                 <div><dt>Số tài khoản</dt><dd><span id="pi-account"></span><button type="button" class="ck-copy" data-copy="pi-account">Sao chép</button></dd></div>
                                 <div><dt>Chủ tài khoản</dt><dd id="pi-name"></dd></div>

@@ -88,7 +88,7 @@ class PayOSPaymentTest extends TestCase
     public function test_link_is_signed_reused_and_expires_with_the_room_hold(): void
     {
         $this->enable();$id=$this->make();
-        $first=$this->postJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertOk()->assertJsonPath('amount',1600000)->assertJsonPath('description','ANGEL'.$id)->json();
+        $first=$this->postJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertOk()->assertJsonPath('amount',1600000)->assertJsonPath('description','Thanh toan tien phong')->json();
         $this->assertSame(['970422','0123456789','ANGEL TEST'],[$first['bank_bin'],$first['account_number'],$first['account_name']],'who receives the money is shown next to the QR');
         $this->postJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertOk()->assertJsonPath('order_code',$first['order_code']);
         Http::assertSentCount(1);

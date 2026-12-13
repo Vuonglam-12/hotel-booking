@@ -513,3 +513,4 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Banner đếm ngược "Chúng tôi giữ phòng…" chỉ hiện ở bước 2 (Thanh toán, khi có QR), không hiện ở bước 1. Đơn vẫn bị giữ/hết hạn theo thời hạn như cũ ở phía máy chủ.
 - QR thanh toán là mã VietQR (chuẩn NAPAS): hiện nhãn "VietQR" và dòng "Đơn vị nhận: Angel · Đặt phòng khách sạn". Nội dung chuyển khoản đổi từ `AG{id}` thành `ANGEL{id}` (≤9 ký tự theo giới hạn payOS). Tên chủ tài khoản vẫn là tên thật của tài khoản ngân hàng nhận tiền, không đặt tên công ty giả.
 - "← Quay lại thông tin liên hệ" nằm đầu bước 2, phía trên đồng hồ và mã QR.
+- Sửa theo yêu cầu: nội dung chuyển khoản payOS là "Thanh toan tien phong" (không dấu, 21 ký tự, tối đa 25 với tài khoản đã liên kết); bỏ dòng "Đơn vị nhận". Khi payOS tắt, QR dự phòng vẫn dùng `ANGEL{id}` để đối soát thủ công.

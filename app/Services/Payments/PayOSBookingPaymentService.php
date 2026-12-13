@@ -40,7 +40,7 @@ final class PayOSBookingPaymentService
         // payOS sends the customer back here after paying: the address the customer is actually using beats APP_URL.
         $base = rtrim((string) (config('services.payos.return_base_url') ?: $origin ?: config('app.url')), '/');
         $page = $base.'/payments/bookings/'.$bookingId;
-        $description = strlen('ANGEL'.$bookingId) <= 9 ? 'ANGEL'.$bookingId : 'AG'.$bookingId; // payOS: tối đa 9 ký tự với tài khoản không liên kết, 25 ký tự nói chung.
+        $description = 'Thanh toan tien phong'; // 21 ký tự, không dấu (nội dung chuyển khoản); đơn được nhận diện bằng orderCode/tài khoản ảo, không bằng nội dung // payOS: tối đa 9 ký tự với tài khoản không liên kết, 25 ký tự nói chung.
         abort_if(strlen($description) > 25, 422, 'Mã đơn quá dài cho nội dung chuyển khoản payOS.');
 
         $data = $this->client->createPaymentLink([
