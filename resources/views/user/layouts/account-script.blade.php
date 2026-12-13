@@ -153,6 +153,16 @@ document.addEventListener('keydown', event => {
 });
 function accountLegacyNavigation() { if (location.pathname.replace(/\/$/,'') === '/profile' && location.hash === '#password') location.replace('/password'); }
 function applyAccountMotion(value) { document.documentElement.dataset.accountMotion = value === 'reduced' ? 'reduced' : 'system'; }
+// Đồng bộ cài đặt lưu theo tài khoản (chuyển động, ngôn ngữ) một lần mỗi phiên trình duyệt.
+(async function syncAccountSettings() {
+    try {
+        if (sessionStorage.getItem('angel_settings_synced') === localStorage.getItem('token')) return;
+        const r = await api('/me/settings'); if (!r.ok) return;
+        const s = (await r.json()).data; sessionStorage.setItem('angel_settings_synced', localStorage.getItem('token'));
+        applyAccountMotion(s.motion); try { localStorage.setItem('aurel_account_motion', s.motion); } catch {}
+        if (window.AngelI18n && s.language && s.language !== window.AngelI18n.lang) window.AngelI18n.select(s.language);
+    } catch (e) { /* chỉ là đồng bộ nền, không ảnh hưởng trang */ }
+})();
 window.addEventListener('hashchange', accountLegacyNavigation);
 document.addEventListener('DOMContentLoaded', () => { loadUserUI(); setActiveNav(); syncSidebar(); accountLegacyNavigation(); });
 </script>

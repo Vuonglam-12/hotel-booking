@@ -198,6 +198,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/verify-phone-otp', [AuthController::class, 'verifyPhoneOtp']);
     Route::put('/me',           [AuthController::class, 'updateProfile']);
     Route::post('/me/password', [AuthController::class, 'updatePassword']);
+    Route::get('/me/settings', [\App\Http\Controllers\CustomerSettingsController::class, 'show']);
+    Route::put('/me/settings', [\App\Http\Controllers\CustomerSettingsController::class, 'update'])->middleware('throttle:60,1');
+    Route::get('/me/export', [\App\Http\Controllers\CustomerSettingsController::class, 'export'])->middleware('throttle:6,1');
+    Route::post('/me/sessions/revoke-others', [\App\Http\Controllers\CustomerSettingsController::class, 'revokeOthers'])->middleware('throttle:5,1');
+    Route::post('/me/deletion-request', [\App\Http\Controllers\CustomerSettingsController::class, 'requestDeletion'])->middleware('throttle:5,1');
+    Route::delete('/me/deletion-request', [\App\Http\Controllers\CustomerSettingsController::class, 'cancelDeletion'])->middleware('throttle:10,1');
 
     // Booking
     Route::post('/bookings',              [BookingController::class, 'store']);

@@ -92,7 +92,7 @@
     function formData() {
         return {location_id:Number($('tripDestination').value), duration_days:Number($('tripDays').value), people:Number($('tripPeople').value),
             estimated_budget:$('tripBudget').value === '' ? null : Number($('tripBudget').value), stay_mode:document.querySelector('[name=tripStay]:checked').value,
-            pace:$('tripPace').value, ...($('tripStartDate').value ? {visit_start_date:$('tripStartDate').value} : {})};
+            pace:$('tripPace').value, ...(accountDefaults?.food_restrictions?.length ? {food_restrictions:accountDefaults.food_restrictions} : {}), ...($('tripStartDate').value ? {visit_start_date:$('tripStartDate').value} : {})};
     }
     function itemData(item) {
         return {id:item.id || null, item_type:item.item_type || 'activity', title:item.title, place_name:item.place_name || null,
@@ -170,8 +170,16 @@
             $('tripDestination').replaceChildren(new Option('Chọn điểm đến của bạn', ''), ...destinations.map(destinationOption));
             $('tripDestination').disabled = !destinations.length; $('tripGenerate').disabled = !destinations.length;
             $('tripDestinationStatus').textContent = destinations.length ? '' : 'Chưa có điểm đến được hỗ trợ.';
-            if (trip) fillForm();
+            if (trip) fillForm(); else applyAccountDefaults();
         } catch (e) { $('tripDestinationStatus').textContent = e.message; $('tripRetryDestinations').hidden = false; notice(e.message, true, e.login); }
+    }
+    // Mặc định lưu trong Cài đặt tài khoản (số khách, nhịp độ, kiêng ăn): chỉ điền khi người dùng chưa sửa gì.
+    let accountDefaults = null, defaultsApplied = false;
+    async function applyAccountDefaults() {
+        if (defaultsApplied) return; defaultsApplied = true;
+        try { accountDefaults = (await api('/me/settings')).data?.defaults || null; } catch { return; }
+        if (!accountDefaults || trip || $('tripPeople').dataset.touched) return;
+        $('tripPeople').value = accountDefaults.guests || 2; $('tripPace').value = accountDefaults.pace || 'moderate';
     }
     // Điểm đến chưa đủ dữ liệu để lập lịch tự động (máy chủ đánh dấu updating): báo "đang cập nhật" ngay khi khách chọn.
     function destinationOption(d) { const o = new Option(d.name + (d.updating ? ' (đang cập nhật)' : ''), d.id); if (d.updating) o.dataset.updating = '1'; return o; }
@@ -394,6 +402,7 @@
         notice(manual ? 'Bạn đang lập lịch thủ công. Có thể thêm hoạt động hoặc trao đổi với trợ lý bên phải.' : 'Lịch AI đã sẵn sàng. Bạn có thể chỉnh lại từng hoạt động. Giờ tham quan và phương tiện là dự kiến.');
     }
     (() => { const d = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10); $('tripStartDate').min = d; })(); // hôm nay theo giờ Việt Nam
+    $('tripPeople').addEventListener('input',()=>{$('tripPeople').dataset.touched='1';});
     $('tripForm').addEventListener('submit', e => { e.preventDefault(); if ($('tripForm').reportValidity()) start(formData()); });
     $('tripContinueManual').addEventListener('click', () => { if ($('tripForm').reportValidity()) start(formData(),true); });
     $('tripNewButton').addEventListener('click', async () => {
