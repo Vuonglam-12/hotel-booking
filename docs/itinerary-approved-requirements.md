@@ -478,3 +478,7 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 ## Bổ sung đã chốt ngày 13/12/2026 — tài khoản nhận tiền là MB Bank
 
 - Người dùng chọn nhận tiền vào **MB Bank** (tài khoản đã liên kết payOS) và dùng payOS để tự xác nhận. Mặc định “Tài khoản nhận tiền” trong code đổi từ Vietcombank sang MB Bank `98833066778899` (NGUYEN TRAN QUOC ANH), ảnh QR `image/payments/mb-transfer-qr.png`; ảnh Vietcombank cũ vẫn giữ trong thư mục. Cài đặt Admin đã lưu vẫn được ưu tiên. Chi tiết: [tích hợp payOS](payos-integration.md#tài-khoản-nhận-tiền-13122026).
+
+## Bổ sung đã chốt ngày 13/12/2026 — QR thanh toán điền sẵn số tiền
+
+- Người dùng yêu cầu khi quét QR thanh toán phải hiện sẵn số tiền. payOS dùng QR động của payOS; khi payOS tắt, QR dự phòng dựng theo từng đơn với số tiền và nội dung `AG{mã đơn}` cho các ngân hàng có BIN đã biết, còn lại giữ ảnh QR tĩnh trong Cài đặt. Chi tiết: [tích hợp payOS](payos-integration.md).

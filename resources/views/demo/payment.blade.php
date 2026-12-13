@@ -4,6 +4,6 @@
 @include('demo.payment-panel', ['bookingId'=>$bookingId, 'adminMode'=>false, 'payosEnabled'=>$payosEnabled ?? false])
 @endsection
 @section('scripts')
-@if($payosEnabled ?? false)<script src="{{ asset('vendor/qrcode-generator/qrcode.js') }}"></script>@endif
+<script src="{{ asset('vendor/qrcode-generator/qrcode.js') }}"></script>
 @include('demo.payment-script', ['bookingId'=>$bookingId, 'adminMode'=>false])
 @endsection

@@ -63,3 +63,8 @@ PAYOS_RETURN_BASE_URL=
 - Khi payOS bật, QR do payOS tạo cho từng đơn và tiền vào tài khoản ngân hàng đã liên kết trong payOS (**MB Bank**, số `98833066778899`, NGUYEN TRAN QUOC ANH). Mục Cài đặt → Tài khoản nhận tiền **không** dùng ở chế độ này.
 - Khi payOS tắt hoặc chưa cấu hình, trang thanh toán hiện QR tĩnh theo Cài đặt → Tài khoản nhận tiền. Mặc định trong code đã đổi sang cùng tài khoản MB để khách không chuyển nhầm sang ngân hàng khác; ảnh QR `public/image/payments/mb-transfer-qr.png` là mã VietQR chuyển khoản tới đúng tài khoản MB (BIN 970422), đã kiểm tra giải mã và CRC.
 - Giá trị mặc định chỉ áp dụng khi Cài đặt chưa từng lưu. Nếu Admin đã lưu tài khoản khác, vào Cài đặt sửa lại và tải ảnh QR MB.
+
+## Số tiền và nội dung điền sẵn khi quét (13/12/2026)
+
+- **payOS bật:** QR do payOS tạo cho từng đơn, hiển thị đúng chuỗi `qrCode` payOS trả về (đã gắn số tiền và nội dung theo đơn; khách không phải nhập tay).
+- **payOS tắt (QR dự phòng):** trang tự dựng QR VietQR riêng cho từng đơn từ tài khoản trong Cài đặt, gắn sẵn số tiền (`total_price`, số nguyên ≥ 1.000 ₫) và nội dung `AG{mã đơn}`. Chỉ áp dụng cho ngân hàng có mã BIN đã biết (MB, Vietcombank, Techcombank, VietinBank, BIDV, Agribank, ACB, Sacombank, VPBank, TPBank); ngân hàng khác hoặc số tiền lẻ thì giữ ảnh QR tĩnh Admin tải lên. Hàm dựng chuỗi đã đối chiếu với bản Python và quét lại đúng số tiền, nội dung, CRC.

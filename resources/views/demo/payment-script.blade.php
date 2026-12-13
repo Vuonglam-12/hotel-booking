@@ -21,6 +21,29 @@
         const data=await r.json();if(!r.ok)throw new Error(Object.values(data.errors||{}).flat().join(' ')||data.message||'Chưa thể xử lý. Vui lòng cập nhật trạng thái.');return data;
     }
     function feedback(text,error=false,tone='info'){const node=$('demo-feedback');node.textContent=text;node.dataset.error=String(error);node.dataset.tone=error?'danger':tone;node.setAttribute('role',error?'alert':'status');}
+    // QR chuyển khoản theo đơn: gắn sẵn số tiền và nội dung (VietQR/NAPAS). Chỉ dùng cho ngân hàng có mã BIN đã biết;
+    // ngân hàng khác hoặc số tiền lẻ thì giữ ảnh QR tĩnh Admin đã tải lên.
+    const BANK_BIN={mb:'970422',mbbank:'970422',vietcombank:'970436',vcb:'970436',techcombank:'970407',tcb:'970407',vietinbank:'970415',ctg:'970415',bidv:'970418',agribank:'970405',acb:'970416',sacombank:'970403',stb:'970403',vpbank:'970432',tpbank:'970423'};
+    const tlv=(tag,value)=>tag+String(value.length).padStart(2,'0')+value;
+    function crc16(text){let crc=0xFFFF;for(const byte of new TextEncoder().encode(text)){crc^=byte<<8;for(let i=0;i<8;i++)crc=(crc&0x8000)?((crc<<1)^0x1021)&0xFFFF:(crc<<1)&0xFFFF;}return crc.toString(16).toUpperCase().padStart(4,'0');}
+    function vietQrPayload(bin,account,amount,content){
+        const merchant=tlv('00','A000000727')+tlv('01',tlv('00',bin)+tlv('01',account))+tlv('02','QRIBFTTA');
+        const body=tlv('00','01')+tlv('01',amount?'12':'11')+tlv('38',merchant)+tlv('53','704')+(amount?tlv('54',String(amount)):'')+tlv('58','VN')+(content?tlv('62',tlv('08',content)):'')+'6304';
+        return body+crc16(body);
+    }
+    window.__vietQrPayload=vietQrPayload;
+    function staticQr(b){
+        const box=$('static-qr');if(!box||!window.qrcode)return;
+        const bin=BANK_BIN[String(box.dataset.bank||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')];
+        const account=String(box.dataset.account||'').replace(/\D/g,'');
+        if(!bin||account.length<6||account.length>19||b.status!=='pending')return;
+        const total=Number(b.total_price),amount=Number.isInteger(total)&&total>=1000&&total<1e10?total:0,content='AG'+id;
+        const code=window.qrcode(0,'M');code.addData(vietQrPayload(bin,account,amount,content));code.make();
+        box.innerHTML=code.createSvgTag({cellSize:4,margin:2,scalable:true,alt:'Mã QR chuyển khoản có sẵn số tiền'});
+        const svg=box.querySelector('svg');if(svg){svg.classList.add('demo-qr');svg.removeAttribute('width');svg.removeAttribute('height');svg.setAttribute('role','img');}
+        const note=$('static-transfer');note.hidden=false;
+        note.textContent=amount?'Quét bằng app ngân hàng: số tiền và nội dung đã điền sẵn ('+money(amount)+' · '+content+').':'Nội dung chuyển khoản: '+content+'.';
+    }
     function qr(ref){const group=$('demo-qr-cells');if(!group)return;group.replaceChildren();let hash=0;for(const c of ref)hash=(hash*31+c.charCodeAt(0))>>>0;for(let y=2;y<23;y++)for(let x=2;x<23;x++){const f=[[2,2],[16,2],[2,16]].find(([a,b])=>x>=a&&x<a+7&&y>=b&&y<b+7);const on=f?(()=>{const a=x-f[0],b=y-f[1];return a===0||b===0||a===6||b===6||(a>=2&&a<=4&&b>=2&&b<=4);})():((hash=Math.imul(hash,1664525)+1013904223>>>0)&4);if(on){const r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width',1);r.setAttribute('height',1);group.append(r);}}}
     async function load(){
         state=await request(base+id);const b=state.booking,p=state.payment,s=b.summary;
@@ -31,7 +54,7 @@
         if(b.promotion)$('demo-summary').insertAdjacentHTML('beforeend',`<dt>Tiền phòng</dt><dd>${money(b.promotion.subtotal)}</dd><dt>Mã giảm giá</dt><dd>${esc(b.promotion.code)} · −${money(b.promotion.discount_amount)}</dd>`);
         $('demo-nightly').hidden=!nightly.length;
         $('demo-nightly-rows').innerHTML=nightly.map(night=>{const quantity=Number(night.quantity||s.lines[0]?.quantity||1);const parts=night.source==='sale'&&night.label?`<small style="display:block;color:#b91c1c">${esc(night.label)}</small>`:night.base_price!=null&&night.surcharge!=null?`<small style="display:block">Giá cơ bản ${money(night.base_price)}<br>Phụ thu +${money(night.surcharge)}</small>`:'';return `<tr><td>${esc(night.date||night.night_date)}</td><td>${parts}${money(night.unit_price)} × ${quantity} phòng<br><strong>${money(Math.round(Number(night.unit_price)*100)*quantity/100)}</strong></td><td>${quantity}</td></tr>`;}).join('');
-        $('demo-details').hidden=false;$('demo-amount').textContent=money(b.total_price);$('demo-transaction').textContent=reference(p.transaction_id);qr(p.transaction_id);
+        $('demo-details').hidden=false;$('demo-amount').textContent=money(b.total_price);$('demo-transaction').textContent=reference(p.transaction_id);qr(p.transaction_id);staticQr(b);
         syncActions();
         if($('demo-retry'))$('demo-retry').hidden=b.status!=='pending'||p.payment_status!=='failed';
         if($('demo-invoice'))$('demo-invoice').hidden=!state.invoice;
