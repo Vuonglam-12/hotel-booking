@@ -88,4 +88,17 @@ final class ItineraryDestinationCatalogTest extends TestCase
         $this->assertStringContainsString('Atlantis: không có trong danh mục du lịch', $out);
         $this->assertSame($before, DB::table('location')->count());
     }
+
+    public function test_a_destination_without_verified_data_is_flagged_as_updating_with_a_friendly_message(): void
+    {
+        \Illuminate\Support\Facades\Cache::flush();
+        $id = $this->add('Hội An')->assertOk()->json('data.id');
+        $this->assertFalse(collect($this->getJson('/api/v2/itineraries/destinations')->json('data'))->firstWhere('id', $id)['updating']);
+        \App\Services\Itinerary\DestinationService::markUpdating($id);   // như khi Geoapify không xác minh được ranh giới
+        $row = collect($this->getJson('/api/v2/itineraries/destinations')->json('data'))->firstWhere('id', $id);
+        $this->assertTrue($row['updating']);
+        $this->assertStringContainsString('đang được cập nhật', \App\Services\Itinerary\DestinationService::updatingMessage($row['name']));
+        \App\Services\Itinerary\DestinationService::clearUpdating($id);
+        $this->assertFalse(collect($this->getJson('/api/v2/itineraries/destinations')->json('data'))->firstWhere('id', $id)['updating']);
+    }
 }

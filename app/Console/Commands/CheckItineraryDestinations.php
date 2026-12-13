@@ -33,6 +33,7 @@ final class CheckItineraryDestinations extends Command
             } catch (HttpResponseException $e) {
                 $body = json_decode($e->getResponse()->getContent(), true) ?: [];
                 $this->error(sprintf('✘ %s: %s [%s]', $t['name'], $body['message'] ?? 'lỗi không rõ', $body['code'] ?? '?'));
+                if (in_array($body['code'] ?? '', ['region_unverified', 'insufficient_places'], true)) $this->line('   → khách sẽ thấy "đang cập nhật" khi chọn điểm đến này.');
             } catch (\Throwable $e) {
                 $this->error(sprintf('✘ %s: lỗi không mong đợi (%s)', $t['name'], class_basename($e)));
             }

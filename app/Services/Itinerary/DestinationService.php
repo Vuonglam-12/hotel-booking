@@ -4,6 +4,7 @@ namespace App\Services\Itinerary;
 
 use App\Models\Location;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -27,7 +28,17 @@ final class DestinationService
             ->whereColumn('itinerary_destination.location_id', 'location.id')->where('enabled', true))
             ->orderBy('name')->get(['id', 'name'])->filter(fn ($location) => $term === '' || str_contains($this->normalize($location->name), $term))
             ->map(fn ($location) => ['id' => $location->id, 'name' => $location->name,
-                'provider_region_verified' => $this->verifiedRegion($location->id)])->values()->all();
+                'provider_region_verified' => $this->verifiedRegion($location->id),
+                'updating' => Cache::has(self::updatingKey($location->id))])->values()->all();
+    }
+
+    /** Điểm đến chưa có đủ dữ liệu để lập lịch AI (không xác minh được ranh giới / quá ít địa điểm): ghi nhớ vài giờ để báo "đang cập nhật". */
+    public static function updatingKey(int $id): string { return 'itinerary.destination.updating.'.$id; }
+    public static function markUpdating(int $id): void { Cache::put(self::updatingKey($id), true, 21600); }
+    public static function clearUpdating(int $id): void { Cache::forget(self::updatingKey($id)); }
+    public static function updatingMessage(string $name): string
+    {
+        return 'Dữ liệu địa điểm của '.$name.' đang được cập nhật nên chưa thể tạo lịch tự động. Bạn vui lòng quay lại sau hoặc chọn điểm đến khác nhé.';
     }
 
     /** Danh mục địa danh du lịch Việt Nam (resources/content/itinerary/destinations.json). */

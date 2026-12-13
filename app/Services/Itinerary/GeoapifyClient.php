@@ -31,7 +31,11 @@ final class GeoapifyClient
                     'boundary'=>['bbox'=>$bbox,...($searchArea?['kind'=>'search_area']:[])], 'evidence'=>['method'=>$searchArea?'provider_search_area':'administrative_region', 'source_reference'=>'https://api.geoapify.com/v1/geocode/search',
                         'country_code'=>'vn', 'result_type'=>'city', 'category'=>$p['category'], 'matched_name'=>$location->name, 'provider_name'=>$p['name'] ?? $p['city']]];
             }
-            if (count($matches) !== 1) $this->unavailable('Chưa xác minh được đúng ranh giới hành chính của địa phương. Vui lòng chọn điểm đến khác.', 'region_unverified', 422);
+            if (count($matches) !== 1) {
+                DestinationService::markUpdating((int) $location->id);
+                $this->unavailable(DestinationService::updatingMessage($location->name), 'region_unverified', 422);
+            }
+            DestinationService::clearUpdating((int) $location->id);
             return array_values($matches)[0];
         });
     }
@@ -90,7 +94,7 @@ final class GeoapifyClient
         });
         $availability->observe($places,$region['name']);
         $places=$availability->filter($places,$region['name']);
-        if ($focus === 'general' && count($places) < 2) $this->unavailable('Chưa đủ địa điểm có nguồn và chưa bị báo đóng cửa trong khu vực này.', 'insufficient_places', 422);
+        if ($focus === 'general' && count($places) < 2) $this->unavailable('Dữ liệu địa điểm của khu vực này đang được cập nhật. Bạn vui lòng thử lại sau hoặc chọn điểm đến khác nhé.', 'insufficient_places', 422);
         return $places;
     }
 

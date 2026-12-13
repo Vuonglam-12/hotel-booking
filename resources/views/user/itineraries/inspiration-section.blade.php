@@ -22,7 +22,7 @@
         const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         const norm = (v) => String(v ?? '').trim().toLowerCase();
         let guides = [], experiences = [], filter = ''; // filter = id điểm đến trong ô chọn
-        const destinations = () => [...select.options].filter((o) => o.value).map((o) => ({id: o.value, name: o.textContent}));
+        const destinations = () => [...select.options].filter((o) => o.value).map((o) => ({id: o.value, name: o.textContent.replace(/ \(đang cập nhật\)$/, ''), updating: o.dataset.updating === '1'}));
         const picked = () => destinations().find((d) => d.id === filter);
         const count = (list, d) => list.filter((x) => norm(x.location?.name) === norm(d.name)).length;
         const pick = (list) => { const p = picked(); return (p ? list.filter((x) => norm(x.location?.name) === norm(p.name)) : list).slice(0, 8); };
@@ -41,7 +41,7 @@
             $('tripInspireDestinations').hidden = !list.length;
             $('tripChips').innerHTML = list.map((d) => {
                 const n = count(experiences, d) + count(guides, d);
-                return `<button type="button" class="trip-chip" data-id="${esc(d.id)}" aria-pressed="${filter === d.id}">${esc(d.name)}${n ? `<small>${n} gợi ý</small>` : ''}</button>`;
+                return `<button type="button" class="trip-chip" data-id="${esc(d.id)}" aria-pressed="${filter === d.id}">${esc(d.name)}${d.updating ? '<small>đang cập nhật</small>' : (n ? `<small>${n} gợi ý</small>` : '')}</button>`;
             }).join('');
             section('Experiences', experiences, 'Trải nghiệm gợi ý', 'trải nghiệm', (x) => `<a class="trip-guide-card" href="${esc(x.url)}" target="_blank" rel="noopener">${cover(x.cover?.url, x.cover?.alt || x.name, x.category?.label, x.cover?.source)}<strong>${esc(x.name)}</strong><span class="trip-guide-excerpt">${esc(x.summary || '')}</span><small>${esc(x.location?.name || '')}</small></a>`);
             section('Guides', guides, 'Cẩm nang gợi ý', 'cẩm nang', (g) => `<a class="trip-guide-card" href="${esc(g.url)}" target="_blank" rel="noopener">${cover(g.cover_url, '', g.category?.name)}<strong>${esc(g.title)}</strong><span class="trip-guide-excerpt">${esc(g.excerpt || '')}</span><small>${esc([g.location?.name, g.published_label].filter(Boolean).join(' · '))}</small></a>`);
