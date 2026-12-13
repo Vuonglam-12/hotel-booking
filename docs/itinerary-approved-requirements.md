@@ -545,3 +545,9 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - **Gói Claude Pro không kèm API.** Cần API key riêng từ Anthropic Console (trả theo lượng dùng). Chưa có khóa thì giữ `AI_PROVIDER=groq`.
 - Khi dùng Claude, schema JSON của bộ lập lịch được đưa vào chỉ dẫn hệ thống; kiểm tra kết quả (`FixedSlotPlanner::issues`) giữ nguyên nên câu trả lời sai vẫn bị từ chối và thử lại.
 - Chưa thử với khóa Claude thật (chỉ kiểm tra bằng Http::fake). `groq-config`, `itineraries`, `itinerary-planner`, `itinerary-geoapify`, `travel-assistant` cho kết quả y như trước khi thêm lớp này.
+
+## Bổ sung đã chốt ngày 13/12/2026 — gộp danh sách khi khách bổ sung trong chat
+
+- Người dùng đồng ý sửa điểm yếu: trước đây `interests`, `constraints`, `food_restrictions`, `excluded_ids` do AI gửi lên **thay hẳn** danh sách cũ nên một câu "thêm món chay" có thể làm mất sở thích đã có.
+- Nay `ConversationState::merge` **cộng** mục mới vào mục cũ (bỏ trùng không phân biệt hoa/thường, giữ thứ tự, tối đa 30 mục; địa điểm loại trừ 500). Chỉ thay hẳn khi khách nói rõ: AI ghi danh sách mới đầy đủ kèm `replace_lists=[tên trường]`; muốn xóa hết thì đặt trường đó là `null`. Các trường vô hướng (ngày, ngân sách, số người...) vẫn thay khi khách đính chính.
+- Prompt `AUREL:UNDERSTAND` được cập nhật tương ứng. Test: `phpunit.conversation-state.xml`.
