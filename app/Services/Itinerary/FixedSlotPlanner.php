@@ -31,7 +31,6 @@ final class FixedSlotPlanner
             if($part['title'])$result['title']=$part['title'];
         }
         $result['warnings']=array_values(array_unique([...$result['warnings'],...app(PlanningPolicy::class)->warnings($result['activities'],$data['estimated_budget'])]));
-        if(($pool['region']['provider'] ?? '')==='google_sheet')$result['warnings'][]=PlanningPolicy::UNVERIFIED_TRANSFER_NOTICE;
         $result['planning_metadata']['warnings']=$result['warnings'];
         return $result;
     }

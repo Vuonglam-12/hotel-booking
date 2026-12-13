@@ -233,7 +233,7 @@
         };
         const show=image=>{
             const figure=window.AurelPlacePhotos?.render(body,image,item.title,{onError:()=>unavailable('Chưa tải được ảnh địa điểm.',()=>show(image))});
-            if(figure){status.remove();body.prepend(figure);}else unavailable();
+            if(figure){status.remove();body.prepend(figure);}else status.remove();
         };
         const load=async()=>{
             if(!body.isConnected)return;
@@ -242,11 +242,11 @@
                 const result=await requestPhoto({...data,title:item.title,place_name:item.place_name || null});
                 if(identity!==JSON.stringify([item.title,item.place_name]))return;
                 if(result.image && trip?.days.some(day=>day.items.includes(item)))item.image=result.image;
-                if(body.isConnected){if(result.image)show(result.image);else unavailable();}
+                if(body.isConnected){if(result.image)show(result.image);else status.remove();}
             }catch(e){if(body.isConnected)unavailable('Chưa tải được ảnh địa điểm.',load);}
         };
         if(item.image){show(item.image);return;}
-        if(!data){unavailable();return;}
+        if(!data){return;} // không có dữ liệu để tìm ảnh: không hiện khung xám
         status.textContent='Đang tải ảnh địa điểm…';body.prepend(status);status.loadPhoto=load;
         if(photoObserver)photoObserver.observe(status);else requestAnimationFrame(load);
     }

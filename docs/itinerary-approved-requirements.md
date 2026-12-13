@@ -560,3 +560,10 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Chưa làm mức 3 ("Dùng cẩm nang này để lên lịch", đưa nội dung bài vào AI) và chưa thêm khối "Trải nghiệm"; để sau khi AI ổn.
 - Lệnh chỉ đọc `php artisan guides:audit-media` liệt kê từng cẩm nang (trạng thái, địa phương, ảnh bìa có file thật hay thiếu) và số trải nghiệm có ảnh kèm nguồn. Lưu ý: cẩm nang nhập từ blog cũ ở trạng thái nháp, chưa gán địa phương và trỏ ảnh `image/<file>` không có trong repo; chip điểm đến ở Lịch trình AI chỉ đếm bài đã xuất bản và đã gán địa phương.
 - Cập nhật sau khi người dùng xác nhận trải nghiệm có ảnh thật: khu "Cảm hứng cho chuyến đi" thêm khối **Trải nghiệm gợi ý** (từ `GET /api/experiences`, ảnh có nguồn, danh mục, tóm tắt) đặt trên khối Cẩm nang. Chip điểm đến đếm cả trải nghiệm lẫn cẩm nang theo **tên địa phương** (API trải nghiệm không có id), lọc cả hai khối khi chọn chip.
+
+## Bổ sung đã chốt ngày 13/12/2026 — bỏ thông báo nguồn Sheet, bỏ khung xám ảnh, thêm đường cấp ảnh cho dòng Sheet
+
+- Người dùng yêu cầu **bỏ** đoạn "Lịch dùng danh sách địa điểm từ nguồn Google Sheet; bạn cần kiểm tra đúng chi nhánh… Lịch tạm chừa 30 phút… quãng đường và tuyến đi chưa được xác minh" khỏi Lịch trình AI. Đã bỏ ở ghi chú khu vực lập lịch, cảnh báo của lịch, tóm tắt trợ lý và lịch cũ đã lưu (lọc khi hiển thị). **Hành vi xếp lịch giữ nguyên** (vẫn chừa khoảng đệm 30 phút), chỉ không còn nói ra.
+- Địa điểm không có ảnh **không còn khung xám** "Chưa có ảnh phù hợp cho địa điểm này"; chỉ còn "Thử lại" khi tải ảnh lỗi mạng. Địa điểm có ảnh vẫn hiện như cũ.
+- Cho phép dòng Google Sheet có ảnh **khi có bản ghi duyệt tay** (`"providers":["google_sheet"]`, khớp đúng tên, có tác giả + giấy phép); không suy đoán ảnh. Google Sheet vẫn chỉ đọc. Hướng dẫn và kiểm tra: [itinerary-place-photos.md](itinerary-place-photos.md), `phpunit.place-photo.xml`.
+- Hồi quy: các bộ `itineraries`, `itinerary-planner`, `itinerary-geoapify`, `travel-assistant`, `groq-config` cho số liệu y hệt trước khi sửa. `tests/Frontend/itinerary-planner.browser.cjs` đã sửa theo (chưa chạy được vì cần trình duyệt thật).

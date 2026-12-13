@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="vendor/autoload.php" colors="true" cacheResult="false">
+    <testsuites><testsuite name="Curated place photos">
+        <file>tests/Feature/PlacePhotoCuratedTest.php</file>
+    </testsuite></testsuites>
+</phpunit>

@@ -11,7 +11,8 @@ final class PlacePhoto
 {
     public function forPlace(array $place, ?TravelProgress $progress = null): ?array
     {
-        if (($place['provider'] ?? '')==='google_sheet') return null; // Do not infer images for source rows with no licensed photo metadata.
+        // Hàng nguồn Google Sheet: không suy đoán ảnh; chỉ dùng bản ghi ảnh đã duyệt thủ công (có tác giả + giấy phép) khớp đúng tên.
+        if (($place['provider'] ?? '')==='google_sheet') return $this->known($place);
         if ($known=$this->known($place)) return $known;
         if (!config('services.geoapify.external_photos',true) || empty($place['coordinates'])) return null;
         $key=$this->key($place);
@@ -61,14 +62,22 @@ final class PlacePhoto
     public function known(array $place): ?array
     {
         if (!empty($place['image'])) return $place['image'];
-        if (($place['provider'] ?? '')==='google_sheet') return null;
-        if (empty($place['coordinates']) || empty($place['name'])) return null;
-        $path=resource_path('content/itinerary/place-photos.json');
+        $sheet=($place['provider'] ?? '')==='google_sheet';
+        if (empty($place['name']) || (!$sheet && empty($place['coordinates']))) return null;
+        $path=config('itinerary-photos.path') ?: resource_path('content/itinerary/place-photos.json');
         $records=is_file($path)?json_decode(file_get_contents($path),true):[];
         foreach ($records['places'] ?? [] as $record) {
-            if (in_array($this->name($place['name']),array_map($this->name(...),$record['names']),true)
-                && $this->distance($place['coordinates'],$record['coordinates'])<=$record['radius_metres']) return $record['image'];
+            $providers=$record['providers'] ?? null;
+            // Bản ghi dành cho dòng Google Sheet phải khai báo providers=["google_sheet"]; bản ghi cũ (theo tọa độ) không áp cho Sheet.
+            if ($sheet ? !(is_array($providers) && in_array('google_sheet',$providers,true)) : (is_array($providers) && !in_array($place['provider'] ?? '',$providers,true))) continue;
+            if (!in_array($this->name($place['name']),array_map($this->name(...),$record['names'] ?? []),true)) continue;
+            if (!empty($record['coordinates']) && !empty($place['coordinates'])) {
+                if ($this->distance($place['coordinates'],$record['coordinates'])<=($record['radius_metres'] ?? 150)) return $record['image'];
+                continue;
+            }
+            if ($sheet) return $record['image']; // Sheet thiếu tọa độ: khớp đúng tên đã duyệt
         }
+        if ($sheet) return null;
         return Cache::get($this->key($place))['image'] ?? null;
     }
 

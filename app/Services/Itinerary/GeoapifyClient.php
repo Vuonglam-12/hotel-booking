@@ -222,7 +222,7 @@ final class GeoapifyClient
     public function planningArea(array $region): ?array
     {
         if(($region['provider'] ?? '')==='google_sheet')return ['kind'=>'source_catalog','name'=>$region['name'],
-            'notice'=>'Lịch dùng danh sách địa điểm từ nguồn Google Sheet; bạn cần kiểm tra đúng chi nhánh qua liên kết Google Maps. '.PlanningPolicy::UNVERIFIED_TRANSFER_NOTICE];
+            'notice'=>null]; // bỏ đoạn thông báo nguồn Google Sheet/khoảng đệm 30 phút theo yêu cầu người dùng; hành vi xếp lịch giữ nguyên
         return $this->isSearchArea($region) ? ['kind'=>'search_area','name'=>$region['name'],
             'notice'=>'AI gợi ý các địa điểm trong phạm vi tìm kiếm gần đúng quanh '.$region['name'].'. Bạn có thể kiểm tra vị trí và điều chỉnh các điểm theo nhu cầu.'] : null;
     }

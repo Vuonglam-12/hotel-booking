@@ -37,6 +37,8 @@ final class PlannerPhotos
 
     public function eligible(array $place): bool
     {
-        return ($place['provider'] ?? '')!=='google_sheet' && !empty($place['name']) && !empty($place['coordinates']);
+        if (empty($place['name'])) return false;
+        // Dòng Sheet chỉ có ảnh khi có bản ghi đã duyệt (xem PlacePhoto::known); các nguồn khác vẫn cần tọa độ như trước.
+        return ($place['provider'] ?? '')==='google_sheet' ? app(PlacePhoto::class)->known($place)!==null : !empty($place['coordinates']);
     }
 }

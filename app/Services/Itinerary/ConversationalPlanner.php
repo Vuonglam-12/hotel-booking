@@ -82,7 +82,7 @@ final class ConversationalPlanner
         }
         $progress?->planning($target);
         $pool=$this->catalog->pool($state['location_id'],count($dates)>5,'general',$progress);$prepared=null;
-        if ($area=app(GeoapifyClient::class)->planningArea($pool['region'])) $assumptions[]=$area['notice'];
+        if (($area=app(GeoapifyClient::class)->planningArea($pool['region'])) && !empty($area['notice'])) $assumptions[]=$area['notice'];
         if ($targetWindow) {
             $keepNames=[];
             foreach ($previous['prepared']['activities'] as $activity) if ($activity['date']!==$dates[$target-1]
@@ -185,6 +185,6 @@ final class ConversationalPlanner
             'party'=>['adults'=>$plan['data']['adults'],'children'=>count($plan['data']['children']),'infants'=>count($plan['data']['infants'])],
             'warnings'=>array_values(array_unique([...app(PlanningPolicy::class)->warnings($plan['prepared']['activities'],$plan['data']['estimated_budget']),
                 ...($plan['prepared']['warnings'] ?? []),
-                ($plan['prepared']['region']['provider'] ?? '')==='google_sheet'?PlanningPolicy::UNVERIFIED_TRANSFER_NOTICE:'Thời lượng trải nghiệm là gợi ý; thời gian tuyến đi lấy từ Geoapify, lịch có chừa thêm thời gian chuyển điểm.']))];
+                ...(($plan['prepared']['region']['provider'] ?? '')==='google_sheet'?[]:['Thời lượng trải nghiệm là gợi ý; thời gian tuyến đi lấy từ Geoapify, lịch có chừa thêm thời gian chuyển điểm.'])]))];
     }
 }
