@@ -23,7 +23,7 @@ final class FetchPlacePhotos extends Command
         $this->info($places->count().' địa điểm nguồn; '.$todo->count().' chưa có ảnh sẽ được xử lý.');
         $added = 0;
         foreach ($todo as $place) {
-            try { $candidate = $importer->find($place->name, $place->location, $place->licensed_image_url, (float) $this->option('min-score'), 15, true); usleep(700000); }
+            try { $candidate = $importer->find($place->name, $place->location, $place->licensed_image_url, (float) $this->option('min-score'), 15, true, true); usleep(700000); }
             catch (\Throwable $e) { $this->warn("• {$place->name}: không kết nối được kho ảnh ({$e->getMessage()})"); continue; }
             if (!$candidate) { $this->line("• {$place->name}: không có ảnh khớp, bỏ qua"); continue; }
             $this->line(sprintf('• %s → %s [%s, khớp %d%%, %s]', $place->name, $candidate['title'], $candidate['license'], $candidate['score'] * 100, $candidate['source']));

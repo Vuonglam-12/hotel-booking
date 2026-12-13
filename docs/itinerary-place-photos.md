@@ -35,3 +35,10 @@ Theo yêu cầu "ảnh tự lấy trên mạng, tự cập nhật": với địa
 - Bản ghi duyệt tay trong `place-photos.json` luôn được ưu tiên; lệnh `itinerary:fetch-place-photos --apply` vẫn dùng để **lưu cố định** ảnh vào dự án.
 - Tắt toàn bộ việc tìm ảnh ngoài: `services.geoapify.external_photos=false` (cấu hình có sẵn).
 - Bước tạo lịch (đồng bộ) vẫn **không gọi mạng** để không làm chậm; ảnh được tải sau, từng địa điểm khi cuộn tới.
+
+## Cập nhật sau lần chạy thử đầu tiên (13/12/2026)
+Bản xem trước đầu tiên chỉ có 5/60 địa điểm có ảnh và **2 ảnh sai** (một công văn cổ cho "Bảo tàng Lâm Đồng", một công trình khác cho "Vườn quốc gia Phú Quốc") vì chấm điểm bằng từng chữ rời. Đã đổi cách tìm:
+1. **Wikipedia tiếng Việt trước:** lấy ảnh đầu bài của bài có tên trùng/chứa tên địa điểm (loại bài quá ngắn như "Đà Lạt" khi tìm "Ga Đà Lạt"), và phần giới thiệu bài phải nhắc đúng địa phương (loại nhà thơ "Hồ Xuân Hương" khi tìm cái hồ). Tác giả/giấy phép tra thêm trên Commons.
+2. **Commons sau:** bắt buộc **cụm tên đầy đủ** xuất hiện trong tên tệp/mô tả.
+3. Thử nhiều cách gọi: tên đầy đủ, bỏ chữ chung đầu tên ("Khu du lịch …"), phần trước/sau dấu gạch.
+Quán cà phê/quán ăn nhỏ vẫn sẽ không có ảnh (không có bài hay tệp tương ứng). Lỗi tạm 429/5xx được xử lý như lỗi, không coi là "không có ảnh". Chạy lại `php artisan itinerary:fetch-place-photos` và xem bản xem trước trước khi `--apply`.

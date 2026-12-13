@@ -36,38 +36,120 @@ final class PlacePhotoImporter
         return false;
     }
 
-    /** Ứng viên (chưa tải ảnh): ['url','author','license','source_url','source','title','score'] hoặc null. */
-    public function find(string $name, ?string $location, ?string $licensedUrl, float $minScore = 0.6, int $timeout = 15, bool $waitOnRateLimit = false): ?array
+    /** Các cách gọi khác nhau của địa điểm: tên đầy đủ, bỏ chữ chung đầu tên ("Khu du lịch …"), phần sau dấu gạch. */
+    public static function variants(string $name): array
+    {
+        $parts = preg_split('/\s+[–—-]\s+/u', $name);
+        $out = [];
+        foreach ($parts as $part) {
+            $part = trim($part);
+            $out[] = $part;
+            $out[] = trim(preg_replace('/^(?:khu du lịch|khu vui chơi|khu|tiệm cà phê|nhà hàng chay|nhà hàng|quán|tiệm)\s+/iu', '', $part));
+        }
+        return array_values(array_filter(array_unique($out), fn ($v) => mb_strlen($v) >= 4));
+    }
+
+    /**
+     * Ứng viên (chưa tải ảnh): ['url','author','license','source_url','source','title','score'] hoặc null.
+     * $thorough=false (lúc mở lịch) chỉ thử 2 cách gọi để nhanh; lệnh dùng thorough=true.
+     * Nếu MỌI nguồn đều lỗi mạng/giới hạn thì ném lỗi (không được coi là "không có ảnh").
+     */
+    public function find(string $name, ?string $location, ?string $licensedUrl, float $minScore = 0.6, int $timeout = 15, bool $waitOnRateLimit = false, bool $thorough = true): ?array
     {
         if ($licensedUrl && preg_match('#^https://#i', trim($licensedUrl))) {
             return ['url' => trim($licensedUrl), 'author' => 'Nguồn dữ liệu Angel', 'license' => 'Ảnh có quyền sử dụng (theo bảng nguồn)',
                 'source_url' => trim($licensedUrl), 'source' => 'Bảng nguồn địa điểm', 'title' => 'cột "Ảnh có quyền sử dụng"', 'score' => 1.0];
         }
-        $short = self::aliases($name)[0];
-        $query = [
-            'action' => 'query', 'format' => 'json', 'generator' => 'search', 'gsrnamespace' => 6, 'gsrlimit' => 8,
-            'gsrsearch' => trim($short.' '.$location), 'prop' => 'imageinfo', 'iiprop' => 'url|mime|size|extmetadata', 'iiurlwidth' => 720,
-            'iiextmetadatafilter' => 'Artist|LicenseShortName|ImageDescription|ObjectName'];
-        $call = fn () => Http::acceptJson()->withUserAgent('Angel-Demo/1.0 (place photo importer; demo project)')->timeout($timeout)->get('https://commons.wikimedia.org/w/api.php', $query);
-        $response = $call();
-        if ($response->status() === 429 && $waitOnRateLimit) { // chạy bằng lệnh: chờ theo Retry-After (tối đa 45 giây) rồi thử lại một lần
-            sleep(min(45, max(1, (int) $response->header('retry-after') ?: 30)));
-            $response = $call();
+        $variants = array_slice(self::variants($name), 0, $thorough ? 4 : 2);
+        $errors = [];
+        $answered = false;
+        foreach ($variants as $i => $variant) {
+            try { $found = $this->fromWikipedia($variant, $location, $timeout, $waitOnRateLimit); $answered = true; if ($found) return $found; }
+            catch (\Throwable $e) { $errors[] = $e; }
+            if ($i === 0 || $thorough) {
+                try { $found = $this->fromCommons($variant, $location, $minScore, $timeout, $waitOnRateLimit); $answered = true; if ($found) return $found; }
+                catch (\Throwable $e) { $errors[] = $e; }
+            }
         }
-        // Lỗi tạm (429/5xx/mất mạng) KHÔNG được coi là "không có ảnh": ném lỗi để nơi gọi không ghi nhớ kết quả sai.
-        if (!$response->successful()) throw new \RuntimeException('Wikimedia Commons trả HTTP '.$response->status());
-        $tokens = array_values(array_filter(preg_split('/\s+/', Str::lower(Str::ascii($short))), fn ($t) => strlen($t) >= 2));
+        if (!$answered && $errors) throw $errors[0];
+        return null;
+    }
+
+    private function call(string $url, array $query, int $timeout, bool $wait): \Illuminate\Http\Client\Response
+    {
+        $send = fn () => Http::acceptJson()->withUserAgent('Angel-Demo/1.0 (place photo importer; demo project)')->timeout($timeout)->get($url, $query);
+        $response = $send();
+        if ($response->status() === 429 && $wait) { // chạy bằng lệnh: chờ theo Retry-After (tối đa 45 giây) rồi thử lại một lần
+            sleep(min(45, max(1, (int) $response->header('retry-after') ?: 30)));
+            $response = $send();
+        }
+        // Lỗi tạm (429/5xx) KHÔNG được coi là "không có ảnh": ném lỗi để nơi gọi không ghi nhớ kết quả sai.
+        if (!$response->successful()) throw new \RuntimeException('HTTP '.$response->status().' từ '.parse_url($url, PHP_URL_HOST));
+        return $response;
+    }
+
+    /** Ảnh đầu bài (đã được cộng đồng chọn) của bài Wikipedia tiếng Việt có tên trùng khớp với địa điểm. */
+    private function fromWikipedia(string $variant, ?string $location, int $timeout, bool $wait): ?array
+    {
+        $r = $this->call('https://vi.wikipedia.org/w/api.php', ['action' => 'query', 'format' => 'json', 'generator' => 'search', 'gsrsearch' => trim($variant.' '.$location), 'gsrnamespace' => 0,
+            'gsrlimit' => 5, 'prop' => 'pageimages|extracts', 'piprop' => 'thumbnail|name', 'pithumbsize' => 720, 'pilicense' => 'free',
+            'exintro' => 1, 'explaintext' => 1, 'exchars' => 500, 'exlimit' => 5], $timeout, $wait);
+        $place = self::norm((string) $location);
+        $want = self::norm($variant);
         $best = null;
-        foreach ((array) $response->json('query.pages', []) as $page) {
+        foreach ((array) $r->json('query.pages', []) as $page) {
+            $thumb = $page['thumbnail'] ?? null;
+            $title = self::norm((string) ($page['title'] ?? ''));
+            if (!$thumb || !str_starts_with((string) ($thumb['source'] ?? ''), 'https://upload.wikimedia.org/') || ($thumb['width'] ?? 0) < 400 || $title === '' || $want === '') continue;
+            // Tên bài và tên địa điểm phải trùng hoặc chứa nhau, độ dài gần nhau (loại bài "Đà Lạt" khi tìm "Ga Đà Lạt").
+            if (!(str_contains($title, $want) || str_contains($want, $title))) continue;
+            // Phân biệt trùng tên (vd. nhà thơ "Hồ Xuân Hương" và hồ ở Đà Lạt): phần giới thiệu bài phải nhắc đúng địa phương.
+            if ($place !== '' && !str_contains(self::norm($title.' '.($page['extract'] ?? '')), $place)) continue;
+            $ratio = min(strlen($title), strlen($want)) / max(strlen($title), strlen($want));
+            // Tên bài ngắn hơn tên địa điểm (vd. bài "Đà Lạt" cho "Ga Đà Lạt") chỉ nhận khi gần như trùng; tên bài dài hơn thì dễ tính hơn.
+            $need = ($title !== $want && str_contains($want, $title)) ? 0.85 : 0.5;
+            if ($ratio < $need || ($best && $ratio <= $best['score'])) continue;
+            $file = (string) ($page['pageimage'] ?? '');
+            $meta = $this->commonsMeta($file, $timeout);
+            $best = ['url' => $thumb['source'], 'author' => $meta['author'] ?? 'Không rõ tác giả', 'license' => $meta['license'] ?? 'Chưa xác minh giấy phép',
+                'source_url' => 'https://vi.wikipedia.org/wiki/'.rawurlencode(str_replace(' ', '_', (string) $page['title'])), 'source' => 'Wikipedia tiếng Việt (ảnh đầu bài)',
+                'title' => (string) $page['title'], 'score' => round($ratio, 2)];
+        }
+        return $best;
+    }
+
+    /** Tra tác giả/giấy phép của một tệp trên Commons; lỗi thì trả rỗng (ảnh vẫn dùng được, ghi "chưa xác minh"). */
+    private function commonsMeta(string $file, int $timeout): array
+    {
+        if ($file === '') return [];
+        try {
+            $r = $this->call('https://commons.wikimedia.org/w/api.php', ['action' => 'query', 'format' => 'json', 'titles' => 'File:'.$file, 'prop' => 'imageinfo',
+                'iiprop' => 'extmetadata', 'iiextmetadatafilter' => 'Artist|LicenseShortName'], $timeout, false);
+            $meta = array_values((array) $r->json('query.pages', []))[0]['imageinfo'][0]['extmetadata'] ?? [];
+            return ['author' => trim(strip_tags($meta['Artist']['value'] ?? '')) ?: null, 'license' => trim(strip_tags($meta['LicenseShortName']['value'] ?? '')) ?: null];
+        } catch (\Throwable) { return []; }
+    }
+
+    /** Tìm tệp trên Commons; chỉ nhận khi CỤM tên đầy đủ xuất hiện trong tên tệp/mô tả (không đếm chữ lẻ). */
+    private function fromCommons(string $variant, ?string $location, float $minScore, int $timeout, bool $wait): ?array
+    {
+        $r = $this->call('https://commons.wikimedia.org/w/api.php', [
+            'action' => 'query', 'format' => 'json', 'generator' => 'search', 'gsrnamespace' => 6, 'gsrlimit' => 8,
+            'gsrsearch' => trim($variant.' '.$location), 'prop' => 'imageinfo', 'iiprop' => 'url|mime|size|extmetadata', 'iiurlwidth' => 720,
+            'iiextmetadatafilter' => 'Artist|LicenseShortName|ImageDescription|ObjectName'], $timeout, $wait);
+        $phrase = trim(preg_replace('/[^a-z0-9]+/', ' ', Str::lower(Str::ascii($variant))));
+        $best = null;
+        foreach ((array) $r->json('query.pages', []) as $page) {
             $info = $page['imageinfo'][0] ?? null;
             if (!$info || !isset(self::MIMES[$info['mime'] ?? '']) || ($info['thumbwidth'] ?? 0) < 400 || !str_starts_with((string) ($info['thumburl'] ?? ''), 'https://upload.wikimedia.org/')) continue;
             $meta = $info['extmetadata'] ?? [];
-            $text = Str::lower(Str::ascii(($page['title'] ?? '').' '.strip_tags($meta['ImageDescription']['value'] ?? '').' '.strip_tags($meta['ObjectName']['value'] ?? '')));
-            $score = $tokens ? count(array_filter($tokens, fn ($t) => str_contains($text, $t))) / count($tokens) : 0;
-            if ($score < $minScore || ($best && $score <= $best['score'])) continue;
+            $text = ' '.trim(preg_replace('/[^a-z0-9]+/', ' ', Str::lower(Str::ascii(($page['title'] ?? '').' '.strip_tags($meta['ImageDescription']['value'] ?? '').' '.strip_tags($meta['ObjectName']['value'] ?? ''))))).' ';
+            if ($phrase === '' || !str_contains($text, ' '.$phrase.' ')) continue;
+            $score = 1.0;
+            if ($best) continue;
             $best = ['url' => $info['thumburl'], 'author' => trim(strip_tags($meta['Artist']['value'] ?? '')) ?: 'Không rõ tác giả',
                 'license' => trim(strip_tags($meta['LicenseShortName']['value'] ?? '')) ?: 'Chưa xác minh giấy phép',
-                'source_url' => $info['descriptionurl'] ?? null, 'source' => 'Wikimedia Commons', 'title' => $page['title'] ?? '', 'score' => round($score, 2)];
+                'source_url' => $info['descriptionurl'] ?? null, 'source' => 'Wikimedia Commons', 'title' => $page['title'] ?? '', 'score' => $score];
         }
         return $best;
     }

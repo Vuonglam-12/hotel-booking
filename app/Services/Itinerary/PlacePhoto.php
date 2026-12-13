@@ -68,7 +68,7 @@ final class PlacePhoto
         $key='itinerary.photo.sheet.v1.'.sha1(PlacePhotoImporter::norm($place['name']));
         $cached=Cache::get($key);if(is_array($cached))return $cached['image'];
         try {
-            $found=app(PlacePhotoImporter::class)->find($place['name'],$place['area'] ?? null,null,0.6,4);
+            $found=app(PlacePhotoImporter::class)->find($place['name'],$place['location'] ?? $place['area'] ?? null,null,0.6,4,false,false);
         } catch (\Throwable) { Cache::put($key,['image'=>null],600); return null; }
         $image=$found?['url'=>$found['url'],'alt'=>$place['name'],'author'=>mb_substr($found['author'],0,250),'source'=>$found['source'],'source_url'=>$found['source_url'],
             'license'=>$found['license'],'attribution_note'=>'Ảnh tự tìm theo tên địa điểm cho bản demo; có thể chưa đúng địa điểm.']:null;

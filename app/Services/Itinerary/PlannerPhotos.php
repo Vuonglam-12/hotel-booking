@@ -25,6 +25,7 @@ final class PlannerPhotos
     {
         return ['name'=>$source['name'] ?? $source['title'] ?? '', 'coordinates'=>$source['coordinates'] ?? null,
             'address'=>$source['address'] ?? null,'wikidata_id'=>$source['wikidata_id'] ?? null,
+            'location'=>$source['planning_area']['name'] ?? $source['location'] ?? null,
             'provider'=>!empty($source['source_place_id'])?'google_sheet':($source['provider'] ?? null),'image'=>$source['image'] ?? null];
     }
 
