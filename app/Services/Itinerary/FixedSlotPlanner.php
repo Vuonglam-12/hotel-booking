@@ -16,7 +16,7 @@ final class FixedSlotPlanner
     {
         $dates=$data['selected_dates'];sort($dates);$location=Location::findOrFail($data['location_id']);
         $excluded=array_map('strval',[...($data['_exclude_ids'] ?? []),...($data['excluded_ids'] ?? [])]);
-        $places=array_values(array_filter(app(PlaceAvailability::class)->filter($pool['places'],$location->name),fn($p)=>!array_intersect($excluded,array_map('strval',[$p['id'],$p['provider_place_id'],$p['source_place_id'] ?? '']))));
+        $places=array_values(array_filter(app(PlaceAvailability::class)->filter($pool['places'],$location->name),fn($p)=>!array_intersect($excluded,array_map('strval',[$p['id'] ?? '',$p['provider_place_id'] ?? '',$p['source_place_id'] ?? '']))));
         $places=app(PlanningPolicy::class)->unique($places,$data['_exclude_places'] ?? []);
         foreach($places as &$place)$place['opening_schedule']=$this->policy->schedule($place);unset($place);
         $places=array_values(array_filter($places,fn($p)=>!empty($p['opening_schedule'])));
