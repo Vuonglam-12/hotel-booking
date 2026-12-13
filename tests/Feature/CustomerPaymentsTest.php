@@ -94,9 +94,8 @@ class CustomerPaymentsTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('~data-nav="bookings" class="sidebar-nav-item active"~',$html);
         [$booking]=$this->order(2,'pending','pending');
         $this->actor(2);
-        $pay=$this->get('http://localhost/payments/bookings/'.$booking)->assertOk()->assertSee('← Tất cả thanh toán')->getContent();
-        $this->assertMatchesRegularExpression('~data-nav="payments" class="sidebar-nav-item active"~',$pay);
-        $this->assertDoesNotMatchRegularExpression('~data-nav="bookings" class="sidebar-nav-item active"~',$pay);
+        $pay=$this->get('http://localhost/payments/bookings/'.$booking)->assertOk()->assertSee('Thông tin liên hệ')->getContent();
+        $this->assertStringNotContainsString('class="sidebar"',$pay); // trang thanh toán độc lập, không nằm trong khung tài khoản
         $history=$this->get('http://localhost/bookings')->assertOk()->getContent();
         $this->assertMatchesRegularExpression('~data-nav="bookings" class="sidebar-nav-item active"~',$history);
         $this->assertDoesNotMatchRegularExpression('~data-nav="payments" class="sidebar-nav-item active"~',$history);

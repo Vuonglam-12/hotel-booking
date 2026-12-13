@@ -80,7 +80,7 @@ class PayOSPaymentTest extends TestCase
         $id=$this->make();
         $this->postJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertStatus(503);
         $this->postJson('http://localhost/api/payos/webhook',['data'=>['orderCode'=>1],'signature'=>'x'])->assertStatus(503);
-        $this->get('http://localhost/payments/bookings/'.$id)->assertOk()->assertSee('QR chuyển khoản MB Bank')->assertSee('98833066778899')->assertSee('mb-transfer-qr.png',false)->assertSee('id="static-qr" data-bank="MB Bank" data-account="98833066778899"',false)->assertSee('vendor/qrcode-generator/qrcode.js',false)->assertDontSee('id="payos-box"',false);
+        $this->get('http://localhost/payments/bookings/'.$id)->assertOk()->assertSee('98833066778899')->assertSee('mb-transfer-qr.png',false)->assertSee('"payosEnabled":false',false)->assertSee('vendor/qrcode-generator/qrcode.js',false)->assertDontSee('Mở trang thanh toán payOS')->assertDontSee('pay.payos.vn',false);
         $this->artisan('payos:sync-pending')->assertSuccessful();
         Http::assertNothingSent();$this->assertSame('pending',$this->db->table('booking')->where('id',$id)->value('status'));
     }
@@ -98,7 +98,7 @@ class PayOSPaymentTest extends TestCase
                 &&$b['returnUrl']==='http://localhost/payments/bookings/'.$id.'?payos=return'&&$b['signature']===$client->paymentRequestSignature($b)
                 &&$b['expiredAt']===(int)$this->db->table('booking_demo')->where('booking_id',$id)->value('expires_at_epoch');
         });
-        $this->get('http://localhost/payments/bookings/'.$id)->assertOk()->assertSee('id="payos-box"',false)->assertSee('vendor/qrcode-generator/qrcode.js',false);
+        $this->get('http://localhost/payments/bookings/'.$id)->assertOk()->assertSee('"payosEnabled":true',false)->assertSee('id="ck-continue"',false)->assertSee('Tiếp tục')->assertSee('Vâng, tôi đã trả tiền')->assertDontSee('Mở trang thanh toán payOS')->assertDontSee('data-nav="payments"',false)->assertSee('vendor/qrcode-generator/qrcode.js',false);
         $this->actor(3);$this->postJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertNotFound();$this->getJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertNotFound();
     }
 

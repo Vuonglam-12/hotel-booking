@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#DCEBFF"/><stop offset=".55" stop-color="#EEF5FF"/><stop offset="1" stop-color="#FFF6EA"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFE9B8" stop-opacity=".95"/><stop offset="1" stop-color="#FFE9B8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8DB9EA"/><stop offset="1" stop-color="#4F86C6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1230" cy="250" r="250" fill="url(#sun)"/>
+  <circle cx="1230" cy="250" r="64" fill="#FFF3D6"/>
+  <g fill="#fff" opacity=".85">
+    <ellipse cx="250" cy="170" rx="120" ry="26"/><ellipse cx="320" cy="150" rx="80" ry="28"/><ellipse cx="190" cy="152" rx="60" ry="22"/>
+    <ellipse cx="860" cy="110" rx="100" ry="20"/><ellipse cx="920" cy="94" rx="64" ry="22"/>
+    <ellipse cx="1420" cy="400" rx="90" ry="18"/><ellipse cx="1470" cy="386" rx="54" ry="18"/>
+  </g>
+  <path d="M0 560 C220 500 380 540 560 520 C760 498 900 560 1100 530 C1300 500 1450 520 1600 490 V900 H0Z" fill="#C9DDF5"/>
+  <path d="M0 620 C200 570 420 610 640 590 C860 570 1020 630 1240 600 C1400 580 1520 600 1600 585 V900 H0Z" fill="#A9C8EC"/>
+  <path d="M0 690 C180 660 330 700 520 684 C720 668 880 716 1080 694 C1290 672 1440 700 1600 676 V900 H0Z" fill="url(#sea)"/>
+  <g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round">
+    <path d="M80 740 q40 -14 80 0 t80 0 t80 0"/><path d="M520 770 q40 -14 80 0 t80 0 t80 0"/>
+    <path d="M980 735 q40 -14 80 0 t80 0 t80 0"/><path d="M1280 790 q40 -14 80 0 t80 0 t80 0"/>
+  </g>
+  <path d="M0 800 C260 770 420 820 700 806 C980 792 1200 830 1600 790 V900 H0Z" fill="#2F639F" opacity=".92"/>
+  <path d="M0 850 C300 826 520 868 820 852 C1100 838 1340 872 1600 846 V900 H0Z" fill="#214E86"/>
+  <g transform="translate(1350 860)" fill="#173F70">
+    <path d="M0 0 C4 -120 10 -230 34 -330 L46 -328 C26 -230 18 -120 22 0Z"/>
+    <path d="M40 -330 C-20 -380 -90 -360 -140 -300 C-80 -330 -30 -330 40 -330Z"/>
+    <path d="M40 -330 C80 -396 160 -400 220 -350 C150 -362 100 -350 40 -330Z"/>
+    <path d="M40 -330 C-10 -340 -60 -410 -40 -450 C-30 -396 10 -360 40 -330Z"/>
+    <path d="M40 -330 C90 -350 130 -420 110 -460 C96 -400 70 -366 40 -330Z"/>
+    <path d="M40 -330 C20 -300 -50 -270 -100 -246 C-40 -262 10 -280 40 -330Z"/>
+    <path d="M40 -330 C70 -290 150 -270 200 -260 C140 -290 80 -300 40 -330Z"/>
+  </g>
+  <g transform="translate(140 870) scale(.7)" fill="#173F70" opacity=".9">
+    <path d="M0 0 C4 -120 10 -230 34 -330 L46 -328 C26 -230 18 -120 22 0Z"/>
+    <path d="M40 -330 C-20 -380 -90 -360 -140 -300 C-80 -330 -30 -330 40 -330Z"/>
+    <path d="M40 -330 C80 -396 160 -400 220 -350 C150 -362 100 -350 40 -330Z"/>
+    <path d="M40 -330 C-10 -340 -60 -410 -40 -450 C-30 -396 10 -360 40 -330Z"/>
+    <path d="M40 -330 C90 -350 130 -420 110 -460 C96 -400 70 -366 40 -330Z"/>
+  </g>
+</svg>

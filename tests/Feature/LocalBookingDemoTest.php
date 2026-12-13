@@ -22,6 +22,7 @@ class LocalBookingDemoTest extends TestCase
         (require base_path('database/migrations/2026_10_26_000001_create_local_booking_demo_audit.php'))->up();
         (require base_path('database/migrations/2026_10_31_000004_create_booking_demo_reconciliation.php'))->up();
         (require base_path('database/migrations/2026_10_31_000005_create_booking_demo_payment_notices.php'))->up();
+        (require base_path('database/migrations/2026_12_13_000004_create_booking_guest_table.php'))->up();
         $this->db->table('customer')->insert(['id'=>3,'name'=>'Other customer','email'=>'other@example.test','role'=>'user']);
         config(['booking-demo.local_enabled'=>true,'app.url'=>'http://localhost','app.debug'=>true,'logging.channels.stderr.level'=>'critical']);$this->withoutVite();Mail::fake();Http::preventStrayRequests();$this->actor();
     }
@@ -32,6 +33,28 @@ class LocalBookingDemoTest extends TestCase
     private function data(array $extra=[]): array { return array_replace(['hotel_id'=>1,'room_type_id'=>1,'quantity'=>1,'num_guests'=>2,'check_in'=>now()->addDays(20)->toDateString(),'check_out'=>now()->addDays(22)->toDateString(),'request_key'=>bin2hex(random_bytes(16)),'payment_method'=>'demo'],$extra); }
     private function make(array $extra=[]): int { return $this->postJson('http://localhost/api/bookings',$this->data($extra))->assertCreated()->assertJsonPath('demo',true)->json('booking_id'); }
     private function state(int $id): array { return $this->getJson('http://localhost/api/demo/bookings/'.$id)->assertOk()->json(); }
+    private function guestBody(array $extra=[]): array { return array_replace(['last_name'=>'Nguyễn','given_name'=>'Trần Quốc Anh','email'=>'Khach.Lien.He@Example.test','phone'=>'+84 912345678','requests'=>['non_smoking','high_floor'],'note'=>'Đến muộn sau 22:00'],$extra); }
+    public function test_checkout_guest_step_saves_contact_requests_and_recipient(): void
+    {
+        $id=$this->make();
+        $before=$this->state($id);$this->assertNull($before['checkout']['guest']);$this->assertSame('Hotel 1',$before['checkout']['hotel']['name']);$this->assertSame('14:00',$before['checkout']['hotel']['check_in_time']);
+        $this->putJson('http://localhost/api/demo/bookings/'.$id.'/guest',$this->guestBody(['email'=>'sai','phone'=>'abc','last_name'=>'']))->assertStatus(422)->assertJsonValidationErrors(['email','phone','last_name']);
+        $this->putJson('http://localhost/api/demo/bookings/'.$id.'/guest',$this->guestBody(['requests'=>['khong-co']]))->assertStatus(422)->assertJsonValidationErrors(['requests.0']);
+        $this->putJson('http://localhost/api/demo/bookings/'.$id.'/guest',$this->guestBody())->assertOk()->assertJsonPath('guest.email','khach.lien.he@example.test')->assertJsonPath('guest.requests',['non_smoking','high_floor'])->assertJsonPath('guest.note','Đến muộn sau 22:00');
+        $this->assertSame('Phòng không hút thuốc; Tầng cao — Đến muộn sau 22:00',$this->db->table('booking')->where('id',$id)->value('special_request'));
+        $this->assertSame('khach.lien.he@example.test',app(\App\Services\BookingGuestService::class)->recipient($this->db,$id,'tai.khoan@example.test'));
+        $this->putJson('http://localhost/api/demo/bookings/'.$id.'/guest',$this->guestBody(['requests'=>[],'note'=>'']))->assertOk();
+        $this->assertNull($this->db->table('booking')->where('id',$id)->value('special_request'));
+        $this->assertSame('Nguyễn',$this->state($id)['checkout']['guest']['last_name']);
+        $this->actor(3);$this->putJson('http://localhost/api/demo/bookings/'.$id.'/guest',$this->guestBody())->assertNotFound();$this->actor(2);
+        $this->db->table('booking')->where('id',$id)->update(['status'=>'cancelled']);
+        $this->putJson('http://localhost/api/demo/bookings/'.$id.'/guest',$this->guestBody())->assertStatus(409);
+    }
+    public function test_recipient_falls_back_to_account_email(): void
+    {
+        $id=$this->make();$svc=app(\App\Services\BookingGuestService::class);
+        $this->assertSame('tai.khoan@example.test',$svc->recipient($this->db,$id,'tai.khoan@example.test'));$this->assertNull($svc->recipient($this->db,$id,'khong-hop-le'));
+    }
     public function test_surcharge_quote_change_requires_reconfirmation_and_booked_checkout_invoice_keep_saved_prices(): void
     {
         $pricing=app(\App\Services\RoomPricingService::class);
@@ -287,7 +310,7 @@ class LocalBookingDemoTest extends TestCase
         $id=$this->make();$this->getJson('http://localhost/api/bookings/my')->assertOk()->assertJsonPath('data.0.is_demo',true)->assertJsonPath('data.0.banking_policy.confirmation_allowed',true);
         $this->act($id,'success')->assertOk();$this->assertSame('0.00',(string)Payment::withoutDemo()->sum('amount')==='0'?'0.00':(string)Payment::withoutDemo()->sum('amount'));
         $this->assertSame('1600000.50',(string)Payment::sum('amount'));
-        $this->get('http://localhost/payments/bookings/'.$id)->assertOk()->assertSee('Tải hóa đơn')->assertSee('Mã thanh toán')->assertDontSee('data-demo-action="success"',false)->assertDontSee('KHÔNG CHUYỂN TIỀN THẬT')->assertDontSee('giả lập')->assertDontSee('mô phỏng');
+        $this->get('http://localhost/payments/bookings/'.$id)->assertOk()->assertSee('Tải hóa đơn')->assertSee('Cách thanh toán bằng QR')->assertDontSee('data-demo-action="success"',false)->assertDontSee('KHÔNG CHUYỂN TIỀN THẬT')->assertDontSee('giả lập')->assertDontSee('mô phỏng');
         $notification=json_decode($this->db->table('customer_notifications')->value('data'),true);$this->assertSame('simulation',$notification['payment_mode']);
     }
     public function test_only_admin_tool_can_send_simulated_outcomes_and_customer_only_tracks_state(): void

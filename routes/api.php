@@ -202,6 +202,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware(\App\Http\Middleware\LocalBookingDemoOnly::class)->group(function () {
         $c = \App\Http\Controllers\LocalBookingDemoController::class;
         Route::get('/demo/bookings/{id}', [$c,'detail'])->whereNumber('id');
+        Route::put('/demo/bookings/{id}/guest', [$c,'guest'])->whereNumber('id')->middleware('throttle:30,1');
         Route::post('/demo/bookings/{id}/simulate', [$c,'simulate'])->whereNumber('id');
         Route::post('/demo/bookings/{id}/retry', [$c,'retry'])->whereNumber('id');
         Route::post('/demo/bookings/{id}/payos', [\App\Http\Controllers\PayOSController::class,'create'])->whereNumber('id')->middleware('throttle:20,1');

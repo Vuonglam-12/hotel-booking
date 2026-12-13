@@ -173,6 +173,7 @@ final class LocalBookingDemoService
         $booking=$db->table('booking as b')->join('customer as c','c.id','=','b.customer_id')->where('b.id',$id)
             ->when($customer!==null,fn($q)=>$q->where('b.customer_id',$customer))->first(['b.status','c.email']);
         abort_unless($booking,404);
+        $booking->email=app(BookingGuestService::class)->recipient($db,$id,$booking->email)??$booking->email;
         abort_unless(in_array($booking->status,['confirmed','completed'],true),409,'Đơn chưa được xác nhận thanh toán.');
         $result=app(LocalBookingConfirmationMailService::class)->deliver($id);
         return ['status'=>$result['status'],'to'=>self::maskEmail((string)$booking->email)];
@@ -277,7 +278,11 @@ final class LocalBookingDemoService
             $events=$events->concat($reconciliation)->values();
             $payment=(array)$p;
             $payment['display_status']=$p->payment_status==='success'&&in_array($b->status,['cancelled','expired'],true)?'reconciliation':$p->payment_status;
-            return ['demo'=>true,'booking'=>$booking,'payment'=>$payment,'invoice'=>$db->table('invoice')->where('booking_id',$b->id)->first(),'transactions'=>$events,'expires_at_utc'=>gmdate('Y-m-d\TH:i:s\Z',$m->expires_at_epoch),'confirmation_email'=>app(LocalBookingConfirmationMailService::class)->status((int)$b->id)];
+            $hotelMeta=$db->table('hotel')->where('id',$b->hotel_id)->first(['name','star_rating','check_in_time','check_out_time','address']);
+            $cust=$db->table('customer')->where('id',$b->customer_id)->first();
+            $extra=['hotel'=>['id'=>(int)$b->hotel_id,'name'=>$hotelMeta->name??null,'star_rating'=>(int)($hotelMeta->star_rating??0),'address'=>$hotelMeta->address??null,'check_in_time'=>substr((string)($hotelMeta->check_in_time??'14:00'),0,5),'check_out_time'=>substr((string)($hotelMeta->check_out_time??'12:00'),0,5)],
+                'guest'=>app(BookingGuestService::class)->get($db,(int)$b->id),'account'=>['name'=>$cust->name??'','email'=>$cust->email??'','phone'=>$cust->phone??'']];
+            return ['demo'=>true,'booking'=>$booking,'payment'=>$payment,'checkout'=>$extra,'invoice'=>$db->table('invoice')->where('booking_id',$b->id)->first(),'transactions'=>$events,'expires_at_utc'=>gmdate('Y-m-d\TH:i:s\Z',$m->expires_at_epoch),'confirmation_email'=>app(LocalBookingConfirmationMailService::class)->status((int)$b->id)];
         });
     }
 
