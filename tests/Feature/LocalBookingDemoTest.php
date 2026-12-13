@@ -221,7 +221,7 @@ class LocalBookingDemoTest extends TestCase
         $this->get('http://localhost/api/invoices/'.$id.'/pdf')->assertOk()->assertHeader('Content-Type','application/pdf');Mail::assertNothingSent();Http::assertNothingSent();
         $booking=\App\Models\Booking::with(['hotel','customer','bookingRooms.roomType'])->findOrFail($id);
         $html=view('pdf.invoice',['invoice'=>\App\Models\Invoice::with('items')->where('booking_id',$id)->sole(),'booking'=>$booking])->render();
-        $this->assertStringContainsString('AUREL-HD-'.str_pad((string)$id,6,'0',STR_PAD_LEFT),$html);
+        $this->assertStringContainsString('ANGEL-HD-'.str_pad((string)$id,6,'0',STR_PAD_LEFT),$html);
         $this->assertStringNotContainsString('DEMO',$html);$this->assertStringNotContainsString('mô phỏng',$html);
     }
     public function test_failed_retry_and_stale_payment_cannot_settle_new_attempt(): void

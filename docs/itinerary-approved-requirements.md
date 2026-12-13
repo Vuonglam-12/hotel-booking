@@ -467,3 +467,10 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Người dùng yêu cầu điền giá cho các loại phòng còn trống giá, bật hết khách sạn và điền thông tin còn thiếu; **được tự chọn giá, không cần báo giá thật, và không ghi nhãn DEMO trong giao diện/nội dung hiển thị**. Quyết định này chỉ thay yêu cầu “giá phải lấy giá thật” cho các loại còn **thiếu giá**; giá đã có giữ nguyên. Căn cứ nội bộ vẫn lưu trong `hotel_room_type_evidence` (`project-price-20261213`) để phiên sau không coi các giá này là giá đã xác minh.
 - Thực hiện bằng `php artisan catalog:complete` (mặc định chỉ xem kế hoạch, `--apply` mới ghi; chạy lại không đổi thêm). Không bịa số điện thoại/email; không tạo phòng/khách sạn/loại mới. Chi tiết: [hoàn thiện danh mục](catalog-completion.md).
 - Logo phía khách: header/footer/đăng nhập đã dùng logo Gối đôi qua `partials.brand-logo`. Header thu gọn trên điện thoại (≤639px) dùng icon vuông `config('brand.mark_url')` vì logo đầy đủ quá nhỏ ở 44px.
+
+## Bổ sung ngày 13/12/2026 — gộp thay đổi local và logo theo chế độ tối của Admin
+
+- Đã gộp nhánh `local-backup` (thay đổi local của người dùng: chuyến bay, mã giảm giá, giá ưu đãi theo khách sạn, Cài đặt Admin, đổi tên AUREL → ANGEL…) với logo Gối đôi, payOS, tiêu đề Admin và lệnh `catalog:complete`. Giữ nguyên các tính năng của cả hai bên.
+- Xung đột đã giải quyết: hủy đơn vừa hủy link payOS vừa dùng thông báo không còn chữ DEMO; trang thanh toán dùng payOS khi bật, khi tắt dùng tài khoản nhận tiền/QR từ Cài đặt Admin (`SiteSettings`); nút tải hóa đơn giữ tên tệp `ANGEL-hoa-don-`.
+- Chế độ tối Admin (Cài đặt → Giao diện) bật `html.admin-dark` (đảo màu bằng bộ lọc). Logo và icon sidebar thu gọn tự đổi sang bản trắng khi có `html.admin-dark`, `html[data-theme="dark"]` hoặc `html.dark` (`partials/brand-logo-theme-styles`).
+- Test `LocalBookingDemoTest` cập nhật mã hóa đơn hiển thị `ANGEL-HD-` theo việc đổi tên của người dùng.
