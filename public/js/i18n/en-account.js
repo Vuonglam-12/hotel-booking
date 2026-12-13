@@ -5,6 +5,10 @@
     (window.AngelEnUS = window.AngelEnUS || []).push({
         options: { 'Nam': 'Male' },
         text: {
+            "Chưa biết đi đâu?": "Not sure where to go?",
+            "Chọn một điểm đến nổi bật để điền sẵn vào form phía trên.": "Pick a featured destination to pre-fill the form above.",
+            "Cẩm nang gợi ý": "Suggested travel guides",
+            "Xem tất cả cẩm nang": "See all guides",
             // Trang thanh toán độc lập (2 bước)
             "Thông tin": "Details",
             "Thanh toán": "Payment",

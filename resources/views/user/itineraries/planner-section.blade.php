@@ -20,6 +20,7 @@
                 <button type="button" class="trip-text-button trip-field-full" id="tripReturnToBoard" hidden>Quay lại lịch đang chỉnh</button>
             </form>
         </section>
+        @include('user.itineraries.inspiration-section')
         <section id="tripEditor" class="trip-editor" aria-labelledby="tripTitle" hidden>
             <div class="trip-editor-heading"><div><h1 id="tripTitle">Lịch trình của bạn</h1><p id="tripSummary"></p></div><button type="button" class="trip-button trip-button-quiet" id="tripChangeInfo">@include('user.partials.icon', ['name'=>'sliders']) Thay đổi thông tin</button></div>
             <div class="trip-editor-grid">

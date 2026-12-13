@@ -551,3 +551,10 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Người dùng đồng ý sửa điểm yếu: trước đây `interests`, `constraints`, `food_restrictions`, `excluded_ids` do AI gửi lên **thay hẳn** danh sách cũ nên một câu "thêm món chay" có thể làm mất sở thích đã có.
 - Nay `ConversationState::merge` **cộng** mục mới vào mục cũ (bỏ trùng không phân biệt hoa/thường, giữ thứ tự, tối đa 30 mục; địa điểm loại trừ 500). Chỉ thay hẳn khi khách nói rõ: AI ghi danh sách mới đầy đủ kèm `replace_lists=[tên trường]`; muốn xóa hết thì đặt trường đó là `null`. Các trường vô hướng (ngày, ngân sách, số người...) vẫn thay khi khách đính chính.
 - Prompt `AUREL:UNDERSTAND` được cập nhật tương ứng. Test: `phpunit.conversation-state.xml`.
+
+## Bổ sung đã chốt ngày 13/12/2026 — khu "Cảm hứng cho chuyến đi" ở bước 1 của Lịch trình AI
+
+- Người dùng muốn học theo trang gợi ý hướng dẫn du lịch nước ngoài: ở màn đầu của Lịch trình AI thêm **điểm đến nổi bật** và **cẩm nang gợi ý**. Chọn làm mức 1 + 2 (giữ nguyên form và toàn bộ logic lập lịch).
+- Phần mới `user/itineraries/inspiration-section.blade.php` (CSS cuối `aurel-itinerary-planner.css`), nằm dưới form bước 1 và tự ẩn ở bước 2. Dùng dữ liệu thật của Angel: chip điểm đến lấy từ chính ô "Điểm đến" (chỉ gồm điểm đến đã hỗ trợ lập lịch), thẻ cẩm nang lấy từ `GET /api/guides?per_page=24` (ảnh bìa, danh mục, địa phương, ngày đăng; không có lượt thích/xem giả).
+- Bấm chip: tự chọn điểm đến trong form, cuộn lên form và lọc cẩm nang theo nơi đó (bấm lại để bỏ lọc). Điểm đến chưa có cẩm nang thì báo rõ, không để trống. Thẻ cẩm nang mở bài ở tab mới để không mất form đang nhập. Cẩm nang lỗi/chưa có thì phần đó tự ẩn.
+- Chưa làm mức 3 ("Dùng cẩm nang này để lên lịch", đưa nội dung bài vào AI) và chưa thêm khối "Trải nghiệm"; để sau khi AI ổn.
