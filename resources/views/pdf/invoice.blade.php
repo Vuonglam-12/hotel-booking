@@ -66,6 +66,10 @@
 <body>
 @php
     $bookingConfirmation = str_starts_with($invoice->invoice_no, 'DEMO-');
+    try { $guestInfo = app(\App\Services\BookingGuestService::class)->get(\App\Support\LocalBookingDemo::connection(), (int) $booking->id); } catch (\Throwable) { $guestInfo = null; }
+    $billName = $guestInfo ? trim($guestInfo['last_name'].' '.$guestInfo['given_name']) : $booking->customer->name;
+    $billEmail = $guestInfo['email'] ?? $booking->customer->email;
+    $billPhone = $guestInfo['phone'] ?? ($booking->customer->phone ?? 'N/A');
     $displayNumber = $bookingConfirmation ? 'ANGEL-HD-'.str_pad((string)$booking->id,6,'0',STR_PAD_LEFT) : $invoice->invoice_no;
 @endphp
 
@@ -83,9 +87,9 @@
             <div class="info-box">
                 <div class="info-box-title">Thông tin khách hàng</div>
                 <table class="info-row">
-                    <tr><td>Họ tên</td>      <td>{{ $booking->customer->name }}</td></tr>
-                    <tr><td>Email</td>        <td>{{ $booking->customer->email }}</td></tr>
-                    <tr><td>Điện thoại</td>  <td>{{ $booking->customer->phone ?? 'N/A' }}</td></tr>
+                    <tr><td>Họ tên</td>      <td>{{ $billName }}</td></tr>
+                    <tr><td>Email</td>        <td>{{ $billEmail }}</td></tr>
+                    <tr><td>Điện thoại</td>  <td>{{ $billPhone }}</td></tr>
                 </table>
             </div>
         </td>

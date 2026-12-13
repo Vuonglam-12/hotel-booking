@@ -57,6 +57,7 @@ class BookingConfirmed extends Mailable
                 'defaultFont'          => 'DejaVu Sans',
                 'isHtml5ParserEnabled' => true,
                 'isRemoteEnabled'      => false,
+                'chroot'               => base_path(), // setOptions() ghi đè mặc định: thiếu dòng này logo local bị chặn
             ]);
 
             $filename = str_starts_with($invoice->invoice_no, 'DEMO-INV-')
