@@ -15,6 +15,12 @@
 .demo-state[data-tone="warning"] { background:#FFFBEB; color:#92400E; border-color:#FCD34D; }
 .demo-state[data-tone="danger"] { background:#FEF2F2; color:#B91C1C; border-color:#FCA5A5; }
 .demo-events td:first-child { overflow-wrap:anywhere; }
+.payos-qr { display:flex; align-items:center; justify-content:center; padding:8px; border:1px solid #E2E8F0; border-radius:12px; background:#fff; box-sizing:border-box; }
+.payos-qr svg { display:block; width:100%; height:100%; }
+.payos-qr-placeholder { font-size:12px; color:#64748B; }
+.payos-hint { font-size:12px; color:#475569; line-height:1.6; margin:8px 0; }
+.payos-actions { display:flex; flex-direction:column; gap:8px; align-items:stretch; margin:8px 0 4px; }
+.payos-actions .demo-btn { text-decoration:none; text-align:center; }
 </style>
 @php($localPayment = $localPayment ?? false)
 <section class="demo-pay" data-demo-payment="{{ $bookingId }}">
@@ -24,7 +30,17 @@
     <div class="demo-layout" id="demo-details" hidden>
         <div class="demo-card"><dl id="demo-summary"></dl><details id="demo-nightly" class="demo-events" hidden><summary>Giá từng đêm đã lưu trong đơn</summary><table><thead><tr><th>Đêm lưu trú</th><th>Giá/phòng</th><th>Số phòng</th></tr></thead><tbody id="demo-nightly-rows"></tbody></table></details><div class="demo-controls">@if($adminMode)<button type="button" class="demo-btn" id="demo-refresh">Cập nhật</button>@else<button type="button" class="demo-btn demo-btn--primary" id="demo-invoice" hidden>Tải hóa đơn</button>@endif</div><p id="demo-delivery"></p></div>
         <div class="demo-card" style="text-align:center">
-            @if($localPayment)
+            @if($localPayment && ($payosEnabled ?? false) && !$adminMode)
+                <div id="payos-box" data-payos-enabled="true">
+                    <div id="payos-qr" class="demo-qr payos-qr" role="img" aria-label="Mã QR thanh toán payOS"><span class="payos-qr-placeholder">Đang tạo mã QR…</span></div>
+                    <p class="payos-hint">Quét bằng app ngân hàng bất kỳ. Đơn <strong>tự xác nhận</strong> khi payOS báo đã nhận đủ tiền — không cần gửi ảnh chuyển khoản.</p>
+                    <p id="payos-transfer" class="payos-hint" hidden></p>
+                    <div class="payos-actions">
+                        <a id="payos-checkout" class="demo-btn demo-btn--primary" href="#" target="_blank" rel="noopener" hidden>Mở trang thanh toán payOS</a>
+                        <button type="button" class="demo-btn" id="payos-new" hidden>Tạo mã QR mới</button>
+                    </div>
+                </div>
+            @elseif($localPayment)
                 <img class="demo-qr" src="{{ asset('image/payments/aurel-transfer-qr.png') }}" width="200" height="200" alt="QR chuyển khoản Vietcombank">
                 <p style="font-size:12px;overflow-wrap:anywhere"><strong>Vietcombank</strong><br>NGUYEN TRAN QUOC ANH<br>1033816978</p>
             @else

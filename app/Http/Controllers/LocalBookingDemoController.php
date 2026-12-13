@@ -19,6 +19,6 @@ final class LocalBookingDemoController extends Controller
     public function retry(Request $r,int $id,LocalBookingDemoService $s) { return response()->json($s->retry($id,(int)$r->user('sanctum')->id)); }
     public function adminRetry(Request $r,int $id,LocalBookingDemoService $s) { return response()->json($s->retry($id,(int)$r->user('admin')->id,true)); }
     public function listing(Request $r,LocalBookingDemoService $s) { $v=$r->validate(['page'=>'sometimes|integer|min:1']);return response()->json($s->listing((int)($v['page']??1))); }
-    public function page(int $booking) { return view('demo.payment',['bookingId'=>$booking,'localPayment'=>true]); }
+    public function page(int $booking) { return view('demo.payment',['bookingId'=>$booking,'localPayment'=>true,'payosEnabled'=>app(\App\Services\Payments\PayOSClient::class)->enabled()]); }
     public function adminPage(int $id) { return view('demo.admin-payment',['bookingId'=>$id,'localPayment'=>true]); }
 }

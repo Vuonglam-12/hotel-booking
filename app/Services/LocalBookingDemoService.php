@@ -118,26 +118,51 @@ final class LocalBookingDemoService
         abort_unless(in_array($action,['success','failed','cancelled','expired'],true),422);
         $result=$this->locked($id,$actor,$admin,function($db,$b,$m,$p)use($actor,$action,$payment,$admin,$receivedAmount,$notification){
             abort_unless((int)$p->id===$payment,409,'Lượt thanh toán đã thay đổi. Hãy cập nhật trạng thái trước.');
-            $noticeId=null;
-            if($action==='success'){
-                $amount=$this->decimal($this->money($receivedAmount??$p->amount));
-                $noticeKey=hash('sha256',json_encode([$p->id,$notification!==null?['id',$notification]:['simulation',$amount]],JSON_THROW_ON_ERROR));
-                $notice=$db->table('booking_demo_payment_notice')->where('event_key',$noticeKey)->lockForUpdate()->first();
-                if($notice){
-                    abort_unless($notice->received_amount===$amount,409,'Thông báo thanh toán lặp có số tiền khác với lần đã ghi nhận.');
-                    $result=json_decode($notice->result,true,512,JSON_THROW_ON_ERROR);
-                    return array_replace($result,['duplicate'=>true]);
-                }
-                $noticeId=$db->table('booking_demo_payment_notice')->insertGetId(['payment_id'=>$p->id,'event_key'=>$noticeKey,'received_amount'=>$amount]);
-            }
-            $result=$this->settle($db,$b,$m,$p,$action,$actor,$admin?'admin':'customer',$receivedAmount,$notification);
-            if($noticeId)$db->table('booking_demo_payment_notice')->where('id',$noticeId)->update(['result'=>json_encode($result,JSON_THROW_ON_ERROR)]);
-            return $result;
+            if($action==='success')return $this->receiveSuccess($db,$b,$m,$p,$actor,$admin?'admin':'customer',$receivedAmount,$notification,$notification!==null?['id',$notification]:null);
+            return $this->settle($db,$b,$m,$p,$action,$actor,$admin?'admin':'customer',$receivedAmount,$notification);
         });
-        if ($result['outcome']==='success' && config('booking-demo.confirmation_mail_enabled')===true) {
+        $this->afterSuccess($id,$result);
+        return $result;
+    }
+
+    /**
+     * A verified payment gateway (payOS) reports money received for one payment attempt.
+     * Same ledger, reconciliation and confirmation path as the Admin notification tool; never trusts the browser.
+     */
+    public function confirmGatewayPayment(int $id,int $payment,string $receivedAmount,string $notification,string $kind='payos'): array
+    {
+        abort_unless(preg_match('/^[a-z]{3,12}$/D',$kind)===1&&$notification!=='',422);
+        $result=$this->locked($id,null,true,function($db,$b,$m,$p)use($payment,$receivedAmount,$notification,$kind){
+            $target=(int)$p->id===$payment?$p:$db->table('payment')->where('id',$payment)->where('booking_id',$b->id)->lockForUpdate()->first();
+            abort_unless($target&&$target->payment_method==='demo'&&str_starts_with($target->transaction_id,'DEMO_LOCAL_'),409,'Lượt thanh toán không thuộc đơn này.');
+            return $this->receiveSuccess($db,$b,$m,$target,null,$kind,$receivedAmount,$notification,[$kind,$notification]);
+        });
+        $this->afterSuccess($id,$result);
+        return $result;
+    }
+
+    /** Idempotent success notice: an identical repeat returns the stored result, a repeat with another amount is refused. */
+    private function receiveSuccess(Connection $db,object $b,object $m,object $p,?int $actor,string $kind,?string $receivedAmount,?string $notification,?array $source): array
+    {
+        $amount=$this->decimal($this->money($receivedAmount??$p->amount));
+        $noticeKey=hash('sha256',json_encode([$p->id,$source??['simulation',$amount]],JSON_THROW_ON_ERROR));
+        $notice=$db->table('booking_demo_payment_notice')->where('event_key',$noticeKey)->lockForUpdate()->first();
+        if($notice){
+            abort_unless($notice->received_amount===$amount,409,'Thông báo thanh toán lặp có số tiền khác với lần đã ghi nhận.');
+            $result=json_decode($notice->result,true,512,JSON_THROW_ON_ERROR);
+            return array_replace($result,['duplicate'=>true]);
+        }
+        $noticeId=$db->table('booking_demo_payment_notice')->insertGetId(['payment_id'=>$p->id,'event_key'=>$noticeKey,'received_amount'=>$amount]);
+        $result=$this->settle($db,$b,$m,$p,'success',$actor,$kind,$receivedAmount,$notification);
+        $db->table('booking_demo_payment_notice')->where('id',$noticeId)->update(['result'=>json_encode($result,JSON_THROW_ON_ERROR)]);
+        return $result;
+    }
+
+    private function afterSuccess(int $id,array $result): void
+    {
+        if (($result['outcome']??null)==='success' && config('booking-demo.confirmation_mail_enabled')===true) {
             LocalBookingDemo::connection()->afterCommit(fn()=>app(LocalBookingConfirmationMailService::class)->deliver($id));
         }
-        return $result;
     }
 
     private function settle(Connection $db,object $b,object $m,object $p,string $action,?int $actor,string $kind,?string $receivedAmount=null,?string $notification=null): array
@@ -184,7 +209,7 @@ final class LocalBookingDemoService
         $db->table('booking_demo_event')->insert(['booking_id'=>$b->id,'payment_id'=>$p->id,'outcome'=>$action,'actor_kind'=>$kind,'actor_id'=>$actor,'created_at_epoch'=>$now]);
         if($action==='success'){
             InvoiceController::createFromPayment(Booking::findOrFail($b->id),Payment::findOrFail($p->id),$m->room_name);
-            $db->table('customer_notifications')->insert(['customer_id'=>$b->customer_id,'type'=>'payment_success','data'=>json_encode(['title'=>'Thanh toán thành công','message'=>'Đơn #'.$b->id.' đã được xác nhận. Bạn có thể tải hóa đơn trong lịch sử đặt phòng.','booking_id'=>$b->id,'link'=>'/bookings','payment_mode'=>'simulation'],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),'created_at'=>DB::raw('CURRENT_TIMESTAMP'),'updated_at'=>DB::raw('CURRENT_TIMESTAMP')]);
+            $db->table('customer_notifications')->insert(['customer_id'=>$b->customer_id,'type'=>'payment_success','data'=>json_encode(['title'=>'Thanh toán thành công','message'=>'Đơn #'.$b->id.' đã được xác nhận. Bạn có thể tải hóa đơn trong lịch sử đặt phòng.','booking_id'=>$b->id,'link'=>'/bookings','payment_mode'=>$kind==='payos'?'payos':'simulation'],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),'created_at'=>DB::raw('CURRENT_TIMESTAMP'),'updated_at'=>DB::raw('CURRENT_TIMESTAMP')]);
         }
         return ['demo'=>true,'duplicate'=>false,'outcome'=>$action];
     }

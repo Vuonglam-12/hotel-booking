@@ -79,6 +79,7 @@ class BookingController extends Controller
     {
         if (\App\Support\LocalBookingDemo::isDemo((int)$id)) {
             app(\App\Services\LocalBookingDemoService::class)->cancel((int)$id,(int)auth('sanctum')->id());
+            app(\App\Services\Payments\PayOSBookingPaymentService::class)->cancelActiveForBooking((int)$id);
             return response()->json(['message'=>'Đã hủy đặt phòng DEMO.', 'booking'=>$this->bookingService->getDetail((int)$id,(int)auth('sanctum')->id())]);
         }
         try {

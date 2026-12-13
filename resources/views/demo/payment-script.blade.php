@@ -51,6 +51,38 @@
     if(!admin)window.addEventListener('aurel:notification',event=>{if(Number(event.detail?.data?.booking_id)===Number(id))load().catch(e=>feedback(e.message,true));});
     $('demo-retry')?.addEventListener('click',async()=>{if(busy)return;busy=true;try{await request(base+id+'/retry',{method:'POST',body:'{}'});await load();}catch(e){feedback(e.message,true);}finally{busy=false;await load().catch(()=>{});}});
     $('demo-invoice')?.addEventListener('click',async()=>{try{const token=localStorage.getItem('token');const r=await fetch('/api/invoices/'+id+'/pdf',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw new Error('Chưa tải được hóa đơn.');const url=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=url;a.download='AUREL-hoa-don-'+id+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}catch(e){feedback(e.message,true);}});
+    const payosBox=!admin&&localPayment?$('payos-box'):null;let payosLink=null,payosBusy=false,payosFailed=false;
+    function payosRender(link){
+        payosLink=link;if(!payosBox)return;const open=link&&['PENDING','PROCESSING','UNDERPAID'].includes(link.status)&&Date.parse(link.expires_at_utc)>Date.now();
+        const box=$('payos-qr');
+        if(open&&window.qrcode){const q=window.qrcode(0,'M');q.addData(link.qr_code);q.make();box.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true,alt:'Mã QR thanh toán payOS'});}
+        else box.innerHTML='<span class="payos-qr-placeholder">'+(link?.status==='PAID'?'Đã nhận thanh toán':'Chưa có mã QR đang mở')+'</span>';
+        $('payos-checkout').hidden=!open;if(open)$('payos-checkout').href=link.checkout_url;
+        $('payos-transfer').hidden=!open;if(open)$('payos-transfer').textContent='Nội dung chuyển khoản: '+link.description+' · Số tiền: '+money(link.amount);
+        const pending=state&&state.booking.status==='pending'&&state.payment.payment_status==='pending';
+        $('payos-new').hidden=!(pending&&!open&&link?.status!=='PAID');
+    }
+    async function payosEnsure(force=false){
+        if(!payosBox||payosBusy||!state)return;const pending=state.booking.status==='pending'&&state.payment.payment_status==='pending';
+        if(!pending){payosRender(payosLink);return;}
+        if(!force&&(payosFailed||(payosLink&&['PENDING','PROCESSING','UNDERPAID'].includes(payosLink.status)&&Date.parse(payosLink.expires_at_utc)>Date.now())))return;
+        if(!force&&payosLink&&['CANCELLED','EXPIRED','FAILED'].includes(payosLink.status)){payosRender(payosLink);return;}
+        payosBusy=true;try{payosRender(await request(base+id+'/payos',{method:'POST',body:'{}'}));payosFailed=false;}catch(e){payosFailed=true;feedback(e.message,true);payosRender(payosLink);}finally{payosBusy=false;}
+    }
+    async function payosPoll(){
+        if(!payosBox||payosBusy||document.hidden||!state)return;
+        try{const r=await request(base+id+'/payos');const before=payosLink?.status;payosRender(r.link);
+            if(r.link&&(r.link.status!==before||r.link.amount_paid>0)&&(r.link.status==='PAID'||r.link.amount_paid>0||state.booking.status==='pending'))await load();
+        }catch{}
+    }
+    if(payosBox){
+        const params=new URLSearchParams(location.search);
+        if(params.get('payos')==='cancel')setTimeout(()=>feedback('Bạn đã hủy trên trang payOS. Có thể tạo mã QR mới trong thời hạn giữ phòng.',false,'warning'),400);
+        $('payos-new').addEventListener('click',()=>{payosFailed=false;payosEnsure(true);});
+        const original=load;load=async function(){await original();await payosEnsure();};
+        (async()=>{try{const r=await request(base+id+'/payos');if(r.link)payosRender(r.link);}catch{}})();
+        setInterval(payosPoll,4000);
+    }
     load().catch(e=>feedback(e.message,true));setInterval(tick,1000);setInterval(()=>{if(!busy&&!document.hidden)load().catch(()=>{});},10000);
 })();
 </script>

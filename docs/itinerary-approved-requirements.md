@@ -165,3 +165,11 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Logo vuông cho kênh thanh toán: `public/image/brand/angel-payment-white.png` (khuyên dùng) và `angel-payment-navy.png`, 512×512, nền đặc.
 - Favicon `public/favicon.ico` (16/32/48) dùng icon Gối đôi trắng trên ô navy bo góc; bản gốc `public/image/brand/angel-favicon.svg` và `angel-favicon-256.png`.
 - Giữ file cũ `public/image/Logo thương hiệu.png`, không xóa. Các mã nội bộ `AUREL-HD-…`, `AUREL-PAY-…` là mã đơn/thanh toán, không phải logo nên giữ nguyên.
+
+## Bổ sung đã chốt ngày 13/12/2026 — thanh toán payOS tự xác nhận
+
+- Người dùng yêu cầu tích hợp payOS, đọc khóa từ `.env` (`PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY`), và hệ thống **tự xác nhận** thanh toán. Áp dụng vào luồng đặt phòng hiện tại; không bật V2.
+- Tắt mặc định (`PAYOS_ENABLED=false`): khi tắt giữ nguyên màn hình QR chuyển khoản tĩnh và công cụ Admin như cũ.
+- Chỉ xác nhận khi payOS báo đã nhận tiền (webhook có chữ ký hợp lệ hoặc server tự hỏi API payOS); trình duyệt không được tự báo thành công. Dùng lại sổ chống trùng, kiểm tra số tiền, đối soát, hóa đơn và thông báo đã chốt. Thiếu/lệch tiền hay tiền đến muộn → đối soát, không tự xác nhận.
+- Link payOS hết hạn cùng thời gian giữ phòng 10 phút; khách hủy đơn thì hủy link. Không lưu/in khóa trong code, log hay Git.
+- Chi tiết, cách cấu hình và kết quả kiểm thử: [tích hợp payOS](payos-integration.md).

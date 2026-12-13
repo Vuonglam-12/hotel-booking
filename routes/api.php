@@ -53,6 +53,8 @@ Route::post('/webhooks/sepay', \App\Http\Controllers\SePayWebhookController::cla
 
 // VNPay callback — public vì VNPay tự gọi
 Route::get('/payments/vnpay-return', [PaymentController::class, 'vnpayReturn']);
+// payOS gọi vào đây từ internet (cần URL công khai); chỉ xử lý payload có chữ ký checksum hợp lệ.
+Route::post('/payos/webhook', [\App\Http\Controllers\PayOSController::class, 'webhook'])->middleware('throttle:120,1');
 
 // ==========================================
 // ADMIN đăng nhập/đăng xuất
@@ -173,6 +175,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/demo/bookings/{id}', [$c,'detail'])->whereNumber('id');
         Route::post('/demo/bookings/{id}/simulate', [$c,'simulate'])->whereNumber('id');
         Route::post('/demo/bookings/{id}/retry', [$c,'retry'])->whereNumber('id');
+        Route::post('/demo/bookings/{id}/payos', [\App\Http\Controllers\PayOSController::class,'create'])->whereNumber('id')->middleware('throttle:20,1');
+        Route::get('/demo/bookings/{id}/payos', [\App\Http\Controllers\PayOSController::class,'status'])->whereNumber('id')->middleware('throttle:60,1');
     });
     Route::get('/bookings/my',            [BookingController::class, 'myBookings']);
     Route::get('/bookings/{id}',          [BookingController::class, 'show']);

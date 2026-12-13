@@ -53,6 +53,19 @@ return [
         ],
     ],
 
+    // payOS (https://payos.vn): đọc khóa từ .env, không ghi khóa vào code/Git.
+    // Tắt mặc định; bật bằng PAYOS_ENABLED=true sau khi đã điền đủ 3 khóa.
+    'payos' => [
+        'enabled' => env('PAYOS_ENABLED', false),
+        'client_id' => env('PAYOS_CLIENT_ID'),
+        'api_key' => env('PAYOS_API_KEY'),
+        'checksum_key' => env('PAYOS_CHECKSUM_KEY'),
+        'base_url' => env('PAYOS_BASE_URL', 'https://api-merchant.payos.vn'),
+        // Để trống: dùng APP_URL. Điền khi website chạy sau tên miền/tunnel khác APP_URL.
+        'return_base_url' => env('PAYOS_RETURN_BASE_URL'),
+        'timeout' => (int) env('PAYOS_TIMEOUT', 15),
+    ],
+
     // Groq AI API
     'groq' => [
         'api_key' => env('GROQ_API_KEY'),              // API key từ Groq
