@@ -2,5 +2,6 @@
 <phpunit bootstrap="vendor/autoload.php" colors="true" cacheResult="false">
     <testsuites><testsuite name="Curated place photos">
         <file>tests/Feature/PlacePhotoCuratedTest.php</file>
+        <file>tests/Feature/PlacePhotoImporterTest.php</file>
     </testsuite></testsuites>
 </phpunit>

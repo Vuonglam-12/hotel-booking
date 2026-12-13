@@ -16,3 +16,15 @@ Chính sách giữ nguyên: **chỉ hiện ảnh có tác giả + giấy phép r
            "source_url": "https://commons.wikimedia.org/wiki/File:...", "license": "CC BY-SA 4.0"}}
 ```
 3. Chạy `vendor/bin/phpunit -c phpunit.place-photo.xml` để kiểm tra mọi bản ghi có tác giả, giấy phép, nguồn và file ảnh thật.
+
+## Cập nhật: lệnh tự tìm ảnh cho địa điểm Sheet (chạy trên máy có internet)
+Người dùng cho biết bản quyền không cần chặt vì chỉ để demo cho thầy xem (trước đó Codex cũng đã thêm ảnh vào dự án). Vì vậy có lệnh tự động hóa việc thêm ảnh:
+
+```bash
+php artisan itinerary:fetch-place-photos          # xem trước: liệt kê ảnh tìm được cho từng địa điểm chưa có ảnh
+php artisan itinerary:fetch-place-photos --apply  # tải ảnh về public/image/ai-places và ghi vào place-photos.json
+```
+- Nguồn theo thứ tự: cột **"Ảnh có quyền sử dụng"** của bảng nguồn (https), rồi **Wikimedia Commons** tìm theo tên + địa phương; chỉ nhận khi tên khớp ≥ 60% (`--min-score=0.6`) và là ảnh thật (JPEG/PNG/WebP, ≥ 400 px). Không khớp thì bỏ qua, địa điểm đó không có ảnh.
+- Ảnh luôn được **tải về lưu trong dự án** (trang chỉ cho phép ảnh cùng máy chủ hoặc Wikimedia). Mỗi bản ghi mang `auto_matched: true`, tác giả, nguồn, giấy phép (nếu Commons không ghi thì "Chưa xác minh giấy phép") và ghi chú "ảnh tìm tự động cho bản demo, cần xem lại".
+- Lệnh chỉ **đọc** bảng nguồn, không sửa Google Sheet; luôn sao lưu `place-photos.json.bak` trước khi ghi; chạy lại được (địa điểm đã có ảnh được bỏ qua).
+- Nên xem bản xem trước trước khi `--apply` vì tìm theo tên có thể ra ảnh sai; ảnh sai thì xóa bản ghi tương ứng trong `place-photos.json`.

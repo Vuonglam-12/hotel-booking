@@ -1,0 +1,80 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Services\Itinerary\PlacePhoto;
+use App\Services\Itinerary\PlacePhotoImporter;
+use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\Http;
+
+final class PlacePhotoImporterTest extends TestCase
+{
+    private string $dir;
+
+    public function createApplication()
+    {
+        $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
+        $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+        return $app;
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->dir = sys_get_temp_dir().'/photo-import-'.bin2hex(random_bytes(4));
+        mkdir($this->dir);
+        config(['itinerary-photos.path' => $this->dir.'/place-photos.json', 'itinerary-photos.dir' => $this->dir.'/img']);
+    }
+
+    protected function tearDown(): void
+    {
+        foreach (glob($this->dir.'/{*,img/*}', GLOB_BRACE) ?: [] as $f) is_file($f) && @unlink($f);
+        @rmdir($this->dir.'/img'); @rmdir($this->dir); parent::tearDown();
+    }
+
+    private function png(): string { ob_start(); $im = imagecreatetruecolor(720, 480); imagepng($im); return ob_get_clean(); }
+
+    private function commons(array $pages): void
+    {
+        Http::fake(['commons.wikimedia.org/*' => Http::response(['query' => ['pages' => $pages]]), 'upload.wikimedia.org/*' => Http::response($this->png(), 200, ['Content-Type' => 'image/png'])]);
+    }
+
+    private function page(string $title, string $mime = 'image/jpeg', int $w = 720): array
+    {
+        return ['title' => $title, 'imageinfo' => [['mime' => $mime, 'thumbwidth' => $w, 'thumburl' => 'https://upload.wikimedia.org/thumb/x/720px-x.jpg', 'descriptionurl' => 'https://commons.wikimedia.org/wiki/'.$title,
+            'extmetadata' => ['Artist' => ['value' => '<a href="#">Nguyen A</a>'], 'LicenseShortName' => ['value' => 'CC BY-SA 4.0'], 'ImageDescription' => ['value' => 'Hồ Xuân Hương, Đà Lạt']]]]];
+    }
+
+    public function test_commons_candidate_needs_a_close_name_match_a_real_photo_and_is_stored_locally_with_credit(): void
+    {
+        $this->commons([$this->page('File:Ho Xuan Huong Da Lat.jpg'), $this->page('File:Chua lien quan.jpg'), $this->page('File:Ho Xuan Huong.svg', 'image/svg+xml')]);
+        $importer = app(PlacePhotoImporter::class);
+        $c = $importer->find('Hồ Xuân Hương', 'Đà Lạt', null);
+        $this->assertSame('File:Ho Xuan Huong Da Lat.jpg', $c['title']);$this->assertSame('Nguyen A', $c['author']);$this->assertSame('CC BY-SA 4.0', $c['license']);$this->assertGreaterThanOrEqual(0.6, $c['score']);
+        $record = $importer->store($c, 'Hồ Xuân Hương – khu A');
+        $this->assertSame(['Hồ Xuân Hương – khu A', 'Hồ Xuân Hương'], $record['names']);$this->assertSame(['google_sheet'], $record['providers']);
+        $this->assertFileExists($this->dir.'/img/'.basename($record['image']['url']));
+        $this->assertSame('Wikimedia Commons', $record['image']['source']);
+        // Đưa vào hệ thống: dòng Sheet cùng tên nhận được ảnh này.
+        $data = $importer->load();$data['places'][] = $record;$importer->save($data);
+        $this->assertTrue($importer->covered($importer->load(), 'Hồ Xuân Hương'));
+        $this->assertSame($record['image']['url'], app(PlacePhoto::class)->forPlace(['provider' => 'google_sheet', 'name' => 'Hồ Xuân Hương', 'coordinates' => null])['url']);
+    }
+
+    public function test_no_photo_is_taken_when_nothing_matches_the_name(): void
+    {
+        $this->commons([$this->page('File:Mot cai gi khac.jpg'), $this->page('File:Nho.jpg', 'image/jpeg', 200)]);
+        $this->assertNull(app(PlacePhotoImporter::class)->find('Đợi Một Người Cafe', 'Đà Lạt', null));
+    }
+
+    public function test_licensed_image_column_wins_but_only_over_https_and_is_downloaded_not_hotlinked(): void
+    {
+        Http::fake(['https://img.example.test/*' => Http::response($this->png(), 200, ['Content-Type' => 'image/png']), 'commons.wikimedia.org/*' => Http::response(['query' => ['pages' => []]])]);
+        $importer = app(PlacePhotoImporter::class);
+        $this->assertNull($importer->find('Quán A', null, 'http://khong-an-toan.test/a.jpg', 0.99) ?? null, 'http bị bỏ qua, chuyển sang tìm Commons (không có kết quả)');
+        $c = $importer->find('Quán A', null, 'https://img.example.test/a.png');
+        $this->assertSame('Bảng nguồn địa điểm', $c['source']);
+        $record = $importer->store($c, 'Quán A');
+        $this->assertStringStartsWith('/image/ai-places/', $record['image']['url']);   // ảnh phục vụ từ chính website
+    }
+}
