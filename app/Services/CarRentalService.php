@@ -24,6 +24,14 @@ class CarRentalService
         throw new HttpResponseException(response()->json(['message' => $message, 'errors' => [$field => [$message]]], $status));
     }
 
+    /** Thành phố đang có xe cho thuê. */
+    public function locations(): array
+    {
+        if (!$this->ready()) return [];
+        return DB::table('car_vehicle as v')->join('location as l', 'l.id', '=', 'v.location_id')->where('v.status', 'active')->groupBy('l.id', 'l.name')->orderBy('l.name')
+            ->get(['l.id', 'l.name', DB::raw('COUNT(*) as vehicles')])->map(fn ($r) => ['id' => (int) $r->id, 'name' => $r->name, 'vehicles' => (int) $r->vehicles])->all();
+    }
+
     public static function now(): CarbonImmutable { return CarbonImmutable::now(self::TZ); }
 
     /** @return array{0:CarbonImmutable,1:CarbonImmutable} */

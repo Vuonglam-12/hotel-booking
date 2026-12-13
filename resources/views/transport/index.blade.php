@@ -25,7 +25,7 @@
     <div class="hv-shell-container">
         <section class="transport-hero" aria-labelledby="transport-title">
             <div class="transport-hero-copy">
-                <div class="transport-eyebrow"><span class="transport-service-name">Angel / {{ $serviceName }}</span><span class="transport-badge">{{ $isFlight ? 'Lịch từ hãng · Đặt vé Demo' : 'Sắp ra mắt' }}</span></div>
+                <div class="transport-eyebrow"><span class="transport-service-name">Angel / {{ $serviceName }}</span><span class="transport-badge">{{ $isFlight ? 'Lịch từ hãng · Đặt vé Demo' : 'Đặt xe trực tuyến' }}</span></div>
                 <h1 id="transport-title">{{ $isFlight ? 'Đi xa hơn.' : 'Tự do trên' }}<br><span>{{ $isFlight ? 'Thêm những điều mới.' : 'mọi hành trình.' }}</span></h1>
                 <p>{{ $isFlight ? 'Một chuyến bay mở ra một hành trình mới. Bắt đầu từ nơi bạn muốn đến, để Angel cùng bạn chuẩn bị phần còn lại.' : 'Từ những con phố quen đến cung đường mới. Chuẩn bị một chiếc xe phù hợp với cách bạn muốn khám phá.' }}</p>
                 <a href="#transport-planner" class="transport-text-link">{{ $isFlight ? 'Chuẩn bị hành trình bay' : 'Chuẩn bị chuyến đi' }}</a>
@@ -62,13 +62,14 @@
                             <div class="transport-field"><label for="flight-cabin">Hạng ghế Demo</label><select id="flight-cabin" name="cabin">@foreach(\App\Services\Flights\FlightSearch::demoCabins() as $cabin)<option value="{{ $cabin }}">{{ $cabin }}</option>@endforeach</select></div>
                         </div>
                     @else
+                        <div class="transport-field"><label for="car-location">Thành phố nhận xe</label><select id="car-location" name="location_id" required data-required="Chọn thành phố nhận xe." aria-describedby="car-location-error"><option value="">Đang tải…</option></select><span class="transport-field-error" id="car-location-error" hidden></span></div>
                         <div class="transport-field"><label for="car-pickup">Địa điểm nhận xe</label><input id="car-pickup" name="pickup" type="text" maxlength="160" placeholder="Thành phố, sân bay hoặc địa chỉ" required data-required="Nhập địa điểm muốn nhận xe." aria-describedby="car-pickup-error"><span class="transport-field-error" id="car-pickup-error" hidden></span></div>
                         <label class="transport-checkbox"><input type="checkbox" name="same_location" checked><span>Trả xe tại địa điểm nhận</span></label>
                         <div class="transport-field" data-dropoff-field hidden><label for="car-dropoff">Địa điểm trả xe</label><input id="car-dropoff" name="dropoff" type="text" maxlength="160" placeholder="Địa chỉ trả xe mong muốn" required disabled data-required="Nhập địa điểm muốn trả xe." aria-describedby="car-dropoff-error"><span class="transport-field-error" id="car-dropoff-error" hidden></span></div>
                         @include('transport.date-picker')
-                        <div class="transport-field"><label for="car-seats">Số chỗ mong muốn</label><select id="car-seats" name="seats"><option>4–5 chỗ</option><option>7 chỗ</option><option>16 chỗ</option></select><span class="transport-field-hint">Thông tin lựa chọn để chuẩn bị chuyến đi, chưa xác nhận có xe.</span></div>
+                        <div class="transport-field"><label for="car-seats">Số chỗ mong muốn</label><select id="car-seats" name="seats"><option value="">Tất cả</option><option value="4">Từ 4–5 chỗ</option><option value="7">Từ 7 chỗ</option><option value="16">16 chỗ</option></select><span class="transport-field-hint">Hiện các xe có từ số chỗ bạn chọn.</span></div>
                     @endif
-                    <div class="transport-form-actions"><p>{{ $isFlight ? 'Giá và chỗ hiển thị là Demo.' : 'Chỉ xem trước thông tin.' }}<br>{{ $isFlight ? 'Chỉ giữ chỗ khi bạn xác nhận thông tin khách.' : 'Chưa tạo đặt chỗ hoặc thanh toán.' }}</p><button type="submit" class="transport-primary">{{ $isFlight ? 'Tìm chuyến bay' : 'Xem hành trình' }}</button></div>
+                    <div class="transport-form-actions"><p>{{ $isFlight ? 'Giá và chỗ hiển thị là Demo.' : 'Giá tính theo ngày (mỗi 24 giờ).' }}<br>{{ $isFlight ? 'Chỉ giữ chỗ khi bạn xác nhận thông tin khách.' : 'Xe được giữ cho bạn 15 phút sau khi đặt.' }}</p><button type="submit" class="transport-primary">{{ $isFlight ? 'Tìm chuyến bay' : 'Tìm xe' }}</button></div>
                 </form>
             </section>
 
@@ -84,6 +85,7 @@
             </aside>
         </div>
 
+        @unless($isFlight) @include('transport.car-results') @endunless
         @if($isFlight) @include('flights.results') @endif
 
         @if($isFlight) @include('flights.popular') @endif
@@ -106,6 +108,9 @@
         <script src="{{ asset('js/flight-airport-picker.js') }}?v={{ filemtime(public_path('js/flight-airport-picker.js')) }}" defer></script>
     @endif
     <script src="{{ asset('js/customer-transport.js') }}?v={{ filemtime(public_path('js/customer-transport.js')) }}" defer></script>
+    @unless($isFlight)
+        <script src="{{ asset('js/customer-cars.js') }}?v={{ filemtime(public_path('js/customer-cars.js')) }}" defer></script>
+    @endunless
     @if($isFlight)
         <script src="{{ asset('js/flight-airline-brand.js') }}?v={{ filemtime(public_path('js/flight-airline-brand.js')) }}" defer></script>
         <script src="{{ asset('js/customer-flights.js') }}?v={{ filemtime(public_path('js/customer-flights.js')) }}" defer></script>

@@ -18,6 +18,7 @@ Route::view('/flights', 'flights.search')->name('flights.index');
 Route::view('/car-rentals', 'transport.index', ['service' => 'cars'])->name('car-rentals.index');
 Route::permanentRedirect('/chuyen-bay', '/flights');
 Route::permanentRedirect('/thue-xe', '/car-rentals');
+Route::get('/car-rentals/orders/{id}', fn (int $id) => view('transport.car-order', ['orderId' => $id]))->whereNumber('id')->name('car-rentals.order');
 Route::get('/hotels/{id}',  [WebController::class, 'hotelDetail'])->name('hotel.detail');
 Route::get('/booking/{id}', [WebController::class, 'booking'])->name('booking');
 Route::get('/login',        [WebController::class, 'login'])->name('login');
@@ -102,6 +103,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             return view('admin.reviews');
         })->name('reviews');
         
+        Route::get('/cars', fn () => view('admin.cars'))->name('cars');
+
         Route::get('/revenue', function () { // Đây là trang quản lý doanh thu của admin
             return view('admin.revenue');
         })->name('revenue');

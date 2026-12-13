@@ -257,6 +257,10 @@
             page.dispatchEvent(new CustomEvent('angel:flight-search', { detail: Object.fromEntries(new FormData(form)) }));
             return;
         }
+        if (!isFlight) { // Thuê xe: tìm xe thật (customer-cars.js)
+            page.dispatchEvent(new CustomEvent('angel:car-search', { detail: Object.fromEntries(new FormData(form)) }));
+            return;
+        }
         details.replaceChildren();
         if (isFlight) {
             addDetail('Chặng bay', `${field('origin').value} → ${field('destination').value}`);
