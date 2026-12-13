@@ -177,3 +177,9 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 ## Bổ sung đã chốt ngày 13/12/2026 — tiêu đề trang Quản lý Khách sạn
 
 - Khối tiêu đề trang Admin “Quản lý Khách sạn” được làm đẹp theo yêu cầu người dùng (thẻ nổi nhẹ, ô icon navy, nút “Thêm khách sạn” căn phải, gọn trên điện thoại). Chỉ áp dụng cho trang này qua class `hotels-hero` trong `resources/views/admin/hotels.blade.php`; breadcrumb top bar và các trang Admin khác giữ nguyên. Nút “Thêm khách sạn” (`data-admin-action="add"`, `openAddModal()`), thống kê, bộ lọc và bảng không đổi.
+
+## Bổ sung đã chốt ngày 13/12/2026 — hoàn thiện danh mục và logo phía khách
+
+- Người dùng yêu cầu điền giá cho các loại phòng còn trống giá, bật hết khách sạn và điền thông tin còn thiếu; **được tự chọn giá, không cần báo giá thật, và không ghi nhãn DEMO trong giao diện/nội dung hiển thị**. Quyết định này chỉ thay yêu cầu “giá phải lấy giá thật” cho các loại còn **thiếu giá**; giá đã có giữ nguyên. Căn cứ nội bộ vẫn lưu trong `hotel_room_type_evidence` (`project-price-20261213`) để phiên sau không coi các giá này là giá đã xác minh.
+- Thực hiện bằng `php artisan catalog:complete` (mặc định chỉ xem kế hoạch, `--apply` mới ghi; chạy lại không đổi thêm). Không bịa số điện thoại/email; không tạo phòng/khách sạn/loại mới. Chi tiết: [hoàn thiện danh mục](catalog-completion.md).
+- Logo phía khách: header/footer/đăng nhập đã dùng logo Gối đôi qua `partials.brand-logo`. Header thu gọn trên điện thoại (≤639px) dùng icon vuông `config('brand.mark_url')` vì logo đầy đủ quá nhỏ ở 44px.

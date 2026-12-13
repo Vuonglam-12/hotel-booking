@@ -14,5 +14,6 @@
              style="display: block; width: 100%; max-width: 100%; height: auto;">
         <img class="brand-logo-on-dark" src="{{ asset(config('brand.logo_white_url')) }}" alt="{{ config('brand.name') }}" width="2172" height="724" decoding="async" loading="lazy"
              style="width: 100%; max-width: 100%; height: auto;">
+        <img class="brand-logo-mark" src="{{ asset(config('brand.mark_url')) }}" alt="" aria-hidden="true" width="512" height="512" decoding="async" loading="lazy">
     @endif
 </span>
