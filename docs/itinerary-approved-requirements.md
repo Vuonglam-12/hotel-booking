@@ -482,3 +482,7 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 ## Bổ sung đã chốt ngày 13/12/2026 — QR thanh toán điền sẵn số tiền
 
 - Người dùng yêu cầu khi quét QR thanh toán phải hiện sẵn số tiền. payOS dùng QR động của payOS; khi payOS tắt, QR dự phòng dựng theo từng đơn với số tiền và nội dung `AG{mã đơn}` cho các ngân hàng có BIN đã biết, còn lại giữ ảnh QR tĩnh trong Cài đặt. Chi tiết: [tích hợp payOS](payos-integration.md).
+
+## Sửa ngày 13/12/2026 — không có mã QR payOS với đơn 1 ₫
+
+- Nguyên nhân: code tự đặt mức tối thiểu 1.000 ₫ (không phải quy định của payOS) nên đơn 1 ₫ bị từ chối, và thông báo bị dòng trạng thái tự làm mới che mất. Đã bỏ mức tự đặt (chỉ cần số tiền > 0, mức tối thiểu do payOS kiểm tra) và hiện lý do lỗi cố định dưới khung QR (chi tiết từ payOS chỉ trả về ở môi trường local/test).

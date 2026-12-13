@@ -19,6 +19,7 @@
 .payos-qr svg { display:block; width:100%; height:100%; }
 .payos-qr-placeholder { font-size:12px; color:#64748B; }
 .payos-hint { font-size:12px; color:#475569; line-height:1.6; margin:8px 0; }
+.payos-error { padding:8px 10px; border:1px solid #FECACA; border-radius:8px; background:#FEF2F2; color:#B91C1C; text-align:left; overflow-wrap:anywhere; }
 .payos-actions { display:flex; flex-direction:column; gap:8px; align-items:stretch; margin:8px 0 4px; }
 .payos-actions .demo-btn { text-decoration:none; text-align:center; }
 </style>
@@ -35,6 +36,7 @@
                     <div id="payos-qr" class="demo-qr payos-qr" role="img" aria-label="Mã QR thanh toán payOS"><span class="payos-qr-placeholder">Đang tạo mã QR…</span></div>
                     <p class="payos-hint">Quét bằng app ngân hàng bất kỳ. Đơn <strong>tự xác nhận</strong> khi payOS báo đã nhận đủ tiền — không cần gửi ảnh chuyển khoản.</p>
                     <p id="payos-transfer" class="payos-hint" hidden></p>
+                    <p id="payos-error" class="payos-hint payos-error" role="alert" hidden></p>
                     <div class="payos-actions">
                         <a id="payos-checkout" class="demo-btn demo-btn--primary" href="#" target="_blank" rel="noopener" hidden>Mở trang thanh toán payOS</a>
                         <button type="button" class="demo-btn" id="payos-new" hidden>Tạo mã QR mới</button>

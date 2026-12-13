@@ -16,7 +16,9 @@ final class PayOSController extends Controller
             return response()->json($payos->linkFor($id, (int) $r->user('sanctum')->id));
         } catch (PayOSException $e) {
             Log::warning('payOS link creation failed.', ['booking_id' => $id, 'error' => $e->getMessage()]);
-            return response()->json(['message' => 'Chưa tạo được mã thanh toán payOS. Vui lòng thử lại sau ít phút.'], 502);
+            $body = ['message' => 'Chưa tạo được mã thanh toán payOS. Vui lòng thử lại sau ít phút.'];
+            if (app()->environment(['local', 'testing'])) $body['detail'] = $e->getMessage();
+            return response()->json($body, 502);
         }
     }
 

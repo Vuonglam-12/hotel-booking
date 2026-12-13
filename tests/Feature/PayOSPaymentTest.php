@@ -160,6 +160,27 @@ class PayOSPaymentTest extends TestCase
         $this->postJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertStatus(409);
     }
 
+    public function test_tiny_amount_is_sent_to_payos_instead_of_being_refused_locally(): void
+    {
+        // A 1 ₫/night test price (2 ₫ for the stay) must reach payOS: the minimum is payOS's rule, not ours.
+        $this->db->table('hotel_room_type')->where('hotel_id',1)->where('room_type_id',1)->update(['base_price'=>'1.00']);
+        $this->enable();$id=$this->make();
+        $this->postJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertOk()->assertJsonPath('amount',2);
+        Http::assertSent(fn(HttpRequest $r)=>($r->data()['amount']??null)===2);
+    }
+
+    public function test_payos_refusal_reason_is_returned_for_the_page_to_show(): void
+    {
+        config(['services.payos.enabled'=>true]);
+        Http::fake(['api-merchant.payos.vn/*'=>Http::response(['code'=>'20','desc'=>'Số tiền thanh toán quá nhỏ'],200)]);
+        $id=$this->make();
+        $response=$this->postJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertStatus(502)
+            ->assertJsonPath('message','Chưa tạo được mã thanh toán payOS. Vui lòng thử lại sau ít phút.');
+        $this->assertStringContainsString('Số tiền thanh toán quá nhỏ',(string)$response->json('detail'));
+        $this->assertSame(0,$this->db->table('payos_payment_link')->count());
+        $this->assertSame('pending',$this->db->table('booking')->where('id',$id)->value('status'));
+    }
+
     public function test_fractional_amount_is_refused_before_calling_payos(): void
     {
         $this->db->table('hotel_room_type')->where('hotel_id',1)->where('room_type_id',1)->update(['base_price'=>'800000.25']);

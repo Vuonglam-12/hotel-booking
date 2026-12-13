@@ -18,7 +18,7 @@
     async function request(url,options={}) {
         const token=localStorage.getItem(admin?'admin_token':'token');if(!token){location.assign(admin?'/admin/login':'/login');throw new Error('Vui lòng đăng nhập.');}
         const r=await fetch(url,{...options,headers:{Accept:'application/json','Content-Type':'application/json',Authorization:'Bearer '+token,...options.headers}});
-        const data=await r.json();if(!r.ok)throw new Error(Object.values(data.errors||{}).flat().join(' ')||data.message||'Chưa thể xử lý. Vui lòng cập nhật trạng thái.');return data;
+        const data=await r.json();if(!r.ok){const error=new Error(Object.values(data.errors||{}).flat().join(' ')||data.message||'Chưa thể xử lý. Vui lòng cập nhật trạng thái.');error.detail=data.detail;throw error;}return data;
     }
     function feedback(text,error=false,tone='info'){const node=$('demo-feedback');node.textContent=text;node.dataset.error=String(error);node.dataset.tone=error?'danger':tone;node.setAttribute('role',error?'alert':'status');}
     // QR chuyển khoản theo đơn: gắn sẵn số tiền và nội dung (VietQR/NAPAS). Chỉ dùng cho ngân hàng có mã BIN đã biết;
@@ -86,12 +86,13 @@
         const pending=state&&state.booking.status==='pending'&&state.payment.payment_status==='pending';
         $('payos-new').hidden=!(pending&&!open&&link?.status!=='PAID');
     }
+    function payosShowError(text){const node=$('payos-error');if(!node)return;node.textContent=text;node.hidden=!text;}
     async function payosEnsure(force=false){
         if(!payosBox||payosBusy||!state)return;const pending=state.booking.status==='pending'&&state.payment.payment_status==='pending';
         if(!pending){payosRender(payosLink);return;}
         if(!force&&(payosFailed||(payosLink&&['PENDING','PROCESSING','UNDERPAID'].includes(payosLink.status)&&Date.parse(payosLink.expires_at_utc)>Date.now())))return;
         if(!force&&payosLink&&['CANCELLED','EXPIRED','FAILED'].includes(payosLink.status)){payosRender(payosLink);return;}
-        payosBusy=true;try{payosRender(await request(base+id+'/payos',{method:'POST',body:'{}'}));payosFailed=false;}catch(e){payosFailed=true;feedback(e.message,true);payosRender(payosLink);}finally{payosBusy=false;}
+        payosBusy=true;try{payosRender(await request(base+id+'/payos',{method:'POST',body:'{}'}));payosFailed=false;payosShowError('');}catch(e){payosFailed=true;payosShowError(e.message+(e.detail?' ('+e.detail+')':''));payosRender(payosLink);}finally{payosBusy=false;}
     }
     async function payosPoll(){
         if(!payosBox||payosBusy||document.hidden||!state)return;

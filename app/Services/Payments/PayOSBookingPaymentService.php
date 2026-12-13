@@ -191,7 +191,7 @@ final class PayOSBookingPaymentService
     {
         abort_unless(preg_match('/^(\d{1,10})(?:\.(\d{1,2}))?$/D', $value, $m) === 1, 422, 'Số tiền đơn không hợp lệ.');
         abort_unless((int) ($m[2] ?? 0) === 0, 422, 'payOS chỉ nhận số tiền nguyên đồng; đơn này có phần lẻ. Vui lòng liên hệ hỗ trợ.');
-        abort_unless((int) $m[1] >= 1000, 422, 'Số tiền tối thiểu để thanh toán qua payOS là 1.000 ₫.');
+        abort_unless((int) $m[1] >= 1, 422, 'Số tiền đơn phải lớn hơn 0.'); // payOS tự kiểm tra mức tối thiểu của nó
         return (int) $m[1];
     }
 

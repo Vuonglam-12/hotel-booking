@@ -6,7 +6,7 @@ Bổ sung vào luồng đặt phòng hiện tại (LocalBookingDemo), không tha
 
 1. Khách đặt phòng như cũ (giữ phòng 10 phút, hạn mức đơn chờ giữ nguyên).
 2. Trang `/payments/bookings/{id}` gọi `POST /api/demo/bookings/{id}/payos`. Server tạo **một payment link payOS** cho lượt thanh toán hiện tại:
-   - Số tiền = `booking.total_price` (phải là số nguyên đồng, ≥ 1.000 ₫).
+   - Số tiền = `booking.total_price` (số nguyên đồng, > 0; mức tối thiểu do payOS kiểm tra, không tự đặt trong code). Nếu payOS từ chối, lý do hiện ngay dưới khung QR (ở môi trường local).
    - Nội dung chuyển khoản `AG{mã đơn}`; `expiredAt` = đúng hạn giữ phòng.
    - `orderCode` ngẫu nhiên 12 chữ số, không trùng; lưu ở bảng `payos_payment_link`.
    - Gọi lại khi link còn mở thì dùng lại link cũ, không tạo thêm.
