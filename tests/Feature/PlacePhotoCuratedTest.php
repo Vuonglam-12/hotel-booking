@@ -26,7 +26,7 @@ final class PlacePhotoCuratedTest extends TestCase
             ['names' => ['Đợi Một Người Cafe'], 'providers' => ['google_sheet'], 'image' => $image('/image/ai-places/sheet-only.jpg')],
             ['names' => ['Hồ Xuân Hương'], 'coordinates' => [108.4419, 11.9439], 'radius_metres' => 200, 'image' => $image('/image/ai-places/geo.jpg')],
         ]]));
-        config(['itinerary-photos.path' => $this->file]);
+        config(['itinerary-photos.path' => $this->file, 'services.geoapify.external_photos' => false]); // các test này chỉ kiểm bản ghi duyệt tay
     }
 
     protected function tearDown(): void { @unlink($this->file); parent::tearDown(); }
@@ -57,7 +57,9 @@ final class PlacePhotoCuratedTest extends TestCase
     {
         $planner = app(PlannerPhotos::class);
         $this->assertTrue($planner->eligible(['provider' => 'google_sheet', 'name' => 'Đợi một người cafe']));
-        $this->assertFalse($planner->eligible(['provider' => 'google_sheet', 'name' => 'Quán không có ảnh']));   // không khung xám, không gọi thêm
+        $this->assertFalse($planner->eligible(['provider' => 'google_sheet', 'name' => 'Quán không có ảnh']));   // tắt tìm ảnh ngoài: không khung xám, không gọi thêm
+        config(['services.geoapify.external_photos' => true]);
+        $this->assertTrue($planner->eligible(['provider' => 'google_sheet', 'name' => 'Quán không có ảnh']));    // bật: được phép tự tìm
         $this->assertTrue($planner->eligible(['provider' => 'geoapify', 'name' => 'A', 'coordinates' => [1, 2]]));
         $this->assertFalse($planner->eligible(['provider' => 'geoapify', 'name' => 'A', 'coordinates' => null]));
     }

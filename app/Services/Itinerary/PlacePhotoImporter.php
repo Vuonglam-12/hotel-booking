@@ -37,14 +37,14 @@ final class PlacePhotoImporter
     }
 
     /** Ứng viên (chưa tải ảnh): ['url','author','license','source_url','source','title','score'] hoặc null. */
-    public function find(string $name, ?string $location, ?string $licensedUrl, float $minScore = 0.6): ?array
+    public function find(string $name, ?string $location, ?string $licensedUrl, float $minScore = 0.6, int $timeout = 15): ?array
     {
         if ($licensedUrl && preg_match('#^https://#i', trim($licensedUrl))) {
             return ['url' => trim($licensedUrl), 'author' => 'Nguồn dữ liệu Angel', 'license' => 'Ảnh có quyền sử dụng (theo bảng nguồn)',
                 'source_url' => trim($licensedUrl), 'source' => 'Bảng nguồn địa điểm', 'title' => 'cột "Ảnh có quyền sử dụng"', 'score' => 1.0];
         }
         $short = self::aliases($name)[0];
-        $response = Http::acceptJson()->withUserAgent('Angel-Demo/1.0 (place photo importer)')->timeout(15)->get('https://commons.wikimedia.org/w/api.php', [
+        $response = Http::acceptJson()->withUserAgent('Angel-Demo/1.0 (place photo importer)')->timeout($timeout)->get('https://commons.wikimedia.org/w/api.php', [
             'action' => 'query', 'format' => 'json', 'generator' => 'search', 'gsrnamespace' => 6, 'gsrlimit' => 8,
             'gsrsearch' => trim($short.' '.$location), 'prop' => 'imageinfo', 'iiprop' => 'url|mime|size|extmetadata', 'iiurlwidth' => 720,
             'iiextmetadatafilter' => 'Artist|LicenseShortName|ImageDescription|ObjectName']);

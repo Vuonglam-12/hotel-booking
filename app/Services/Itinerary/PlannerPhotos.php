@@ -39,6 +39,6 @@ final class PlannerPhotos
     {
         if (empty($place['name'])) return false;
         // Dòng Sheet chỉ có ảnh khi có bản ghi đã duyệt (xem PlacePhoto::known); các nguồn khác vẫn cần tọa độ như trước.
-        return ($place['provider'] ?? '')==='google_sheet' ? app(PlacePhoto::class)->known($place)!==null : !empty($place['coordinates']);
+        return ($place['provider'] ?? '')==='google_sheet' ? (config('services.geoapify.external_photos',true) || app(PlacePhoto::class)->known($place)!==null) : !empty($place['coordinates']);
     }
 }

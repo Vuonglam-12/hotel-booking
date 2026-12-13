@@ -28,3 +28,10 @@ php artisan itinerary:fetch-place-photos --apply  # tải ảnh về public/imag
 - Ảnh luôn được **tải về lưu trong dự án** (trang chỉ cho phép ảnh cùng máy chủ hoặc Wikimedia). Mỗi bản ghi mang `auto_matched: true`, tác giả, nguồn, giấy phép (nếu Commons không ghi thì "Chưa xác minh giấy phép") và ghi chú "ảnh tìm tự động cho bản demo, cần xem lại".
 - Lệnh chỉ **đọc** bảng nguồn, không sửa Google Sheet; luôn sao lưu `place-photos.json.bak` trước khi ghi; chạy lại được (địa điểm đã có ảnh được bỏ qua).
 - Nên xem bản xem trước trước khi `--apply` vì tìm theo tên có thể ra ảnh sai; ảnh sai thì xóa bản ghi tương ứng trong `place-photos.json`.
+
+## Cập nhật: trang tự tìm ảnh khi mở lịch (không cần chạy lệnh)
+Theo yêu cầu "ảnh tự lấy trên mạng, tự cập nhật": với địa điểm Google Sheet **chưa có bản ghi duyệt tay**, khi người dùng mở lịch, trang tự gọi `place-photo` → `PlacePhoto::autoForSheet` tìm trên Wikimedia Commons theo tên (+ khu vực), tên phải khớp ≥ 60%, ảnh thật ≥ 400 px. Ảnh hiện trực tiếp từ `upload.wikimedia.org` (host trang cho phép), kèm tác giả/giấy phép/nguồn và ghi chú "tự tìm cho bản demo, có thể chưa đúng địa điểm".
+- Kết quả được nhớ: có ảnh 7 ngày, không có 1 ngày, lỗi mạng 10 phút. Lỗi mạng không làm hỏng trang; địa điểm không có ảnh thì không hiện gì.
+- Bản ghi duyệt tay trong `place-photos.json` luôn được ưu tiên; lệnh `itinerary:fetch-place-photos --apply` vẫn dùng để **lưu cố định** ảnh vào dự án.
+- Tắt toàn bộ việc tìm ảnh ngoài: `services.geoapify.external_photos=false` (cấu hình có sẵn).
+- Bước tạo lịch (đồng bộ) vẫn **không gọi mạng** để không làm chậm; ảnh được tải sau, từng địa điểm khi cuộn tới.

@@ -12,7 +12,7 @@ final class PlacePhoto
     public function forPlace(array $place, ?TravelProgress $progress = null): ?array
     {
         // Hàng nguồn Google Sheet: không suy đoán ảnh; chỉ dùng bản ghi ảnh đã duyệt thủ công (có tác giả + giấy phép) khớp đúng tên.
-        if (($place['provider'] ?? '')==='google_sheet') return $this->known($place);
+        if (($place['provider'] ?? '')==='google_sheet') return $this->known($place) ?? $this->autoForSheet($place);
         if ($known=$this->known($place)) return $known;
         if (!config('services.geoapify.external_photos',true) || empty($place['coordinates'])) return null;
         $key=$this->key($place);
@@ -56,6 +56,24 @@ final class PlacePhoto
             // An optional photo failure never blocks advice, routing or state persistence. Never log response HTML.
             return $this->remember($key,null);
         }
+    }
+
+    /**
+     * Dòng Sheet chưa có bản ghi duyệt tay: tự tìm ảnh trên Wikimedia Commons theo tên (bản demo, người dùng chấp nhận rủi ro bản quyền).
+     * Chỉ nhận khi tên khớp đủ; kết quả (kể cả "không có") được nhớ để không gọi lại; lỗi mạng không bao giờ làm hỏng trang.
+     */
+    private function autoForSheet(array $place): ?array
+    {
+        if (!config('services.geoapify.external_photos',true) || empty($place['name'])) return null;
+        $key='itinerary.photo.sheet.v1.'.sha1(PlacePhotoImporter::norm($place['name']));
+        $cached=Cache::get($key);if(is_array($cached))return $cached['image'];
+        try {
+            $found=app(PlacePhotoImporter::class)->find($place['name'],$place['area'] ?? null,null,0.6,4);
+        } catch (\Throwable) { Cache::put($key,['image'=>null],600); return null; }
+        $image=$found?['url'=>$found['url'],'alt'=>$place['name'],'author'=>mb_substr($found['author'],0,250),'source'=>$found['source'],'source_url'=>$found['source_url'],
+            'license'=>$found['license'],'attribution_note'=>'Ảnh tự tìm theo tên địa điểm cho bản demo; có thể chưa đúng địa điểm.']:null;
+        Cache::put($key,['image'=>$image],$image?604800:86400);
+        return $image;
     }
 
     /** No network: safe for saved-trip resources and the synchronous generation budget. */

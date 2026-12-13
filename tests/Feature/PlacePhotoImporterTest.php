@@ -77,4 +77,36 @@ final class PlacePhotoImporterTest extends TestCase
         $record = $importer->store($c, 'Quán A');
         $this->assertStringStartsWith('/image/ai-places/', $record['image']['url']);   // ảnh phục vụ từ chính website
     }
+
+    public function test_sheet_rows_without_a_record_get_an_automatically_found_photo_that_is_remembered(): void
+    {
+        \Illuminate\Support\Facades\Cache::flush();
+        config(['services.geoapify.external_photos' => true]);
+        $this->commons([$this->page('File:Ho Xuan Huong Da Lat.jpg')]);
+        $photos = app(PlacePhoto::class);
+        $place = ['provider' => 'google_sheet', 'name' => 'Hồ Xuân Hương', 'area' => 'Đà Lạt', 'coordinates' => null];
+        $image = $photos->forPlace($place);
+        $this->assertSame('https://upload.wikimedia.org/thumb/x/720px-x.jpg', $image['url']);   // host trang cho phép hiển thị trực tiếp
+        $this->assertSame('Nguyen A', $image['author']);$this->assertSame('CC BY-SA 4.0', $image['license']);
+        $this->assertSame($image, $photos->forPlace($place));
+        Http::assertSentCount(1);                                                                // lần hai dùng bộ nhớ, không gọi lại Commons
+        // Không có ảnh khớp: nhớ kết quả "không có" để không gọi lại liên tục.
+        $this->commons([$this->page('File:Khong lien quan.jpg')]);
+        $none = ['provider' => 'google_sheet', 'name' => 'Một Quán Nhỏ', 'coordinates' => null];
+        $this->assertNull($photos->forPlace($none));$this->assertNull($photos->forPlace($none));
+        Http::assertSentCount(1);
+        // Tắt cấu hình tìm ảnh ngoài: không gọi mạng.
+        config(['services.geoapify.external_photos' => false]);
+        Http::fake();
+        $this->assertNull($photos->forPlace(['provider' => 'google_sheet', 'name' => 'Địa điểm mới', 'coordinates' => null]));
+        Http::assertNothingSent();
+    }
+
+    public function test_network_failure_never_breaks_the_page_for_sheet_rows(): void
+    {
+        \Illuminate\Support\Facades\Cache::flush();
+        config(['services.geoapify.external_photos' => true]);
+        Http::fake(['commons.wikimedia.org/*' => Http::response('err', 500)]);
+        $this->assertNull(app(PlacePhoto::class)->forPlace(['provider' => 'google_sheet', 'name' => 'Điểm lỗi mạng', 'coordinates' => null]));
+    }
 }
