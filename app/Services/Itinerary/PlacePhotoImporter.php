@@ -37,18 +37,25 @@ final class PlacePhotoImporter
     }
 
     /** Ứng viên (chưa tải ảnh): ['url','author','license','source_url','source','title','score'] hoặc null. */
-    public function find(string $name, ?string $location, ?string $licensedUrl, float $minScore = 0.6, int $timeout = 15): ?array
+    public function find(string $name, ?string $location, ?string $licensedUrl, float $minScore = 0.6, int $timeout = 15, bool $waitOnRateLimit = false): ?array
     {
         if ($licensedUrl && preg_match('#^https://#i', trim($licensedUrl))) {
             return ['url' => trim($licensedUrl), 'author' => 'Nguồn dữ liệu Angel', 'license' => 'Ảnh có quyền sử dụng (theo bảng nguồn)',
                 'source_url' => trim($licensedUrl), 'source' => 'Bảng nguồn địa điểm', 'title' => 'cột "Ảnh có quyền sử dụng"', 'score' => 1.0];
         }
         $short = self::aliases($name)[0];
-        $response = Http::acceptJson()->withUserAgent('Angel-Demo/1.0 (place photo importer)')->timeout($timeout)->get('https://commons.wikimedia.org/w/api.php', [
+        $query = [
             'action' => 'query', 'format' => 'json', 'generator' => 'search', 'gsrnamespace' => 6, 'gsrlimit' => 8,
             'gsrsearch' => trim($short.' '.$location), 'prop' => 'imageinfo', 'iiprop' => 'url|mime|size|extmetadata', 'iiurlwidth' => 720,
-            'iiextmetadatafilter' => 'Artist|LicenseShortName|ImageDescription|ObjectName']);
-        if (!$response->successful()) return null;
+            'iiextmetadatafilter' => 'Artist|LicenseShortName|ImageDescription|ObjectName'];
+        $call = fn () => Http::acceptJson()->withUserAgent('Angel-Demo/1.0 (place photo importer; demo project)')->timeout($timeout)->get('https://commons.wikimedia.org/w/api.php', $query);
+        $response = $call();
+        if ($response->status() === 429 && $waitOnRateLimit) { // chạy bằng lệnh: chờ theo Retry-After (tối đa 45 giây) rồi thử lại một lần
+            sleep(min(45, max(1, (int) $response->header('retry-after') ?: 30)));
+            $response = $call();
+        }
+        // Lỗi tạm (429/5xx/mất mạng) KHÔNG được coi là "không có ảnh": ném lỗi để nơi gọi không ghi nhớ kết quả sai.
+        if (!$response->successful()) throw new \RuntimeException('Wikimedia Commons trả HTTP '.$response->status());
         $tokens = array_values(array_filter(preg_split('/\s+/', Str::lower(Str::ascii($short))), fn ($t) => strlen($t) >= 2));
         $best = null;
         foreach ((array) $response->json('query.pages', []) as $page) {

@@ -109,4 +109,11 @@ final class PlacePhotoImporterTest extends TestCase
         Http::fake(['commons.wikimedia.org/*' => Http::response('err', 500)]);
         $this->assertNull(app(PlacePhoto::class)->forPlace(['provider' => 'google_sheet', 'name' => 'Điểm lỗi mạng', 'coordinates' => null]));
     }
+
+    public function test_a_rate_limit_is_an_error_not_a_verdict_of_no_photo(): void
+    {
+        Http::fake(['commons.wikimedia.org/*' => Http::response('too many', 429, ['Retry-After' => '30'])]);
+        $this->expectException(\RuntimeException::class);
+        app(PlacePhotoImporter::class)->find('Hồ Xuân Hương', 'Đà Lạt', null);
+    }
 }
