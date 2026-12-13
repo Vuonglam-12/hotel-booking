@@ -56,7 +56,6 @@
         <div class="ck-col">
             {{-- ===== Bước 1: Thông tin ===== --}}
             <div id="ck-step-info" class="ck-pane">
-                <div class="ck-hold" data-hold><span class="ck-hold-ico" aria-hidden="true">⏱</span><span>Chúng tôi giữ phòng cho bạn! Hoàn tất đặt phòng trong <b data-countdown>--:--</b></span></div>
                                 <form id="ck-form" class="ck-card" novalidate autocomplete="on">
                     <h2>Thông tin liên hệ</h2>
                     <p class="ck-sub">Thông tin này dùng để gửi xác nhận đặt phòng và hóa đơn.</p>

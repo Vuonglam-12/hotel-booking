@@ -510,3 +510,4 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Chi tiết: [docs/checkout-two-step.md](checkout-two-step.md).
 - Nút "Tiếp tục" đặt trong thẻ tóm tắt bên phải (người dùng yêu cầu), không nằm cuối form.
 - Ô "Tên đệm" (trước là "Tên đệm & tên riêng") và "Họ" không tự lấy từ tên tài khoản đăng nhập (họ tên là của người lưu trú, khách tự nhập); bỏ dòng "Đăng nhập với tên …". Email và số điện thoại vẫn điền sẵn từ tài khoản.
+- Banner đếm ngược "Chúng tôi giữ phòng…" chỉ hiện ở bước 2 (Thanh toán, khi có QR), không hiện ở bước 1. Đơn vẫn bị giữ/hết hạn theo thời hạn như cũ ở phía máy chủ.
