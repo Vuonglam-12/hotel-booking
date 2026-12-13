@@ -76,10 +76,10 @@ try {
     $check('Invoice, Payment and existing descriptor have the same total',
         $cents($invoice->total) === $cents($invoice->payment->amount) && $cents($invoice->total) === (int) $stage['amount_vnd'] * 100);
 
-    $localLogo = 'file:///'.str_replace('\\', '/', public_path('image/logothuonghieu.png'));
+    $localLogo = 'file:///'.str_replace('\\', '/', public_path(config('brand.logo')));
     $saveHtml = static function (string $name, string $html) use ($output, $localLogo): void {
         // Only the local preview gets a file URI. The actual email keeps its public asset URL.
-        $html = str_replace([asset('image/logothuonghieu.png'), public_path('image/logothuonghieu.png')], $localLogo, $html);
+        $html = str_replace([asset(config('brand.logo_url')), public_path(config('brand.logo'))], $localLogo, $html);
         file_put_contents($output.'/'.$name.'.html', $html);
     };
     $render = static fn ($view, $data) => view('prepared-v2.'.$view, $data)->render();

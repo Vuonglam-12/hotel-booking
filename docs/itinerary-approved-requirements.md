@@ -159,4 +159,7 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Người dùng chọn rõ logo mới thay logo chữ cũ: icon **cánh mềm / gối đôi** (hai lớp cánh trên một đường giường) đặt bên trái chữ **ANGEL** (Libre Caslon Text Bold, đã chuyển thành path), màu navy `#142b49` đồng bộ UI.
 - File trong `public/image/brand/`: `angel-logo.png` (2172×724, tỷ lệ 3:1 như logo cũ, nền trong suốt), `angel-logo.svg` (bản gốc vector), `angel-logo-white.png/.svg` (dùng trên nền tối), `angel-mark.png/.svg` (icon vuông không chữ).
 - Mọi nơi dùng logo đi qua `config/brand.php` (`logo`, `logo_url`, `mark_url`…); không hard-code đường dẫn. Email và PDF tiếp tục dùng PNG. Sidebar Admin thu gọn dùng `mark_url` thay vì cắt ảnh logo.
-- Giữ file cũ `public/image/Logo thương hiệu.png`, không xóa. Favicon (`public/favicon.ico`) chưa đổi, chờ người dùng quyết định.
+- Người dùng yêu cầu áp dụng mẫu “Gối đôi” cho **toàn bộ dự án**: header/footer khách, trang đăng nhập/đăng ký, khung tài khoản, sidebar Admin (đầy đủ + thu gọn), email, hóa đơn PDF, og:image đều lấy logo qua `config/brand.php`.
+- Nền tối dùng bản trắng: partial `partials.brand-logo` nhận `['brandLogoVariant' => 'white']`; hiện áp dụng cho panel trái trang Login Admin (nền xám đậm, bản navy gần như không đọc được).
+- Favicon `public/favicon.ico` (16/32/48) dùng icon Gối đôi trắng trên ô navy bo góc; bản gốc `public/image/brand/angel-favicon.svg` và `angel-favicon-256.png`.
+- Giữ file cũ `public/image/Logo thương hiệu.png`, không xóa. Các mã nội bộ `AUREL-HD-…`, `AUREL-PAY-…` là mã đơn/thanh toán, không phải logo nên giữ nguyên.
