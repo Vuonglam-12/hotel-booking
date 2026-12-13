@@ -23,7 +23,7 @@ Chỉ đọc file liên quan, kiểm tra ảnh/hash tại workspace và bằng c
 | BLOCKED | Công bố bài 2–9 | Thiếu nội dung thật; giữ draft. Điều này không tự chặn triển khai schema khi các điều kiện vận hành khác đã đạt |
 | BLOCKED | Migration/import trên hotel_booking | Chưa được phê duyệt ghi dữ liệu; kết quả synthetic PASS không cấp quyền ghi production |
 
-Bằng chứng nguồn và ảnh: [catalog-readiness-phase5a.json](validation/catalog-readiness-phase5a.json). Bằng chứng kiểm thử trước: [catalog-mysql-b9bfb9f66452.json](validation/catalog-mysql-b9bfb9f66452.json).
+Bằng chứng nguồn và ảnh: [catalog-readiness-phase5a.json](validation/catalog/catalog-readiness-phase5a.json). Bằng chứng kiểm thử trước: [catalog-mysql-b9bfb9f66452.json](validation/catalog/catalog-mysql-b9bfb9f66452.json).
 
 ## 2. Tương thích và thứ tự migration
 
@@ -68,7 +68,7 @@ Trước khi chọn một attraction để xuất bản cần lập dòng đối
 
 Code công khai thực tế yêu cầu active, slug, đúng category/type, verified, snapshot địa phương khớp, ngày published đã tới và chưa archived. Ảnh/địa chỉ/mô tả không phải tất cả đều là hard gate ở query: có thể hiển thị fallback khi thiếu. Vì vậy cần quyết định chất lượng nội dung của người duyệt, không dựa riêng vào việc API cho publish.
 
-CSV đủ 47 dòng: [attraction-seed-review-phase5a.csv](validation/attraction-seed-review-phase5a.csv). Đối chiếu dữ liệu thật đang **BLOCKED** vì chưa có quyền read-only.
+CSV đủ 47 dòng: [attraction-seed-review-phase5a.csv](validation/catalog/attraction-seed-review-phase5a.csv). Đối chiếu dữ liệu thật đang **BLOCKED** vì chưa có quyền read-only.
 
 ## 4. Chín bài Cẩm nang và quyết định giữ chờ duyệt
 

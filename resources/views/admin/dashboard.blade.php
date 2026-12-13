@@ -213,7 +213,7 @@ function renderBookings(bookings, unavailable = false) {
             : emptyState('calendar-days', 'Chưa có đặt phòng', 'Các đặt phòng mới sẽ xuất hiện tại đây.')) + '</td></tr>';
         return;
     }
-    const statuses = { completed: ['info', 'Hoàn thành'], confirmed: ['success', 'Đã xác nhận'], pending: ['warn', 'Chờ duyệt'], checked_in: ['info', 'Đang ở'], cancelled: ['danger', 'Đã huỷ'] };
+    const statuses = { completed: ['info', 'Hoàn thành'], confirmed: ['success', 'Đã xác nhận'], pending: ['warn', 'Chờ duyệt'], checked_in: ['info', 'Đang ở'], cancelled: ['danger', 'Đã hủy'], expired: ['warn', 'Hết hạn'] };
     body.innerHTML = bookings.slice(0, 6).map(booking => {
         const status = statuses[booking.status] ?? ['warn', booking.status || '—'];
         return `<tr>
@@ -262,7 +262,7 @@ function renderChart(days, unavailable = false) {
             min: 0, tickAmount: 3,
             labels: { style: { colors: '#6B7280', fontSize: '10px' }, formatter: value => formatMoney(value, true) },
         },
-        colors: ['#2563EB'],
+        colors: [getComputedStyle(document.body).getPropertyValue('--admin-primary').trim() || '#2563EB'],
         grid: { borderColor: '#E5E7EB', strokeDashArray: 4, padding: { left: 0, right: 4 }, yaxis: { lines: { show: true } }, xaxis: { lines: { show: false } } },
         tooltip: { y: { formatter: value => formatMoney(value) } },
         legend: { show: false },

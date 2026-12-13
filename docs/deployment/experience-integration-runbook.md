@@ -1,6 +1,6 @@
 # AUREL — Runbook tích hợp Trải nghiệm: 21 mapping
 
-Ngày 25/10/2026. **Chỉ là kế hoạch, chưa thực thi trên main.** Dùng cùng [kế hoạch tích hợp](../experience-integration-plan.md) và [manifest 21 dòng](../validation/experience-mapping-21-plan.csv). Quyết định dữ liệu đã chốt không phải quyền chạy DDL/UPDATE. Không đọc `.env`, dùng credential quản trị mặc định hoặc tự khởi động lại quy trình Phase 5C.2.
+Ngày 25/10/2026. **Chỉ là kế hoạch, chưa thực thi trên main.** Dùng cùng [kế hoạch tích hợp](../experience-integration-plan.md) và [manifest 21 dòng](../validation/experiences/experience-mapping-21-plan.csv). Quyết định dữ liệu đã chốt không phải quyền chạy DDL/UPDATE. Không đọc `.env`, dùng credential quản trị mặc định hoặc tự khởi động lại quy trình Phase 5C.2.
 
 ## 1. Phạm vi cố định
 

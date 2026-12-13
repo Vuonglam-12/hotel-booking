@@ -78,7 +78,7 @@
                     @include('user.partials.icon', ['name'=>'settings-2'])
                 </div>
                 <div class="settings-system-list">
-                    <div><span>Ngôn ngữ</span><strong>Tiếng Việt</strong></div>
+                    <div><span>Ngôn ngữ</span><strong data-lang-current>Tiếng Việt</strong></div>
                     <div><span>Tiền tệ</span><strong>VND · ₫</strong></div>
                     <div><span>Giao diện</span><strong>Sáng</strong></div>
                 </div>

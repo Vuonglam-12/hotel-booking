@@ -105,7 +105,7 @@ Không tự chỉnh giá/sức chứa/giường đã có dù khác nguồn: xung
 ## Tệp và chạy lại
 
 - Manifest dữ liệu không chứa credentials: [`database/data/verified-room-types-2026-10-31.json`](../database/data/verified-room-types-2026-10-31.json).
-- Bảng đầy đủ/các tên cũ chưa khớp: [`validation/room-type-enrichment-2026-10-31.csv`](validation/room-type-enrichment-2026-10-31.csv).
+- Bảng đầy đủ/các tên cũ chưa khớp: [`validation/rooms/room-type-enrichment-2026-10-31.csv`](validation/rooms/room-type-enrichment-2026-10-31.csv).
 - Schema dữ liệu bổ sung: migration `2026_10_31_000004_allow_verified_room_catalog_without_rates` chỉ cho phép thông tin chưa biết để NULL, thêm diện tích và bảng bằng chứng; không kích hoạt V2.
 - Importer `tools/import-verified-room-types.php` yêu cầu backup đã phục hồi kiểm tra, manifest trùng với lần diễn tập và trạng thái DB đúng baseline. `--apply=<verified-backup.json>` tự trả kết quả không đổi nếu manifest và trạng thái đã khớp bản ghi chính; `--verify=<verified-backup.json>` chỉ xác minh.
 - Bằng chứng HTML/hash, ảnh xem nhanh, backup và báo cáo trước/diễn tập/sau được lưu riêng trong `storage/app/private`; không chép credentials vào dữ liệu công khai hay Git. Không đụng Google Sheet.

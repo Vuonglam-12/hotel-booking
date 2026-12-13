@@ -38,7 +38,7 @@
     .cust-table tbody tr:hover td { background:rgba(37,99,235,.02); }
 
     /* ── Avatar initials ── */
-    .cust-avatar { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#2563EB,#7C3AED); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .cust-avatar { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--admin-primary,#2563EB),#7C3AED); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 
     /* ── Buttons ── */
     .btn-action  { padding:5px 11px; border-radius:8px; font-size:11px; font-weight:600; cursor:pointer; border:1px solid transparent; transition:all .15s; white-space:nowrap; }
@@ -85,7 +85,7 @@
 
     /* Modal detail */
     .cust-detail-head   { display:flex; align-items:center; gap:16px; padding-bottom:20px; border-bottom:1px solid var(--border); margin-bottom:20px; }
-    .cust-detail-avatar { width:52px; height:52px; border-radius:14px; background:linear-gradient(135deg,#2563EB,#7C3AED); color:#fff; font-size:18px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; }
+    .cust-detail-avatar { width:52px; height:52px; border-radius:14px; background:linear-gradient(135deg,var(--admin-primary,#2563EB),#7C3AED); color:#fff; font-size:18px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; }
     .cust-detail-name   { font-size:16px; font-weight:700; color:var(--dark); }
     .cust-detail-sub    { font-size:12px; color:var(--gray); margin-top:3px; }
     .cust-stats-row     { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
@@ -109,7 +109,7 @@
     .badge-confirmed  { background:#DCFCE7; color:#15803D; }
     .badge-pending    { background:#FEF9C3; color:#A16207; }
     .badge-cancelled  { background:#FEE2E2; color:#B91C1C; }
-    .badge-completed  { background:#EFF6FF; color:#2563EB; }
+    .badge-completed  { background:var(--admin-primary-soft,#EFF6FF); color:var(--admin-primary,#2563EB); }
     .badge-expired    { background:#F3F4F6; color:#6B7280; }
 
     .section-label { font-size:13px; font-weight:600; color:var(--dark); margin-bottom:10px; }

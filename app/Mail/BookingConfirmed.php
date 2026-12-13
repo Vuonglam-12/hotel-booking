@@ -49,7 +49,7 @@ class BookingConfirmed extends Mailable
             ]);
 
             $filename = str_starts_with($invoice->invoice_no, 'DEMO-INV-')
-                ? 'AUREL-Hoa-don-'.str_pad((string)$this->booking->id, 6, '0', STR_PAD_LEFT).'.pdf'
+                ? 'ANGEL-Hoa-don-'.str_pad((string)$this->booking->id, 6, '0', STR_PAD_LEFT).'.pdf'
                 : 'HoaDon_' . $invoice->invoice_no . '.pdf';
 
             // attachData: attach trực tiếp từ binary, không cần lưu file

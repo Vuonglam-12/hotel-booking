@@ -56,10 +56,10 @@ class AdminController extends Controller
             : null;
 
         // ── Doanh thu tháng này vs tháng trước ──
-        $revenueThisMonth = Payment::withoutDemo()->where('payment_status', 'success')
+        $revenueThisMonth = Payment::where('payment_status', 'success')
             ->whereMonth('paid_at', $thisMonth)->whereYear('paid_at', $thisYear)
             ->sum('amount');
-        $revenueLastMonth = Payment::withoutDemo()->where('payment_status', 'success')
+        $revenueLastMonth = Payment::where('payment_status', 'success')
             ->whereMonth('paid_at', $lastMonth->month)->whereYear('paid_at', $lastMonth->year)
             ->sum('amount');
         $revenueChange = $revenueLastMonth > 0
@@ -105,7 +105,7 @@ class AdminController extends Controller
         // ── Doanh thu 7 ngày gần nhất ──
         $revenue7days = collect(range(6, 0))->map(function ($daysAgo) {
             $date   = now()->subDays($daysAgo);
-            $amount = Payment::withoutDemo()->where('payment_status', 'success')
+            $amount = Payment::where('payment_status', 'success')
                 ->whereDate('paid_at', $date->toDateString())
                 ->sum('amount');
             $dayNames = ['CN','T2','T3','T4','T5','T6','T7'];
@@ -617,7 +617,7 @@ class AdminController extends Controller
 
         $query = Customer::withCount(['bookings', 'reviews', 'wishlist'])
             ->withSum(['payments as total_spent' => function($q) {
-                $q->withoutDemo()->where('payment_status', 'success');
+                $q->where('payment_status', 'success');
             }], 'amount')
             ->orderBy('created_at', 'desc');
 
@@ -633,7 +633,7 @@ class AdminController extends Controller
             'total'       => Customer::count(),
             'new_month'   => Customer::whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count(),
             'total_booking' => \App\Models\Booking::count(),
-            'total_revenue' => \App\Models\Payment::withoutDemo()->where('payment_status','success')->sum('amount'),
+            'total_revenue' => \App\Models\Payment::where('payment_status','success')->sum('amount'),
         ];
 
         $customers = $query->paginate($request->per_page ?? 20);
@@ -658,7 +658,7 @@ class AdminController extends Controller
 
         $customer = Customer::withCount(['bookings', 'reviews'])
             ->withSum(['payments as total_spent' => function($q) {
-                $q->withoutDemo()->where('payment_status', 'success');
+                $q->where('payment_status', 'success');
             }], 'amount')
             ->findOrFail($id);
             $customer->avatar_url = $customer->avatar_url
@@ -722,7 +722,7 @@ class AdminController extends Controller
     {
         $this->checkAdmin($request);
         return response()->json(app(\App\Services\Admin\RevenueService::class)->getSummary($request->only([
-            'period', 'date_from', 'date_to', 'payment_scope', 'page',
+            'period', 'date_from', 'date_to', 'page',
         ])))->header('Cache-Control', 'no-store');
     }
     

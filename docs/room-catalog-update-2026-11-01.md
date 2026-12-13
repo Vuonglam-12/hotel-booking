@@ -71,7 +71,7 @@ Số loại trước/sau tính từ trước toàn bộ đợt bổ sung danh m�
 | InterContinental Phu Quoc Long Beach Resort (ID 60) | 3 → 10 | 3 | [Danh mục](https://phuquoc.intercontinental.com/resort-collection/) | Giá đúng hạng/ngày/điều kiện; phân bổ tồn phòng |
 | Regent Phu Quoc (ID 61) | 2 → 10 | 4 | [Danh mục](https://www.ihg.com/regent/hotels/us/en/phu-quoc/pqcrr/hoteldetail/rooms-and-suites) | Giá đúng hạng/ngày/điều kiện; phân bổ tồn phòng |
 
-Chi tiết sức chứa/tiện ích thêm, giá và phần thông số thực tế chưa xác minh theo từng khách sạn: [CSV cập nhật](validation/room-catalog-update-2026-11-01.csv). Đối chiếu diện tích, giường, tên cũ và thông số còn thiếu nguồn: [báo cáo danh mục](room-type-enrichment-2026-10-31.md). Nguồn ảnh từng hạng: [báo cáo ảnh](room-type-photos-2026-10-31.md).
+Chi tiết sức chứa/tiện ích thêm, giá và phần thông số thực tế chưa xác minh theo từng khách sạn: [CSV cập nhật](validation/rooms/room-catalog-update-2026-11-01.csv). Đối chiếu diện tích, giường, tên cũ và thông số còn thiếu nguồn: [báo cáo danh mục](room-type-enrichment-2026-10-31.md). Nguồn ảnh từng hạng: [báo cáo ảnh](room-type-photos-2026-10-31.md).
 
 ## Nguồn, kiểm tra và giới hạn
 

@@ -22,11 +22,10 @@
                     <p class="hv-room-availability" data-room-availability role="status">Chọn ngày để kiểm tra phòng trống</p>
                     <div class="hv-room-card-bottom">
                         <p class="hv-room-price" data-room-price>
-                            @if($type['price'] > 0)<strong>{{ number_format($type['price'], 0, ',', '.') }} ₫</strong> <span>/ đêm</span>
+                            @if($type['price'] > 0)<strong>{{ number_format($type['price'], 0, ',', '.') }} VND</strong><span>/đêm</span>
                             @else<span>Chưa có thông tin giá</span>@endif
                         </p>
-                        <p class="hv-booking-help" data-room-stay-total hidden></p>
-                        <button type="button" class="hv-button" data-open-room="{{ $type['id'] }}">Xem chi tiết</button>
+                        <button type="button" class="hv-button hv-button--primary" data-select-room="{{ $type['id'] }}">Chọn phòng này</button>
                     </div>
                 </div>
             </article>

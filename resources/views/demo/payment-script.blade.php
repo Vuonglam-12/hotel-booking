@@ -4,7 +4,7 @@
     const $=id=>document.getElementById(id),labels={success:'Thành công',failed:'Thất bại',cancelled:'Đã hủy',expired:'Hết hạn',pending:'Chờ thanh toán',confirmed:'Đã xác nhận',completed:'Hoàn tất',reconciliation:'Đã nhận tiền · Cần đối soát',late_reconciliation:'Tiền đến sau khi đơn kết thúc · Đối soát',amount_mismatch_reconciliation:'Số tiền không khớp · Đối soát'};
     const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const money=v=>new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',minimumFractionDigits:Number.isInteger(Number(v))?0:2,maximumFractionDigits:2}).format(Number(v));
-    const reference=v=>String(v??'').replace(/^DEMO_LOCAL_/,'AUREL-PAY-').replace(/^DEMO_/,'AUREL-PAY-');
+    const reference=v=>String(v??'').replace(/^DEMO_LOCAL_/,'ANGEL-PAY-').replace(/^DEMO_/,'ANGEL-PAY-');
     let busy=false,state=null,expiredPosted=false;
     function syncActions(){
         if(!state)return;
@@ -28,8 +28,9 @@
         const paymentDisplayStatus=p?.display_status||p?.payment_status;
         const nightly=Array.isArray(b.nightly_rates)?b.nightly_rates:s.lines.flatMap(line=>line.nightly_rates||[]);
         $('demo-summary').innerHTML=`<dt>Khách sạn</dt><dd>${esc(s.hotel)}</dd><dt>Lưu trú</dt><dd>${esc(b.check_in).slice(0,10)} → ${esc(b.check_out).slice(0,10)}</dd>`+s.lines.map(l=>`<dt>Loại phòng</dt><dd>${esc(l.name)} × ${Number(l.quantity)} phòng × ${Number(l.nights)} đêm<br>${nightly.length?'Xem giá từng đêm đã lưu bên dưới':money(l.unit_price)+'/phòng/đêm tại thời điểm đặt'}</dd>`).join('')+`<dt>Khách</dt><dd>${Number(b.num_guests)}</dd><dt>Đặt phòng</dt><dd><span class="demo-state" data-tone="${tone(b.status)}">${esc(labels[b.status]||b.status)}</span></dd><dt>Thanh toán</dt><dd><span class="demo-state" data-tone="${tone(paymentDisplayStatus)}">${esc(labels[paymentDisplayStatus]||'Chờ thanh toán')}</span></dd>`;
+        if(b.promotion)$('demo-summary').insertAdjacentHTML('beforeend',`<dt>Tiền phòng</dt><dd>${money(b.promotion.subtotal)}</dd><dt>Mã giảm giá</dt><dd>${esc(b.promotion.code)} · −${money(b.promotion.discount_amount)}</dd>`);
         $('demo-nightly').hidden=!nightly.length;
-        $('demo-nightly-rows').innerHTML=nightly.map(night=>{const quantity=Number(night.quantity||s.lines[0]?.quantity||1);const parts=night.base_price!=null&&night.surcharge!=null?`<small style="display:block">Giá cơ bản ${money(night.base_price)}<br>Phụ thu +${money(night.surcharge)}</small>`:'';return `<tr><td>${esc(night.date||night.night_date)}</td><td>${parts}${money(night.unit_price)} × ${quantity} phòng<br><strong>${money(Math.round(Number(night.unit_price)*100)*quantity/100)}</strong></td><td>${quantity}</td></tr>`;}).join('');
+        $('demo-nightly-rows').innerHTML=nightly.map(night=>{const quantity=Number(night.quantity||s.lines[0]?.quantity||1);const parts=night.source==='sale'&&night.label?`<small style="display:block;color:#b91c1c">${esc(night.label)}</small>`:night.base_price!=null&&night.surcharge!=null?`<small style="display:block">Giá cơ bản ${money(night.base_price)}<br>Phụ thu +${money(night.surcharge)}</small>`:'';return `<tr><td>${esc(night.date||night.night_date)}</td><td>${parts}${money(night.unit_price)} × ${quantity} phòng<br><strong>${money(Math.round(Number(night.unit_price)*100)*quantity/100)}</strong></td><td>${quantity}</td></tr>`;}).join('');
         $('demo-details').hidden=false;$('demo-amount').textContent=money(b.total_price);$('demo-transaction').textContent=reference(p.transaction_id);qr(p.transaction_id);
         syncActions();
         if($('demo-retry'))$('demo-retry').hidden=b.status!=='pending'||p.payment_status!=='failed';
@@ -50,7 +51,7 @@
     $('demo-refresh')?.addEventListener('click',()=>load().catch(e=>feedback(e.message,true)));
     if(!admin)window.addEventListener('aurel:notification',event=>{if(Number(event.detail?.data?.booking_id)===Number(id))load().catch(e=>feedback(e.message,true));});
     $('demo-retry')?.addEventListener('click',async()=>{if(busy)return;busy=true;try{await request(base+id+'/retry',{method:'POST',body:'{}'});await load();}catch(e){feedback(e.message,true);}finally{busy=false;await load().catch(()=>{});}});
-    $('demo-invoice')?.addEventListener('click',async()=>{try{const token=localStorage.getItem('token');const r=await fetch('/api/invoices/'+id+'/pdf',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw new Error('Chưa tải được hóa đơn.');const url=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=url;a.download='AUREL-hoa-don-'+id+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}catch(e){feedback(e.message,true);}});
+    $('demo-invoice')?.addEventListener('click',async()=>{try{const token=localStorage.getItem('token');const r=await fetch('/api/invoices/'+id+'/pdf',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw new Error('Chưa tải được hóa đơn.');const url=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=url;a.download='ANGEL-hoa-don-'+id+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}catch(e){feedback(e.message,true);}});
     const payosBox=!admin&&localPayment?$('payos-box'):null;let payosLink=null,payosBusy=false,payosFailed=false;
     function payosRender(link){
         payosLink=link;if(!payosBox)return;const open=link&&['PENDING','PROCESSING','UNDERPAID'].includes(link.status)&&Date.parse(link.expires_at_utc)>Date.now();

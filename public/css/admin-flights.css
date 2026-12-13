@@ -1,0 +1,115 @@
+/* Trang Chuyến bay trong Admin. Dùng biến --admin-primary để đổi theo màu chọn ở Cài đặt. */
+.fa { color:#142b49; }
+.fa [hidden], .fa-dialog [hidden] { display:none!important; }
+.fa-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+.fa-head h1 { font-size:22px; font-weight:700; }
+.fa-head p { margin-top:3px; color:#475569; font-size:13px; }
+.fa-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.fa-button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:38px; padding:8px 14px; border:1px solid #d6e0ed; border-radius:10px; background:#fff; color:#142b49; font-size:13px; font-weight:600; text-decoration:none; cursor:pointer; }
+.fa-button:hover:not(:disabled) { border-color:var(--admin-primary,#2563eb); }
+.fa-button.fa-primary { border-color:var(--admin-primary,#2563eb); background:var(--admin-primary,#2563eb); color:#fff; }
+.fa-button.fa-danger { border-color:#fecaca; color:#b91c1c; }
+.fa-button.fa-success { border-color:#15803d; background:#15803d; color:#fff; }
+.fa-button:disabled { opacity:.5; cursor:wait; }
+
+.fa-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+.fa-stat { display:block; padding:14px 16px; border:1px solid #e5e7eb; border-radius:14px; background:#fff; color:inherit; text-align:left; }
+button.fa-stat { cursor:pointer; }
+button.fa-stat:hover { border-color:var(--admin-primary,#2563eb); }
+.fa-stat span { display:block; color:#475569; font-size:12px; }
+.fa-stat strong { display:block; margin-top:6px; font-size:22px; font-weight:750; }
+.fa-stat--wait[data-active="true"] { border-color:#fcd34d; background:#fffbeb; }
+
+.fa-state { margin-bottom:12px; padding:10px 14px; border:1px solid var(--admin-primary-border,#bfdbfe); border-radius:10px; background:var(--admin-primary-soft,#eff6ff); color:var(--admin-primary-text,#1d4ed8); font-size:13px; line-height:1.6; }
+.fa-state:empty { display:none; }
+.fa-tabs { display:flex; gap:4px; margin-bottom:16px; overflow-x:auto; border-bottom:1px solid #e2e8f0; }
+.fa-tabs button { flex-shrink:0; padding:10px 14px; border:0; border-bottom:3px solid transparent; background:none; color:#475569; font-size:13px; font-weight:600; cursor:pointer; }
+.fa-tabs button[aria-pressed="true"] { border-bottom-color:var(--admin-primary,#2563eb); color:var(--admin-primary-text,#1d4ed8); }
+.fa-chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.fa-chips button { padding:7px 14px; border:1px solid #e2e8f0; border-radius:999px; background:#fff; color:#475569; font-size:12px; font-weight:600; cursor:pointer; }
+.fa-chips button[aria-pressed="true"] { border-color:var(--admin-primary,#2563eb); background:var(--admin-primary-soft,#eff6ff); color:var(--admin-primary-text,#1d4ed8); }
+
+.fa-table { overflow:auto; border:1px solid #e5e7eb; border-radius:14px; background:#fff; }
+.fa-table table { width:100%; min-width:860px; border-collapse:collapse; }
+.fa-table th, .fa-table td { padding:13px 14px; border-bottom:1px solid #eef2f7; text-align:left; font-size:13px; line-height:1.6; vertical-align:middle; }
+.fa-table th { background:#f8fafc; color:#475569; font-size:12px; font-weight:600; }
+.fa-table tbody tr:last-child td { border-bottom:0; }
+.fa-table small { display:block; color:#475569; font-size:12px; }
+.fa-table a { color:var(--admin-primary-text,#1d4ed8); text-decoration:underline; }
+.fa-table td .fa-actions { flex-wrap:nowrap; }
+.fa-table td .fa-button { min-height:32px; padding:5px 10px; font-size:12px; white-space:nowrap; text-decoration:none; }
+.fa-table .flight-airline-logo { width:72px; height:30px; }
+.fa-table .flight-airline-name { font-size:12px; }
+.fa-empty { padding:34px 20px!important; color:#475569; text-align:center!important; }
+.fa-empty strong { display:block; margin-bottom:4px; color:#142b49; font-size:14px; }
+.fa-seats { display:block; width:90px; height:6px; margin-top:5px; overflow:hidden; border-radius:4px; background:#e2e8f0; }
+.fa-seats i { display:block; height:100%; background:var(--admin-primary,#2563eb); }
+.fa-pages { display:flex; gap:8px; margin-top:12px; }
+.fa-pages:empty { display:none; }
+
+.fa-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:12px; }
+.fa-inline { display:flex; align-items:center; gap:8px; color:#475569; font-size:13px; }
+.fa-box { margin-top:16px; padding:20px; border:1px solid #e5e7eb; border-radius:16px; background:#fff; }
+.fa-box:first-child { margin-top:0; }
+.fa-box h2 { margin-bottom:12px; font-size:15px; font-weight:650; }
+.fa-box h3 { margin:18px 0 10px; font-size:13px; font-weight:650; }
+.fa-box summary, .fa-dialog summary { color:#475569; font-size:13px; font-weight:600; cursor:pointer; }
+.fa-box + .fa-table { margin-top:16px; }
+.fa-note { margin-block:8px; color:#475569; font-size:12px; line-height:1.7; overflow-wrap:anywhere; }
+.fa-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:16px; }
+.fa-grid > .fa-box { margin-top:0; }
+.fa-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-block:8px; }
+.fa-wide { grid-column:1/-1; }
+.fa label:not(.fa-inline):not(.fa-consent), .fa-dialog label:not(.fa-consent) { display:grid; align-content:start; gap:6px; color:#475569; font-size:12px; font-weight:600; }
+.fa :is(input:not([type=checkbox]):not([type=file]),select), .fa-dialog :is(input:not([type=checkbox]),select) { box-sizing:border-box; width:100%; min-width:0; min-height:40px; padding:8px 12px; border:1px solid #d6e0ed; border-radius:10px; background:#fff; color:#142b49; font-size:13px; font-weight:400; }
+.fa .fa-inline input { width:auto; }
+.fa input[type=file] { margin-block:10px; font-size:13px; }
+
+/* Nhập nhiều chuyến từ file: 3 bước. */
+.fa-import form { margin-top:14px; }
+.fa-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0; padding:0; list-style:none; counter-reset:step; }
+.fa-steps li { counter-increment:step; display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:16px; border:1px solid #e5e7eb; border-radius:12px; background:#f8fafc; }
+.fa-steps li::before { content:counter(step); display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--admin-primary,#2563eb); color:#fff; font-size:12px; font-weight:700; }
+.fa-steps li > strong { color:#142b49; font-size:14px; }
+.fa-steps li > span { color:#475569; font-size:13px; line-height:1.6; }
+.fa-steps li > .fa-button { margin-top:auto; }
+.fa-steps .fa-consent { align-items:flex-start; margin:0; line-height:1.5; }
+.fa .fa-import label.fa-file { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:auto; cursor:pointer; }
+.fa .fa-file input[type=file] { position:absolute; bottom:0; left:0; width:1px; height:1px; margin:0; opacity:0; }
+.fa-file input:focus-visible + .fa-button { outline:2px solid var(--admin-primary,#2563eb); outline-offset:2px; }
+.fa-file-name { color:#475569; font-size:12px; font-weight:400; overflow-wrap:anywhere; }
+.fa-help { margin-top:14px; }
+.fa-help .fa-table { margin-top:10px; }
+.fa-help td { font-size:13px; }
+.fa-help code { color:#142b49; font-size:12px; }
+.fa-ids { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:16px; margin-top:14px; color:#142b49; font-size:13px; }
+.fa-ids ul { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 0; padding:0; list-style:none; }
+.fa-ids li { padding:4px 10px; border:1px solid #e5e7eb; border-radius:999px; font-size:12px; }
+@media (max-width:899px) { .fa-steps, .fa-ids { grid-template-columns:minmax(0,1fr); } }
+.fa-consent { display:flex; align-items:center; gap:8px; margin-block:10px; color:#142b49; font-size:13px; }
+.fa-consent input { width:17px; height:17px; flex-shrink:0; }
+.fa-list { display:grid; gap:8px; }
+.fa-list--scroll { max-height:320px; overflow:auto; }
+.fa-record { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; padding:10px 14px; border:1px solid #e5e7eb; border-radius:10px; background:#fff; font-size:13px; line-height:1.6; }
+.fa-record p { width:100%; }
+.fa-week { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px; margin-top:12px; font-size:12px; }
+.fa-week-day { padding:10px 12px; border:1px solid #e5e7eb; border-radius:10px; line-height:1.7; }
+
+.fa-dialog { width:min(680px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); padding:20px 22px; overflow:auto; border:0; border-radius:16px; background:#fff; color:#142b49; box-shadow:0 24px 70px #142b4940; }
+.fa-dialog::backdrop { background:#142b4970; }
+.fa-dialog-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.fa-dialog-head h2 { font-size:18px; font-weight:700; }
+.fa-close { width:34px; height:34px; border:0; border-radius:8px; background:#f1f5f9; color:#475569; font-size:20px; cursor:pointer; }
+.fa-dialog fieldset { margin:0 0 14px; padding:12px 14px; border:1px solid #e5e7eb; border-radius:12px; }
+.fa-dialog legend { padding:0 6px; font-size:13px; font-weight:700; }
+.fa-link { color:var(--admin-primary-text,#1d4ed8); font-size:13px; text-decoration:underline; }
+.fa-error, .fa-field-error { color:#b91c1c; font-size:12px; font-weight:400; }
+.fa-error:empty { display:none; }
+.fa-dialog [aria-invalid="true"] { border-color:#dc2626; }
+/* Nút Lưu và thông báo lỗi ghim ở đáy hộp thoại, không phải cuộn xuống mới thấy. */
+.fa-dialog-foot { position:sticky; bottom:-20px; margin:16px -22px -20px; padding:12px 22px 16px; border-top:1px solid #e5e7eb; background:#fff; }
+.fa-dialog-foot .fa-error { margin:0 0 8px; font-size:13px; }
+.fa-dialog-actions { display:flex; justify-content:flex-end; gap:8px; }
+
+@media (max-width:900px) { .fa-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .fa-grid { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:599px) { .fa-form-grid { grid-template-columns:minmax(0,1fr); } .fa-box, .fa-dialog { padding:16px; } .fa-dialog-foot { bottom:-16px; margin:16px -16px -16px; padding:12px 16px; } }

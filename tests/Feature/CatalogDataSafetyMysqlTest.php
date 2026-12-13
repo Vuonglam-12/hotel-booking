@@ -213,7 +213,7 @@ final class CatalogDataSafetyMysqlTest extends TestCase
 
     public function test_all_47_seed_rows_match_reviewed_keys_without_creating_locations_or_publishing(): void
     {
-        $handle = fopen(base_path('docs/validation/attraction-seed-review-phase5a.csv'), 'r');
+        $handle = fopen(base_path('docs/validation/catalog/attraction-seed-review-phase5a.csv'), 'r');
         try {
             $header = fgetcsv($handle); $review = [];
             while (($row = fgetcsv($handle)) !== false) $review[] = array_combine($header, $row);

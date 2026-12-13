@@ -187,11 +187,11 @@
     }
     .btn-room:hover { background: rgba(16,185,129,0.2); }
     .hotel-row-actions { display:flex;align-items:center;gap:6px; }
-    .hotel-detail-link { background:rgba(37,99,235,.08);color:#1d4ed8;border:1px solid rgba(37,99,235,.18);text-decoration:none; }
+    .hotel-detail-link { background:rgba(37,99,235,.08);color:var(--admin-primary-text,#1d4ed8);border:1px solid rgba(37,99,235,.18);text-decoration:none; }
     .hotel-action-menu { position:relative; }
     .hotel-action-menu summary { list-style:none;display:grid;place-items:center;width:30px;height:28px;border:1px solid rgba(135,206,250,.3);border-radius:8px;cursor:pointer;color:var(--dark); }
     .hotel-action-menu summary::-webkit-details-marker { display:none; }
-    .hotel-action-menu[open] summary { background:#eff6ff; }
+    .hotel-action-menu[open] summary { background:var(--admin-primary-soft,#eff6ff); }
     .hotel-action-menu-list { position:absolute;right:0;top:calc(100% + 5px);z-index:8;min-width:160px;padding:5px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 8px 24px #0f172a18; }
     .hotel-action-menu-list a,.hotel-action-menu-list button { display:block;width:100%;padding:8px 10px;border:0;border-radius:7px;background:transparent;color:#344054;text-align:left;text-decoration:none;font:inherit;font-size:12px;cursor:pointer; }
     .hotel-action-menu-list a:hover,.hotel-action-menu-list button:hover { background:#f3f7fc; }

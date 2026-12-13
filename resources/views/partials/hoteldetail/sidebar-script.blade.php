@@ -17,6 +17,11 @@
     let quoteSerial = 0, quoteController;
     const previousQuotes = new Map(), priceConfirmations = new Set();
     const note = document.getElementById('booking-special-request');
+    const promoInput = document.getElementById('booking-promo-code');
+    // Mức giảm luôn gắn với đúng báo giá đã kiểm tra; đổi ngày, phòng hay số phòng thì kiểm tra lại.
+    const promo = {code:'', key:'', result:null, error:'', pending:false, serial:0, byUser:false};
+    const promoPanel = document.getElementById('booking-promo-panel');
+    const promoKey = (type, quote) => [promo.code, quoteKey(), type.id, quote.quote_hash].join('|');
     const fieldTargets = {
         check_in: ['booking-checkin-feedback', 'hv-stay-checkin-trigger', checkIn],
         check_out: ['booking-checkout-feedback', 'hv-stay-checkout-trigger', checkOut],
@@ -25,7 +30,7 @@
         quantity: ['booking-quantity-feedback', 'room-quantity', quantity],
         special_request: ['booking-note-feedback', 'booking-special-request', note],
     };
-    let serverFieldErrors = {}, serverSelection = '', submitProblem = '';
+    let serverFieldErrors = {}, serverSelection = '', submitProblem = '', asked = false;
     const selectionKey = () => JSON.stringify([checkIn.value, checkOut.value, guests.value,
         document.getElementById('room-select').value, quantity.value, note?.value || '']);
     const pricing = {status:'idle', key:'', quotes:new Map(), errors:new Map(), getQuote, hasDates:validDates};
@@ -50,40 +55,58 @@
             : 'Chưa kiểm tra được phòng trống cho kỳ lưu trú này. Bấm “Tải lại giá và phòng trống”.');
     }
 
-    function fieldProblems(type) {
+    // Chưa điền chưa phải là lỗi: chỉ nhắc một dòng dưới nút đặt, và tô ô đó khi khách bấm đặt.
+    const missingText = {check_in:'Bạn chọn ngày nhận phòng nhé.', check_out:'Bạn chọn ngày trả phòng nhé.', room_type_id:'Bạn chọn loại phòng trước nhé.'};
+    function missingFields(type) {
+        return [!checkIn.value && 'check_in', !checkOut.value && 'check_out', !type && HolidayVietDetailRooms.types.size > 0 && 'room_type_id'].filter(Boolean);
+    }
+
+    // Chỉ trả về lỗi thật. fixes.quantity là số phòng gợi ý để khách bấm một cái là xong.
+    function fieldProblems(type, fixes) {
         const fields = {};
-        if (!checkIn.value) fields.check_in = 'Bạn chưa chọn ngày nhận phòng.';
-        else if (checkIn.min && checkIn.value < checkIn.min) fields.check_in = 'Ngày nhận phòng đã qua. Vui lòng chọn từ hôm nay trở đi.';
-        else if (!checkIn.checkValidity()) fields.check_in = 'Ngày nhận phòng chưa hợp lệ. Vui lòng chọn lại trên lịch.';
-        if (!checkOut.value) fields.check_out = 'Bạn chưa chọn ngày trả phòng.';
-        else if (checkIn.value && checkOut.value <= checkIn.value) fields.check_out = 'Ngày trả phòng phải sau ngày nhận phòng ít nhất 1 ngày.';
-        else if (!checkOut.checkValidity()) fields.check_out = 'Ngày trả phòng chưa hợp lệ. Vui lòng chọn lại trên lịch.';
+        if (checkIn.value && checkIn.min && checkIn.value < checkIn.min) fields.check_in = 'Ngày này đã qua. Bạn chọn ngày khác nhé.';
+        else if (checkIn.value && !checkIn.checkValidity()) fields.check_in = 'Bạn chọn lại ngày nhận phòng nhé.';
+        if (checkIn.value && checkOut.value && checkOut.value <= checkIn.value) fields.check_out = 'Ngày trả phòng phải sau ngày nhận phòng.';
+        else if (checkOut.value && !checkOut.checkValidity()) fields.check_out = 'Bạn chọn lại ngày trả phòng nhé.';
         if (!fields.check_in && !fields.check_out && validDates()) {
             const nights = (Date.parse(checkOut.value + 'T00:00:00Z') - Date.parse(checkIn.value + 'T00:00:00Z')) / 86400000;
-            if (nights > 365) fields.check_out = 'Mỗi lượt đặt tối đa 365 đêm. Vui lòng chọn ngày trả phòng gần hơn.';
+            if (nights > 365) fields.check_out = 'Mỗi lần đặt tối đa 365 đêm. Bạn chọn ngày trả sớm hơn nhé.';
         }
         const count = Number(quantity.value), guestCount = Number(guests.value);
-        if (!guests.value.trim()) fields.num_guests = 'Bạn chưa nhập số khách.';
-        else if (Number.isSafeInteger(guestCount) && guestCount > 100) fields.num_guests = 'Mỗi lượt đặt tối đa 100 khách. Vui lòng giảm Tổng số khách.';
-        else if (!guests.checkValidity() || !Number.isSafeInteger(guestCount) || guestCount < 1) fields.num_guests = 'Số khách phải là số nguyên từ 1 trở lên. Bấm Tổng số khách để chọn lại.';
-        if (!type) fields.room_type_id = HolidayVietDetailRooms.types.size===0?'Khách sạn hiện chưa có loại phòng để đặt trực tuyến. Vui lòng liên hệ khách sạn hoặc chọn khách sạn khác.'
-            :'Bạn chưa chọn loại phòng. Bấm “Chọn loại phòng” để xem danh sách.';
-        if (!quantity.value.trim()) fields.quantity = 'Bạn chưa nhập số lượng phòng.';
-        else if (!quantity.checkValidity() || !Number.isSafeInteger(count) || count < 1 || count > 10) fields.quantity = 'Số lượng phòng phải là số nguyên từ 1 đến 10.';
-        if(type && !(Number(type.capacity)>0) && !fields.num_guests) fields.num_guests='Chưa có thông tin sức chứa của '+type.name+'. Vui lòng chọn loại phòng khác hoặc liên hệ khách sạn để xác nhận.';
-        if (type && !fields.quantity && !fields.num_guests && Number(type.capacity) > 0 && guestCount > Number(type.capacity) * count) {
-            const needed = Math.ceil(guestCount / Number(type.capacity));
-            fields.num_guests = 'Bạn chọn ' + guestCount + ' khách, nhưng ' + count + ' phòng ' + type.name + ' chỉ chứa tối đa ' + (Number(type.capacity) * count)
-                + ' khách. ' + (needed <= 10 ? 'Chọn ít nhất ' + needed + ' phòng, giảm số khách hoặc đổi loại phòng.' : 'Hãy giảm số khách hoặc đổi loại phòng có sức chứa phù hợp.');
+        if (Number.isSafeInteger(guestCount) && guestCount > 100) fields.num_guests = 'Mỗi lần đặt tối đa 100 khách.';
+        else if (!guests.value.trim() || !guests.checkValidity() || !Number.isSafeInteger(guestCount) || guestCount < 1) fields.num_guests = 'Bạn chọn lại số khách nhé.';
+        if (!type && HolidayVietDetailRooms.types.size === 0) fields.room_type_id = 'Khách sạn này chưa nhận đặt phòng trực tuyến. Bạn liên hệ khách sạn nhé.';
+        if (quantity.value.trim() && (!quantity.checkValidity() || !Number.isSafeInteger(count) || count < 1 || count > 10)) fields.quantity = 'Bạn chọn từ 1 đến 10 phòng nhé.';
+        if(type && !(Number(type.capacity)>0) && !fields.num_guests) fields.num_guests='Phòng này chưa có thông tin sức chứa. Bạn chọn phòng khác nhé.';
+        if (type && quantity.value.trim() && !fields.quantity && !fields.num_guests && Number(type.capacity) > 0 && guestCount > Number(type.capacity) * count) {
+            const capacity = Number(type.capacity), needed = Math.ceil(guestCount / capacity);
+            const free = validDates() && stock.status === 'ready' ? stock.counts.get(type.id) : undefined;
+            if (needed > 10) fields.quantity = 'Mỗi phòng này ở tối đa ' + capacity + ' khách. Bạn giảm số khách hoặc đổi loại phòng nhé.';
+            else if (free !== undefined && free < needed) fields.quantity = 'Mỗi phòng này ở tối đa ' + capacity + ' khách mà chỉ còn ' + free + ' phòng. Bạn đổi loại phòng nhé.';
+            else { fields.quantity = 'Mỗi phòng này ở tối đa ' + capacity + ' khách. ' + guestCount + ' khách cần ' + needed + ' phòng.'; fixes.quantity = needed; }
         }
-        if (note && (!note.checkValidity() || Array.from(note.value).length > 500)) fields.special_request = 'Yêu cầu thêm vượt 500 ký tự. Vui lòng rút ngắn nội dung.';
+        if (note && (!note.checkValidity() || Array.from(note.value).length > 500)) fields.special_request = 'Lời nhắn tối đa 500 ký tự. Bạn viết ngắn lại nhé.';
         return { ...fields, ...serverFieldErrors };
     }
 
-    function paintFields(fields) {
+    function actionButton(label, run) {
+        const button = document.createElement('button');
+        button.type = 'button';button.className = 'hv-field-fix';button.textContent = label;
+        // Chặn nổi bọt để danh sách phòng vừa mở không bị coi là "bấm ra ngoài" rồi đóng lại.
+        button.addEventListener('click', event => { event?.stopPropagation(); run(); });
+        return button;
+    }
+
+    function paintFields(fields, fixes = {}) {
         for (const [field, [hintId, targetId, input]] of Object.entries(fieldTargets)) {
             const hint = document.getElementById(hintId), target = document.getElementById(targetId);
-            if (hint) { hint.textContent = fields[field] || ''; hint.hidden = !fields[field]; }
+            if (hint) {
+                hint.textContent = fields[field] || ''; hint.hidden = !fields[field];
+                if (field === 'quantity' && fields[field] && fixes.quantity) {
+                    const rooms = fixes.quantity;
+                    hint.appendChild(actionButton('Chọn ' + rooms + ' phòng', () => setQuantity(rooms)));
+                }
+            }
             for (const control of new Set([target, input])) {
                 if (control) control.setAttribute('aria-invalid', fields[field] ? 'true' : 'false');
             }
@@ -93,20 +116,33 @@
     function paintChecklist(items) {
         error.replaceChildren();error.hidden = items.length === 0;
         if (!items.length) return;
-        const heading = document.createElement('p');heading.textContent = 'Cần kiểm tra ' + items.length + ' mục trước khi tiếp tục:';
+        const heading = document.createElement('p');heading.textContent = 'Bạn xem giúp mấy chỗ này nhé:';heading.hidden = items.length < 2;
         const list = document.createElement('ul');
         for (const item of items) {
             const row = document.createElement('li'), link = document.createElement('a');
             link.href = '#' + item.target;link.textContent = item.message;
-            link.addEventListener('click', event => {
-                event.preventDefault();
-                const target = document.getElementById(item.target);
-                target?.scrollIntoView({block:'center', behavior:'smooth'});
-                target?.focus({preventScroll:true});
-            });
+            link.addEventListener('click', event => { event.preventDefault();focusTarget(item.target); });
             row.appendChild(link);list.appendChild(row);
         }
         error.appendChild(heading);error.appendChild(list);
+    }
+
+    function focusTarget(id) {
+        const target = document.getElementById(id);
+        target?.scrollIntoView({block:'center', behavior:'smooth'});
+        target?.focus({preventScroll:true});
+    }
+
+    const selectedType = () => HolidayVietDetailRooms.types.get(Number(document.getElementById('room-select').value));
+
+    // Còn thiếu gì thì đưa khách tới đúng chỗ đó: mở lịch hoặc mở danh sách phòng.
+    function guideMissing() {
+        const first = missingFields(selectedType())[0];
+        if (!first) return false;
+        asked = true;calcPrice();
+        if (first === 'room_type_id') HolidayVietDetailRooms.openPicker();
+        else { const trigger = fieldTargets[first][1];focusTarget(trigger);document.getElementById(trigger).click(); }
+        return true;
     }
 
     function quoteKey() { return [checkIn.value,checkOut.value,quantity.value].join('|'); }
@@ -167,10 +203,88 @@
         } else checkOut.min = checkIn.min;
     }
 
+    function renderPromo(type, quote) {
+        if (!promoInput) return;
+        const key = type && quote ? promoKey(type, quote) : '';
+        if (promo.code && key && promo.key !== key) checkPromo(type, quote, key);
+        const applied = key && promo.key === key && !promo.pending ? promo.result : null;
+        const feedback = document.getElementById('booking-promo-feedback');
+        document.getElementById('price-discount-row').hidden = !applied;
+        document.getElementById('booking-discount-note').textContent = applied ? 'Đã áp dụng mã giảm giá. ' : '';
+        if (applied) {
+            document.getElementById('price-discount').textContent = '−' + money(applied.discount_amount);
+            document.getElementById('total-price').textContent = money(applied.total_price);
+            currentTotal = Number(applied.total_price);
+        }
+        // Chưa đủ thông tin để tính giá: nói rõ còn thiếu gì và có nút làm luôn.
+        const waiting = !!promo.code && !key;
+        let text = '', tone = 'info', next = null;
+        if (applied) { text = 'Đã áp dụng mã ' + applied.code + ': giảm ' + money(applied.discount_amount) + '.'; tone = 'success'; }
+        else if (waiting) {
+            tone = 'warn';
+            if (!validDates()) { text = 'Chọn ngày ở trên là mã ' + promo.code + ' được trừ ngay.'; next = ['Chọn ngày', () => { guideMissing() || focusTarget('hv-stay-checkin-trigger'); }]; }
+            else if (!type) { text = 'Chọn loại phòng là mã ' + promo.code + ' được trừ ngay.'; next = ['Chọn phòng', () => { guideMissing(); }]; }
+            else text = 'Mã ' + promo.code + ' sẽ được trừ ngay khi có giá phòng.';
+        }
+        else if (promo.pending) text = 'Đang kiểm tra mã giảm giá…';
+        else if (promo.error) { text = promo.error; tone = 'danger'; }
+        feedback.textContent = text;
+        if (next) feedback.appendChild(actionButton(next[0], next[1]));
+        feedback.hidden = !text;
+        feedback.dataset.tone = tone;
+        document.getElementById('booking-promo-apply').disabled = promo.pending;
+        // Khi gập, dòng tiêu đề vẫn cho biết đang dùng mã nào và giảm bao nhiêu.
+        document.getElementById('booking-promo-title').textContent = applied ? applied.code : waiting ? promo.code : 'Chọn hoặc nhập mã';
+        const saved = document.getElementById('booking-promo-saved');
+        saved.textContent = applied ? '✓ Giảm ' + money(applied.discount_amount) : '';
+        saved.hidden = !applied;
+        // Voucher chưa đủ giá trị đơn thì ghi rõ còn thiếu bao nhiêu.
+        document.querySelectorAll('[data-voucher]').forEach(button => {
+            const missing = quote ? Number(button.dataset.min) - Number(quote.total_price) : 0;
+            const used = applied?.code === button.dataset.voucher;
+            const chosen = waiting && promo.code === button.dataset.voucher;
+            button.disabled = missing > 0;
+            button.setAttribute('aria-pressed', String(used || chosen));
+            button.querySelector('[data-voucher-action]').textContent = used ? '✓ Đang dùng' : chosen ? '✓ Đã chọn' : missing > 0 ? 'Thiếu ' + money(missing) : 'Dùng';
+        });
+    }
+
+    async function checkPromo(type, quote, key) {
+        const serial = ++promo.serial;
+        promo.key = key; promo.result = null; promo.error = ''; promo.pending = true;
+        const body = {code:promo.code, hotel_id:HOTEL_ID, room_type_id:type.id, check_in:checkIn.value, check_out:checkOut.value, quantity:Number(quantity.value)};
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/promotions/preview', {method:'POST', headers:{Accept:'application/json', 'Content-Type':'application/json', ...(token ? {Authorization:'Bearer ' + token} : {})}, body:JSON.stringify(body)});
+            const data = await response.json().catch(() => null);
+            if (serial !== promo.serial) return;
+            if (response.ok) promo.result = data;
+            else promo.error = response.status === 429 ? 'Bạn thử mã quá nhanh. Vui lòng chờ một lát rồi bấm Áp dụng lại.'
+                : apiMessage({message:data?.errors?.promo_code?.[0]}, 'Chưa kiểm tra được mã giảm giá. Vui lòng bấm Áp dụng lại.');
+        } catch (exception) {
+            if (serial !== promo.serial) return;
+            promo.error = 'Không kết nối được để kiểm tra mã. Vui lòng bấm Áp dụng lại.';
+        }
+        promo.pending = false;
+        // Mã lỗi thì mở ra cho khách đọc lý do; khách vừa chọn và dùng được thì gập lại cho gọn.
+        if (promo.error) promoPanel.open = true;
+        else if (promo.byUser) promoPanel.open = false;
+        promo.byUser = false;
+        calcPrice();
+    }
+
+    function applyPromo() {
+        promoInput.value = promoInput.value.trim().toUpperCase();
+        Object.assign(promo, {code:promoInput.value, key:'', result:null, error:'', pending:false, serial:promo.serial + 1, byUser:true});
+        if (!promo.code) { promo.error = 'Bạn nhập mã hoặc chọn một mã bên dưới nhé.';promoInput.focus?.(); }
+        calcPrice();
+        // Nháy khung trả lời để bấm lần nào cũng thấy phản hồi.
+        const feedback = document.getElementById('booking-promo-feedback');
+        feedback.classList?.remove('hv-flash');void feedback.offsetWidth;feedback.classList?.add('hv-flash');
+    }
+
     function calcPrice() {
         const type = HolidayVietDetailRooms.types.get(Number(document.getElementById('room-select').value));
-        document.getElementById('change-room-selection').hidden = !type;
-        document.getElementById('booking-choose-room').hidden = !!type||HolidayVietDetailRooms.types.size===0;
         if(serverSelection&&serverSelection!==selectionKey()){
             serverFieldErrors={};serverSelection='';submitProblem='';
             document.getElementById('booking-submit-error').hidden=true;
@@ -178,26 +292,30 @@
         }
         const count = Number(quantity.value);
         const quote = type ? getQuote(type.id) : null;
-        const fields=fieldProblems(type);
-        const problems=Object.entries(fields).map(([field,message])=>({message,target:fieldTargets[field][1]}));
+        const fixes={};
+        const fields=fieldProblems(type,fixes);
+        const missing=missingFields(type);
+        if(!missing.length)asked=false;
         const priceFailure=type&&validDates()&&pricing.key===quoteKey()?pricing.errors.get(type.id):null;
-        if (validDates() && stock.status === 'error') problems.push({message:stock.error,target:'booking-price-retry'});
-        if (priceFailure) problems.push({message:priceFailure,target:'booking-price-retry'});
+        const loadErrors=[];
+        if (validDates() && stock.status === 'error') loadErrors.push({message:stock.error,target:'booking-price-retry'});
+        if (priceFailure) loadErrors.push({message:priceFailure,target:'booking-price-retry'});
         estimate.hidden = true;
         baseTotal = 0;
         currentTotal = 0;
         if (type) {
-            if(validDates()&&stock.status==='ready'&&stock.counts.has(type.id)&&!fields.quantity){
+            if(validDates()&&stock.status==='ready'&&stock.counts.has(type.id)){
                 const available=stock.counts.get(type.id);
-                if(available<count){
-                    fields.quantity=available===0?'Loại phòng '+type.name+' đã hết phòng trong khoảng ngày bạn chọn. Hãy đổi ngày hoặc loại phòng.'
-                        :'Bạn chọn '+count+' phòng nhưng chỉ còn '+available+' phòng '+type.name+' trong toàn bộ kỳ lưu trú. Hãy giảm số phòng, đổi ngày hoặc loại phòng.';
-                    problems.push({message:fields.quantity,target:available===0?'hv-stay-checkin-trigger':'room-quantity'});
-                }
+                if(available===0){fields.quantity='Phòng này đã hết trong những ngày bạn chọn. Bạn đổi phòng hoặc đổi ngày nhé.';delete fixes.quantity;}
+                else if(available<count&&!fields.quantity){fields.quantity='Chỉ còn '+available+' phòng loại này.';fixes.quantity=available;}
             }
             if (selectedRoomTypes[type.id]) selectedRoomTypes[type.id].quantity = count;
         }
-        paintFields(fields);
+        const errors=Object.entries(fields).map(([field,message])=>({message,target:fieldTargets[field][1]}));
+        const problems=[...errors,...loadErrors];
+        const shown={...fields};
+        if(asked)for(const field of missing)shown[field]||=missingText[field];
+        paintFields(shown,fixes);
         if (type && validDates() && quantity.checkValidity() && quote) {
             const nights = quote.nights;
             baseTotal = Number(quote.total_price);
@@ -214,7 +332,8 @@
                 const row=document.createElement('tr');
                 const lineTotal=Math.round(Number(night.unit_price)*100)*count/100;
                 const surcharge=Number(night.surcharge)>0?'<small class="hv-price-surcharge">Phụ thu '+(night.source==='day'?'ngày':night.source==='season'?'mùa':'')+' +'+escapePriceText(money(night.surcharge))+'</small>':'';
-                row.innerHTML='<td><span class="hv-price-date">'+escapePriceText(night.date.split('-').reverse().join('/'))+'</span></td><td><span class="hv-price-unit">'+escapePriceText(money(night.unit_price))+'</span><span class="hv-price-multiplier">× '+count+' phòng</span>'+surcharge+'</td><td><span class="hv-price-amount">'+escapePriceText(money(lineTotal))+'</span></td>';
+                const sale=Number(night.sale_percent)>0?'<small class="hv-price-sale"><span>Giảm '+Number(night.sale_percent)+'%</span> · <s>'+escapePriceText(money(night.original_price))+'</s></small>':'';
+                row.innerHTML='<td><span class="hv-price-date">'+escapePriceText(night.date.split('-').reverse().join('/'))+'</span></td><td><span class="hv-price-unit">'+escapePriceText(money(night.unit_price))+'</span><span class="hv-price-multiplier">× '+count+' phòng</span>'+surcharge+sale+'</td><td><span class="hv-price-amount">'+escapePriceText(money(lineTotal))+'</span></td>';
                 breakdown.appendChild(row);
             }
             document.getElementById('booking-surcharge-note').hidden=!quote.nightly_rates.some(night=>Number(night.surcharge)>0);
@@ -227,31 +346,47 @@
             document.getElementById('booking-nightly-rates').replaceChildren();estimate.hidden=false;
             document.getElementById('booking-surcharge-note').hidden=true;
         }
-        paintChecklist(problems);
+        renderPromo(type, type && validDates() && quantity.checkValidity() ? quote : null);
+        // Một lỗi thì câu nhắc ngay dưới ô là đủ; danh sách chỉ hiện khi có nhiều lỗi hoặc không tải được dữ liệu.
+        paintChecklist(loadErrors.length||errors.length>1?problems:[]);
         document.getElementById('booking-price-retry').hidden=!(type&&pricing.errors.has(type.id))&&stock.status!=='error';
         const needsConfirmation=!!type&&priceConfirmations.has(quoteKey()+'|'+type.id);
         document.getElementById('booking-price-confirmation').hidden=!needsConfirmation;
         const hasStock=!!type&&stock.status==='ready'&&stock.counts.has(type.id)&&stock.counts.get(type.id)>=count;
         const submit=document.getElementById('submit-booking-btn');
-        submit.disabled = !localDemo || demoBusy || bookingCreated || needsConfirmation || !type || !validDates()
-            || !quote || problems.length > 0 || !hasStock;
-        let state='incomplete',summary;
-        if(bookingCreated){state='created';summary='Đã tạo đơn. Đang chuyển bạn đến trang thanh toán…';}
-        else if(demoBusy){state='submitting';summary='Đang tạo đơn từ thông tin bạn vừa xác nhận. Vui lòng chờ, không bấm đặt lại.';}
-        else if(problems.length){
-            state=Object.keys(fields).length?'incomplete':'error';
-            summary=!checkIn.value&&!checkOut.value?'Bạn chưa chọn ngày nhận phòng và ngày trả phòng.':problems[0].message;
-        }
-        else if(submitProblem){state='error';summary=submitProblem;}
-        else if(!localDemo){state='unavailable';summary='Đặt phòng trực tuyến hiện chưa mở. Vui lòng liên hệ khách sạn để đặt phòng.';}
-        else if(stock.status==='loading'||!hasStock){state='checking-rooms';summary='Đang kiểm tra '+count+' phòng '+type.name+' từ '+checkIn.value.split('-').reverse().join('/')+' đến '+checkOut.value.split('-').reverse().join('/')+'. Vui lòng chờ.';}
-        else if(!quote){state='checking-price';summary='Đang lấy giá từng đêm cho '+count+' phòng '+type.name+'. Vui lòng chờ báo giá trước khi đặt.';}
-        else if(needsConfirmation){state='price-changed';summary='Giá đã thay đổi. Xem Chi tiết giá và đánh dấu xác nhận giá mới để tiếp tục.';}
-        else if(!localStorage.getItem('token')){state='login-required';summary='Đã có giá và đủ phòng. Bạn cần đăng nhập; bấm Tiếp tục đặt phòng để đăng nhập.';}
-        else{state='ready';summary='Đã đủ thông tin, có giá và đủ '+count+' phòng. Bạn có thể tiếp tục đặt phòng.';}
-        status.textContent=summary;status.dataset.state=state;
+        // Chỉ còn thiếu thông tin thì nút vẫn bấm được: bấm vào là mở đúng chỗ cần chọn.
+        const guidable=!problems.length&&missing.length>0;
+        submit.disabled = !localDemo || demoBusy || bookingCreated || (!guidable && (needsConfirmation || !type || !validDates()
+            || !quote || problems.length > 0 || !hasStock || promo.pending));
+        // Dòng trạng thái chỉ nói chuyện đang xảy ra; lỗi đã hiện ngay dưới ô nên không lặp lại ở đây.
+        let state='incomplete',summary='';
+        if(bookingCreated){state='created';summary='Đã tạo đơn, đang mở trang thanh toán…';}
+        else if(demoBusy){state='submitting';summary='Đang tạo đơn, bạn chờ chút nhé…';}
+        else if(problems.length)state=errors.length?'incomplete':'error';
+        else if(submitProblem)state='error';
+        else if(!localDemo){state='unavailable';summary='Khách sạn này chưa mở đặt phòng trực tuyến. Bạn liên hệ khách sạn nhé.';}
+        else if(missing.length)state='incomplete';
+        else if(stock.status==='loading'||!hasStock){state='checking-rooms';summary='Đang kiểm tra phòng trống…';}
+        else if(!quote){state='checking-price';summary='Đang lấy giá…';}
+        else if(needsConfirmation){state='price-changed';summary='Giá vừa thay đổi. Bạn xem lại và tích ô xác nhận ở Chi tiết giá nhé.';}
+        else if(!localStorage.getItem('token')){state='login-required';summary='✓ Còn phòng. Bạn đăng nhập để đặt nhé.';}
+        else{state='ready';summary='✓ Còn phòng, bạn đặt được ngay.';}
+        status.textContent=summary;status.dataset.state=state;status.hidden=!summary;
         status.dataset.availability=state==='ready'||state==='created'?'success':state==='error'?'danger':state.startsWith('checking')||state==='submitting'?'loading':'idle';
-        document.getElementById('booking-next-step').textContent=problems.length?'Chưa thể tiếp tục: '+problems.length+' mục cần bổ sung hoặc điều chỉnh. Bấm từng dòng trong danh sách bên trên để tới đúng mục.':summary;
+        // Dưới nút đặt: một câu việc cần làm tiếp, bấm vào là tới đúng chỗ.
+        let step='',go=null;
+        if(localDemo&&!demoBusy&&!bookingCreated){
+            if(loadErrors.length){step='Bấm “Tải lại giá và phòng trống” ở trên nhé';go=()=>focusTarget('booking-price-retry');}
+            else if(errors.length){step='Bạn xem lại chỗ tô cam ở trên nhé';go=()=>focusTarget(errors[0].target);}
+            // Chỉ thiếu loại phòng thì ô chọn phòng đã nói rõ; chỉ nhắc khi khách bấm đặt.
+            else if(missing.length&&missing[0]!=='room_type_id'){
+                step=!checkIn.value&&!checkOut.value?'Chọn ngày nhận và trả phòng để xem giá':missing[0]==='check_in'?'Chọn ngày nhận phòng để xem giá':'Chọn ngày trả phòng để xem giá';
+                go=guideMissing;
+            }
+        }
+        const nextStep=document.getElementById('booking-next-step');
+        nextStep.replaceChildren();nextStep.hidden=!step;
+        if(step){const link=actionButton(step,go);link.className='hv-next-link';nextStep.appendChild(link);}
     }
 
     if (localDemo) {
@@ -267,11 +402,15 @@
         }
         submit.addEventListener('click', async () => {
             if (demoBusy || submit.disabled) return;
+            if (guideMissing()) return;
             if (!localStorage.getItem('token')) { location.assign('/login?redirect=' + encodeURIComponent(location.pathname + location.search)); return; }
             if (!note.reportValidity()) {calcPrice();note.focus();return;}
             const type = HolidayVietDetailRooms.types.get(Number(document.getElementById('room-select').value));
             const quote=getQuote(type.id);if(!quote){calcPrice();return;}
+            // Khách gõ mã nhưng chưa bấm Áp dụng: áp dụng trước để họ thấy tổng tiền rồi mới đặt.
+            if(promoInput&&promoInput.value.trim().toUpperCase()!==promo.code){applyPromo();promoPanel.open=true;promoPanel.scrollIntoView({block:'nearest',behavior:'smooth'});return;}
             const payload = {hotel_id:HOTEL_ID,room_type_id:type.id,quantity:Number(quantity.value),num_guests:Number(guests.value),check_in:checkIn.value,check_out:checkOut.value,payment_method:'demo',special_request:note.value.trim(),quote_hash:quote.quote_hash};
+            if(promo.result&&promo.key===promoKey(type,quote)){payload.promo_code=promo.result.code;payload.promo_discount=promo.result.discount_amount;}
             const signature = JSON.stringify(payload);
             if (signature !== demoSignature) { demoSignature = signature;demoRequestKey = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join(''); }
             const requestSelection=selectionKey();
@@ -289,6 +428,8 @@
                         const value=Array.isArray(values)?values[0]:values;
                         serverFieldErrors[field]=apiMessage({message:value},fallbacks[field]);
                     }
+                    if(data?.errors?.promo_code){promo.result=null;promo.error=apiMessage({message:data.errors.promo_code[0]},'Mã giảm giá không còn áp dụng được.');promoPanel.open=true;}
+                    else if(payload.promo_code&&response.status===409)promo.key='';
                     // Refresh conflicts/stock errors for review, without creating another order automatically.
                     if(response.status===409||response.status===422)await refreshAvailability();
                     const text=requestMessage(response.status,'booking',data);
@@ -359,14 +500,42 @@
     }
 
     [checkIn, checkOut].forEach(field => field.addEventListener('change', refreshAvailability));
+    const minus = document.getElementById('room-quantity-minus'), plus = document.getElementById('room-quantity-plus');
+    const quantityNote = document.getElementById('booking-quantity-note');
+    function paintStepper() { minus.disabled = Number(quantity.value) <= 1;plus.disabled = Number(quantity.value) >= 10; }
+    function setQuantity(value) {
+        quantity.value = String(Math.min(10, Math.max(1, value)));
+        quantity.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    // Gõ quá giới hạn thì tự chỉnh về mức cho phép, không báo lỗi. Phải đăng ký trước phần tính giá.
+    quantity.addEventListener('input', () => {
+        const typed = Number(quantity.value);
+        if (quantity.value !== '') {
+            const allowed = Math.min(10, Math.max(1, Math.trunc(typed) || 1));
+            if (allowed !== typed) quantity.value = String(allowed);
+        }
+        quantityNote.textContent = typed > 10 ? 'Mỗi lần đặt tối đa 10 phòng.' : '';
+        quantityNote.hidden = !(typed > 10);
+        paintStepper();
+    });
+    quantity.addEventListener('change', () => { if (quantity.value === '') setQuantity(1); });
+    minus.addEventListener('click', () => setQuantity((Number(quantity.value) || 1) - 1));
+    plus.addEventListener('click', () => setQuantity((Number(quantity.value) || 0) + 1));
+    paintStepper();
     let inputTimer;
     [guests, quantity].forEach(field => field.addEventListener('input', () => {
         HolidayVietDetailRooms.sync();
         calcPrice();
         clearTimeout(inputTimer);
-        inputTimer = setTimeout(refreshAvailability, 250);
+        // Đợi khách bấm +/− xong mới hỏi giá, tránh bị máy chủ chặn vì gửi quá nhiều lần.
+        inputTimer = setTimeout(refreshAvailability, 600);
     }));
     note?.addEventListener('input',calcPrice);
+    document.getElementById('booking-promo-apply')?.addEventListener('click',applyPromo);
+    promoInput?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();applyPromo();}});
+    // Sửa mã thì bỏ mức giảm đang hiện, tránh tưởng mã mới đã được áp dụng.
+    document.querySelectorAll('[data-voucher]').forEach(button=>button.addEventListener('click',()=>{promoInput.value=button.dataset.voucher;applyPromo();}));
+    promoInput?.addEventListener('input',()=>{if((promo.code||promo.error)&&promoInput.value.trim().toUpperCase()!==promo.code){Object.assign(promo,{code:'',key:'',result:null,error:'',pending:false,serial:promo.serial+1});calcPrice();}});
     window.calcPrice = calcPrice;
     document.getElementById('booking-price-accept').addEventListener('change',()=>{
         const typeId=Number(document.getElementById('room-select').value);

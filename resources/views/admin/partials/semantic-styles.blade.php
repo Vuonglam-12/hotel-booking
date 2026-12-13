@@ -31,7 +31,7 @@
     padding: 9px 14px; font-weight: 600; box-shadow: none; text-decoration: none; transform: none;
 }
 .admin-ui :is(.btn-primary, .btn-save, .hd-save, .hd-add, .ga-primary, .exa-button--primary, .image-editor-upload):hover:not(:disabled) {
-    background: #1D4ED8; border-color: #1D4ED8; color: #FFF; box-shadow: none; transform: none;
+    background: var(--admin-primary-text,#1D4ED8); border-color: var(--admin-primary-text,#1D4ED8); color: #FFF; box-shadow: none; transform: none;
 }
 .admin-ui :is(.btn-action, .btn-act, .btn-modal-action, .btn-confirm, .btn-complete, .btn-approve, .btn-reject, .btn-secondary, .btn-cancel-modal, .hd-edit, .hd-room-edit, .hd-cancel, .hd-retry, .ga-button, .exa-button, .image-editor-action, .admin-action) {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px;
@@ -44,7 +44,7 @@
 .admin-ui :is(.btn-action, .btn-act, .btn-modal-action, .btn-confirm, .btn-complete, .btn-approve, .btn-reject, .btn-secondary, .btn-cancel-modal, .hd-edit, .hd-room-edit, .hd-cancel, .hd-retry, .ga-button, .exa-button, .image-editor-action, .admin-action):hover:not(:disabled) {
     border-color: var(--tone, #64748B); background: var(--tone-soft, #F1F5F9); color: var(--tone-text, #142B49); box-shadow: none; transform: none;
 }
-.admin-ui :is(.ga-button.ga-primary, .exa-button.exa-button--primary):hover:not(:disabled) { background: #1D4ED8; border-color: #1D4ED8; color: #FFF; }
+.admin-ui :is(.ga-button.ga-primary, .exa-button.exa-button--primary):hover:not(:disabled) { background: var(--admin-primary-text,#1D4ED8); border-color: var(--admin-primary-text,#1D4ED8); color: #FFF; }
 .admin-ui :is(.ga-actions, .exa-actions, .hotel-row-actions) { gap: 6px; }
 .admin-ui :is(button, a)[data-admin-action] .admin-icon { width: 16px; height: 16px; }
 .admin-ui :is(.ga-toolbar, .filter-group) { flex-wrap: wrap; }
@@ -66,8 +66,8 @@
 .admin-ui .hotel-action-menu-list :is(a, button) { display: flex; align-items: center; gap: 7px; min-height: 36px; border-radius: 6px; color: var(--tone-text, #475569); }
 .admin-ui .hotel-action-menu-list :is(a, button):hover { background: var(--tone-soft, #F1F5F9); }
 .admin-ui :is(.modal-close, .ga-dialog-head > button, .exa-dialog-header > button) { min-width: 36px; min-height: 36px; border-radius: 8px; background: #F1F5F9; color: #475569; }
-.admin-ui :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #2563EB; outline-offset: 3px; }
-.admin-ui :is(input[type="checkbox"], input[type="radio"]) { accent-color: #2563EB; }
+.admin-ui :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid var(--admin-primary,#2563EB); outline-offset: 3px; }
+.admin-ui :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--admin-primary,#2563EB); }
 .admin-ui :is(button, input, select, textarea):disabled, .admin-ui a[aria-disabled="true"] { opacity: .55; cursor: not-allowed; box-shadow: none; transform: none; }
 .admin-ui button[aria-busy="true"] { cursor: progress; }
 .admin-ui button[aria-busy="true"] > .admin-icon { display: none; }
@@ -81,8 +81,8 @@
 .admin-ui #ga-notice::before { content: '✓'; display: inline-block; margin-right: 7px; font-weight: 700; }
 .admin-ui .admin-toast {
     align-items: flex-start; gap: 10px; width: max-content; max-width: min(460px, calc(100vw - 32px));
-    background: var(--tone-soft, #EFF6FF); color: var(--tone-text, #1D4ED8); border: 1px solid var(--tone-border, #BFDBFE);
-    border-left: 4px solid var(--tone, #2563EB); box-shadow: 0 8px 28px #142B491F; overflow-wrap: anywhere;
+    background: var(--tone-soft, var(--admin-primary-soft,#EFF6FF)); color: var(--tone-text, var(--admin-primary-text,#1D4ED8)); border: 1px solid var(--tone-border, var(--admin-primary-border,#BFDBFE));
+    border-left: 4px solid var(--tone, var(--admin-primary,#2563EB)); box-shadow: 0 8px 28px #142B491F; overflow-wrap: anywhere;
 }
 .admin-ui .admin-toast > .admin-icon { width: 19px; height: 19px; margin-top: 1px; }
 .admin-ui #adminToastIcon { flex: 0 0 20px; }

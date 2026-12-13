@@ -4,7 +4,7 @@ Ngày: **25/10/2026**. **DONE phần khảo sát READ-ONLY trong phạm vi đư�
 
 Đã dùng đúng file RO do chủ dự án cung cấp, login-path `aurel_catalog_ro`. Không đọc `.env`, không dùng credential quản trị, không bootstrap Laravel, không gọi API ứng dụng, migration, seed hoặc importer. Không đọc row khách hàng, lịch trình, đặt phòng, thanh toán hoặc hóa đơn. Chỉ SELECT/SHOW catalog và metadata liên quan; không có SQL ghi dữ liệu. File mới/cập nhật chỉ là báo cáo và bằng chứng dưới `docs/`.
 
-Bằng chứng: [JSON khảo sát thật](validation/catalog-live-readonly-phase5c1-2026-10-25.json), [đối chiếu đủ 47 dòng](validation/attraction-live-location-review-phase5c1.csv), [kiểm tra ảnh khách sạn](validation/hotel-image-readonly-review-phase5c1.csv). Đây là các quan sát tại thời điểm đọc, không phải backup snapshot nhất quán.
+Bằng chứng: [JSON khảo sát thật](validation/catalog/catalog-live-readonly-phase5c1-2026-10-25.json), [đối chiếu đủ 47 dòng](validation/catalog/attraction-live-location-review-phase5c1.csv), [kiểm tra ảnh khách sạn](validation/catalog/hotel-image-readonly-review-phase5c1.csv). Đây là các quan sát tại thời điểm đọc, không phải backup snapshot nhất quán.
 
 ## 1. DONE / PARTIAL / BLOCKED
 

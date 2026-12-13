@@ -2,7 +2,7 @@
 
 Ngày: **24/10/2026**. **PASS phần mã nguồn và kiểm thử synthetic; NO-GO triển khai vào `hotel_booking`.**
 
-Đã đọc [báo cáo 5A](deployment-readiness-phase5a.md) và [47 dòng đối chiếu](validation/attraction-seed-review-phase5a.csv). Không đọc `.env`, không kết nối database chính, không sửa dữ liệu/ảnh gốc, Header, khách sạn, Booking, Payment, Login hoặc Lịch trình AI. Không chạy full test suite. Các thao tác ghi/migration/seed/import chỉ diễn ra trên instance MySQL synthetic do runner tạo và sở hữu hoặc SQLite in-memory. Không công bố bài Blog thật.
+Đã đọc [báo cáo 5A](deployment-readiness-phase5a.md) và [47 dòng đối chiếu](validation/catalog/attraction-seed-review-phase5a.csv). Không đọc `.env`, không kết nối database chính, không sửa dữ liệu/ảnh gốc, Header, khách sạn, Booking, Payment, Login hoặc Lịch trình AI. Không chạy full test suite. Các thao tác ghi/migration/seed/import chỉ diễn ra trên instance MySQL synthetic do runner tạo và sở hữu hoặc SQLite in-memory. Không công bố bài Blog thật.
 
 ## 1. DONE / PARTIAL / BLOCKED
 
@@ -35,7 +35,7 @@ Giữ nguyên guard `hotel_booking` và `--allow-primary`; không sử dụng c�
 
 ## 3. Chất lượng 47 dòng Trải nghiệm
 
-Nguồn chi tiết: [attraction-data-quality-phase5b.csv](validation/attraction-data-quality-phase5b.csv). ID trong fixture cố ý khác thứ tự cũ; không dùng ID test làm ID thật.
+Nguồn chi tiết: [attraction-data-quality-phase5b.csv](validation/catalog/attraction-data-quality-phase5b.csv). ID trong fixture cố ý khác thứ tự cũ; không dùng ID test làm ID thật.
 
 | Key nguồn | Địa phương trong hệ thống nguồn | Số dòng |
 |---|---|---:|
@@ -64,7 +64,7 @@ Thiếu ảnh/địa chỉ/tọa độ không phải tất cả đều là đi�
 
 ## 4. Danh sách ảnh cần kiểm tra quyền sử dụng
 
-[image-rights-review-phase5b.csv](validation/image-rights-review-phase5b.csv) liệt kê đủ chín ảnh bìa, kèm SHA-256: `public/image/L-1.jpg`, `L-2.jpg`, `L-3.jpg`, `L-4.jpg`, **`L5.jpg`**, `L-6.jpg`, `L-7.jpg`, `L-8.jpg`, `L-9.jpg`.
+[image-rights-review-phase5b.csv](validation/catalog/image-rights-review-phase5b.csv) liệt kê đủ chín ảnh bìa, kèm SHA-256: `public/image/L-1.jpg`, `L-2.jpg`, `L-3.jpg`, `L-4.jpg`, **`L5.jpg`**, `L-6.jpg`, `L-7.jpg`, `L-8.jpg`, `L-9.jpg`.
 
 Chín ảnh khớp hash đã kiểm tra ở 5A, không sửa/xóa/thay thế. Tình trạng quyền dùng của tất cả ảnh là **UNVERIFIED**; chưa có chứng cứ giấy phép, phạm vi sử dụng hoặc người có thẩm quyền cấp quyền. Cần xác nhận nguồn, chủ sở hữu, quyền dùng trên website thương mại và cách ghi credit. Không suy ra giấy phép từ EXIF trống, ảnh đọc được, ghi chú nguồn hoặc câu mô tả trong bài.
 
@@ -80,7 +80,7 @@ Chín ảnh khớp hash đã kiểm tra ở 5A, không sửa/xóa/thay thế. T�
 - **4 tests / 148 assertions PASS** trên SQLite in-memory: import, bảo toàn dữ liệu, command guard và route Blog tương thích.
 - PHP lint/Node syntax checks PASS cho các file mã nguồn/test thay đổi. Không chạy full suite. Không chạy lại Chrome trong 5B vì không sửa giao diện; 21 nhóm Chrome là **bằng chứng lịch sử Phase 4**, không phải kết quả mới của 5B. Fixtures/browser assertions đã cập nhật để không phụ thuộc việc tự publish bài 1; lần chạy browser kế tiếp dùng bài synthetic cho phần nổi bật/chi tiết.
 - Lần đầu bộ test mới FAIL do dùng `useResourcePath` không tồn tại trong Laravel 10 và so thứ tự key JSON MySQL; đã sửa fixture/phép so sánh, chạy lại PASS. Không thay đổi ứng dụng để chiều theo các lỗi test này. Instance của lần FAIL và lần PASS đều được shutdown.
-- MySQL hoàn tất shutdown, exit **0**; không triển khai sau kiểm thử. Bằng chứng đã loại credentials: [catalog-safety-phase5b.json](validation/catalog-safety-phase5b.json). Không chia sẻ `stage.json`, bootstrap secrets hoặc token test.
+- MySQL hoàn tất shutdown, exit **0**; không triển khai sau kiểm thử. Bằng chứng đã loại credentials: [catalog-safety-phase5b.json](validation/catalog/catalog-safety-phase5b.json). Không chia sẻ `stage.json`, bootstrap secrets hoặc token test.
 
 Lệnh **đã chạy**, chỉ tạo/ghi môi trường test do runner sở hữu:
 
@@ -98,7 +98,7 @@ php -d extension=pdo_sqlite -d extension=sqlite3 vendor/bin/phpunit -c phpunit.g
 | Test hồi quy — sửa kỳ vọng importer | `tests/Feature/CatalogMysqlIntegrationTest.php`; `tests/Feature/GuideModuleTest.php` |
 | Runner — thêm chế độ tập trung, giữ guard | `tests/Support/run_catalog_mysql_integration.cjs` |
 | Fixture/browser — dùng bài synthetic thay bài nhập tự publish | `tests/Support/CatalogMysqlFixture.php`; `tests/Frontend/catalog-mysql.browser.cjs`; `tests/Support/guide_browser_setup.php`; `tests/Frontend/guides.browser.cjs` |
-| Báo cáo mới | `docs/catalog-data-safety-phase5b.md`; `docs/validation/catalog-safety-phase5b.json`; `docs/validation/attraction-data-quality-phase5b.csv`; `docs/validation/image-rights-review-phase5b.csv` |
+| Báo cáo mới | `docs/catalog-data-safety-phase5b.md`; `docs/validation/catalog/catalog-safety-phase5b.json`; `docs/validation/catalog/attraction-data-quality-phase5b.csv`; `docs/validation/catalog/image-rights-review-phase5b.csv` |
 
 Không sửa migration lịch sử, seeder, model, schema guard, service Trải nghiệm hoặc dữ liệu nguồn. Báo cáo 5A được giữ nguyên như mốc lịch sử; hành vi auto-publish ghi ở 5A đã được thay thế bởi chính sách draft trong 5B.
 

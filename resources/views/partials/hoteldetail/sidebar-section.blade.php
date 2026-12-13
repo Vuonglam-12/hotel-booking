@@ -193,10 +193,60 @@
         outline-offset: 3px;
     }
 
+    .hv-promo { margin-block: 14px; }
+    .hv-promo .hv-booking-label span { color: #64748B; font-size: 12px; }
+    .hv-promo-box { border: 1px solid #94A3B8; border-radius: 12px; background: #fff; }
+    .hv-promo-box:not([open]):hover { border-color: #2563EB; }
+    .hv-promo-box summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 10px 14px; border-radius: 12px; color: #0F172A; font-size: 14px; line-height: 1.5; list-style: none; cursor: pointer; }
+    .hv-promo-box summary::-webkit-details-marker { display: none; }
+    .hv-promo-box summary svg { flex-shrink: 0; transition: transform .15s; }
+    .hv-promo-box[open] summary svg { transform: rotate(180deg); }
+    #booking-promo-title { display: block; font-weight: 600; }
+    #booking-promo-saved { display: block; margin-top: 2px; color: #15803D; font-size: 13px; font-weight: 700; }
+    #booking-promo-saved[hidden] { display: none; }
+    .hv-promo-body { padding: 12px 12px 6px; border-top: 1px solid #E2E8F0; }
+    .hv-promo-row { display: flex; gap: 8px; }
+    .hv-promo-row input { flex: 1; min-width: 0; text-transform: uppercase; }
+    .hv-promo-row input::placeholder { text-transform: none; }
+    .hv-promo-row button { flex-shrink: 0; width: auto; }
+    .hv-promo-feedback { margin: 8px 0; padding: 9px 12px; border-radius: 10px; background: #F1F5F9; font-size: 13px; line-height: 1.55; color: #334155; }
+    .hv-promo-feedback[data-tone="success"] { background: #F0FDF4; color: #15803D; }
+    .hv-promo-feedback[data-tone="warn"] { background: #FFFBEB; color: #92400E; }
+    .hv-promo-feedback[data-tone="danger"] { background: #FEF2F2; color: #B91C1C; }
+    .hv-promo-feedback.hv-flash { animation: hv-flash .7s ease; }
+    @keyframes hv-flash { 35% { box-shadow: 0 0 0 4px rgba(37,99,235,.3); } }
+    .hv-booking-panel .hv-field-fix { display: block; margin-top: 8px; padding: 8px 16px; border: 0; border-radius: 8px; background: #2563EB; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .hv-booking-panel .hv-field-fix:hover { background: #1D4ED8; }
+    .hv-booking-panel .hv-next-link { width: 100%; padding: 4px 0; border: 0; background: none; color: #1D4ED8; font: inherit; font-size: 13px; font-weight: 600; text-align: center; cursor: pointer; }
+    .hv-booking-panel .hv-next-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .hv-stepper { display: flex; gap: 8px; }
+    .hv-booking-panel .hv-stepper button { flex-shrink: 0; width: 52px; min-height: 48px; border: 1px solid #94A3B8; border-radius: 12px; background: #fff; color: #0F172A; font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+    .hv-booking-panel .hv-stepper button:hover:not(:disabled) { border-color: #2563EB; background: #EFF6FF; }
+    .hv-booking-panel .hv-stepper button:disabled { opacity: .35; cursor: default; }
+    .hv-booking-panel .hv-stepper input { flex: 1; min-width: 0; text-align: center; font-weight: 600; appearance: textfield; -moz-appearance: textfield; }
+    .hv-stepper input::-webkit-outer-spin-button, .hv-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .hv-price-totals .hv-price-discount[hidden] { display: none; }
+    .hv-price-discount dd { color: #15803D; }
+    .hv-vouchers { display: grid; gap: 8px; margin: 10px 0; }
+    .hv-booking-panel .hv-voucher { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 9px 12px; border: 1px dashed #6B93E8; border-radius: 10px; background: #fff; color: #142B49; font: inherit; line-height: 1.5; text-align: left; cursor: pointer; }
+    .hv-booking-panel .hv-voucher:hover { background: #F5F9FF; }
+    .hv-voucher strong { display: block; font-size: 13px; letter-spacing: .04em; }
+    .hv-voucher small { display: block; color: #475569; font-size: 12px; }
+    .hv-voucher em { flex-shrink: 0; color: #1D4ED8; font-size: 13px; font-style: normal; font-weight: 700; }
+    .hv-booking-panel .hv-voucher[aria-pressed="true"] { border: 1px solid #15803D; background: #F0FDF4; }
+    .hv-voucher[aria-pressed="true"] em { color: #15803D; }
+    .hv-booking-panel .hv-voucher:disabled { border-color: #CBD5E1; background: #F8FAFC; cursor: default; }
+    .hv-voucher:disabled em { color: #92400E; }
+    .hv-sale-note { margin: 0 0 14px; padding: 10px 12px; border: 1px solid #FECACA; border-radius: 10px; background: #FEF2F2; color: #991B1B; font-size: 13px; line-height: 1.55; }
+
 </style>
 <section class="hv-booking-panel" id="hotel-booking-panel" aria-labelledby="booking-panel-heading">
     <h2 id="booking-panel-heading">Lựa chọn lưu trú</h2>
     <p class="hv-booking-intro">Chọn ngày và loại phòng phù hợp với chuyến đi.</p>
+    @php($hotelSale = app(\App\Services\HotelSaleService::class)->forHotel((int) $hotel->id))
+    @if($hotelSale)
+        <p class="hv-sale-note">Giảm {{ (int) $hotelSale->percent }}% cho các đêm từ {{ \Carbon\Carbon::parse($hotelSale->starts_on)->format('d/m/Y') }} đến {{ \Carbon\Carbon::parse($hotelSale->ends_on)->format('d/m/Y') }}.</p>
+    @endif
     <div class="hv-booking-fields">
         <div class="hv-booking-dates hv-stay-date-fields">
             <div>
@@ -256,11 +306,31 @@
                 </p>
             </div>
 
-        <div><span class="hv-booking-label">Phòng</span><div id="room-type-display" tabindex="-1" aria-describedby="booking-room-feedback"><span id="room-type-display-text">Chưa chọn phòng</span></div><a id="booking-choose-room" class="hv-booking-change" href="#hotel-room-types">Chọn loại phòng</a><a id="change-room-selection" class="hv-booking-change" href="#hotel-room-types" hidden>Đổi loại phòng</a><p id="booking-room-feedback" class="hv-field-feedback" hidden></p></div>
-        <div><label for="room-quantity">Số lượng phòng</label><input type="number" id="room-quantity" class="hv-input" min="1" max="10" step="1" required value="{{ max(1,min(10,(int)request('quantity',1))) }}" aria-describedby="booking-quantity-feedback"><p id="booking-quantity-feedback" class="hv-field-feedback" hidden></p></div>
+        <div class="hv-room-picker-field">
+            <span class="hv-booking-label">Phòng</span>
+            <button type="button" id="room-type-display" aria-expanded="false" aria-controls="room-picker-list" aria-describedby="booking-room-feedback">
+                <span>
+                    <span id="room-type-display-text">Chọn loại phòng</span>
+                    <span id="room-type-display-price" hidden></span>
+                </span>
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div id="room-picker-list" class="hv-room-picker-list" role="group" aria-label="Danh sách loại phòng" hidden></div>
+            <p id="booking-room-feedback" class="hv-field-feedback" hidden></p>
+        </div>
+        <div>
+            <label for="room-quantity">Số lượng phòng</label>
+            <div class="hv-stepper">
+                <button type="button" id="room-quantity-minus" aria-label="Bớt một phòng">−</button>
+                <input type="number" id="room-quantity" class="hv-input" min="1" max="10" step="1" inputmode="numeric" required value="{{ max(1,min(10,(int)request('quantity',1))) }}" aria-describedby="booking-quantity-note booking-quantity-feedback">
+                <button type="button" id="room-quantity-plus" aria-label="Thêm một phòng">+</button>
+            </div>
+            <p id="booking-quantity-note" class="hv-booking-help" role="status" hidden></p>
+            <p id="booking-quantity-feedback" class="hv-field-feedback" hidden></p>
+        </div>
     </div>
     <input type="hidden" id="room-select"><input type="hidden" id="room-select-price"><input type="hidden" id="room-select-name"><input type="hidden" id="selected-room-id">
-    <p class="hv-booking-status" id="booking-availability" role="status" aria-live="polite" aria-atomic="true">Bạn chưa chọn ngày nhận phòng và ngày trả phòng.</p>
+    <p class="hv-booking-status" id="booking-availability" role="status" aria-live="polite" aria-atomic="true" hidden></p>
     <div class="hv-booking-checklist" id="booking-error" aria-label="Thông tin cần kiểm tra trước khi đặt phòng" hidden></div>
     <button type="button" id="booking-price-retry" class="hv-button" hidden>Tải lại giá và phòng trống</button>
     <div class="hv-booking-estimate hv-price-card" id="price-estimate" hidden>
@@ -270,20 +340,55 @@
                 <p class="hv-price-context"><strong>{{ $hotel->name }}</strong><span id="booking-priced-room"></span></p>
                 <div class="hv-price-stay"><span id="booking-room-quantity">—</span><span aria-hidden="true">·</span><span id="booking-nights">—</span><span id="booking-unit-price" hidden>—</span></div>
                 <div class="hv-nightly-scroll"><table class="hv-nightly-table"><thead><tr><th>Đêm lưu trú</th><th>Đơn giá × phòng</th><th>Thành tiền</th></tr></thead><tbody id="booking-nightly-rates"></tbody></table></div>
-                <dl class="hv-price-totals"><div><dt>Tiền phòng</dt><dd id="price-subtotal">—</dd></div><div class="hv-price-grand-total"><dt>Tổng thanh toán</dt><dd id="total-price">—</dd></div></dl>
+                <dl class="hv-price-totals"><div><dt>Tiền phòng</dt><dd id="price-subtotal">—</dd></div><div id="price-discount-row" class="hv-price-discount" hidden><dt>Giảm giá</dt><dd id="price-discount">—</dd></div><div class="hv-price-grand-total"><dt>Tổng thanh toán</dt><dd id="total-price">—</dd></div></dl>
                 <p id="price-label-nights" class="hv-price-note"></p>
-                <p class="hv-price-note"><span id="booking-surcharge-note" hidden>Phụ thu ngày/mùa đã nằm trong đơn giá từng đêm, không cộng lại. </span>Chưa áp dụng giảm giá. Yêu cầu thêm cần được khách sạn xác nhận.</p>
+                <p class="hv-price-note"><span id="booking-surcharge-note" hidden>Phụ thu ngày/mùa đã nằm trong đơn giá từng đêm, không cộng lại. </span><span id="booking-discount-note"></span>Yêu cầu thêm cần được khách sạn xác nhận.</p>
                 <label id="booking-price-confirmation" class="hv-price-note" hidden><input id="booking-price-accept" type="checkbox"> Giá đã thay đổi. Tôi xác nhận giá từng đêm và tổng thanh toán mới.</label>
             </div>
         </details>
     </div>
     @if(\App\Support\LocalBookingDemo::enabled())
+    <div class="hv-promo">
+        <span class="hv-booking-label">Mã giảm giá <span>(không bắt buộc)</span></span>
+        {{-- Gập sẵn cho gọn; ai cần mã thì bấm mở. --}}
+        <details class="hv-promo-box" id="booking-promo-panel">
+        <summary>
+            <span>
+                <span id="booking-promo-title">Chọn hoặc nhập mã</span>
+                <small id="booking-promo-saved" hidden></small>
+            </span>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="hv-promo-body">
+        <div class="hv-promo-row"><input type="text" id="booking-promo-code" class="hv-input" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Nhập mã giảm giá" aria-label="Mã giảm giá" aria-describedby="booking-promo-feedback"><button type="button" id="booking-promo-apply" class="hv-button">Áp dụng</button></div>
+        <p id="booking-promo-feedback" class="hv-promo-feedback" role="status" hidden></p>
+        @php($hotelVouchers = app(\App\Services\PromotionService::class)->available((int) $hotel->id))
+        @if($hotelVouchers->isNotEmpty())
+        <div class="hv-vouchers" role="group" aria-label="Voucher dùng được ở khách sạn này">
+            @foreach($hotelVouchers as $voucher)
+            <button type="button" class="hv-voucher" data-voucher="{{ $voucher['code'] }}" data-min="{{ $voucher['min_order'] }}" aria-pressed="false">
+                <span>
+                    <strong data-no-translate>{{ $voucher['code'] }}</strong>
+                    <small>{{ $voucher['headline'] }}</small>
+                    @if($voucher['own_hotel'])<small>Riêng cho khách sạn này</small>@endif
+                    @if($voucher['min_order'] > 0)<small>Đơn từ {{ number_format($voucher['min_order'], 0, ',', '.') }}đ</small>@endif
+                    @if($voucher['first_booking_only'])<small>Chỉ lần đặt phòng đầu tiên</small>@endif
+                </span>
+                <em data-voucher-action>Dùng</em>
+            </button>
+            @endforeach
+        </div>
+        @endif
+        <a class="hv-booking-change" href="{{ route('offers.index') }}" target="_blank" rel="noopener">Xem các mã đang có</a>
+        </div>
+        </details>
+    </div>
     <div class="hv-booking-note"><label for="booking-special-request">Yêu cầu thêm <span>(không bắt buộc)</span></label><textarea id="booking-special-request" class="hv-input" maxlength="500" rows="3" placeholder="Ví dụ: ưu tiên phòng yên tĩnh" aria-describedby="booking-note-feedback"></textarea><p id="booking-note-feedback" class="hv-field-feedback" hidden></p></div>
     @endif
     <p id="booking-submit-error" class="hv-booking-error" role="alert" tabindex="-1" hidden></p>
     <p id="booking-submit-action" class="hv-booking-help" hidden></p>
     <button type="button" id="submit-booking-btn" class="hv-button hv-button--primary" disabled aria-describedby="booking-next-step booking-error booking-submit-error">Tiếp tục đặt phòng</button>
-    <p id="booking-next-step" class="hv-booking-next-step">Chọn ngày nhận phòng và ngày trả phòng để tiếp tục.</p>
+    <p id="booking-next-step" class="hv-booking-next-step" hidden></p>
     @unless(\App\Support\LocalBookingDemo::enabled())<p class="hv-booking-help">Đặt phòng trực tuyến đang được cập nhật. Vui lòng liên hệ khách sạn để xác nhận sức chứa và chính sách trẻ em.</p>@endunless
     <button type="button" class="hv-button hv-detail-wishlist" id="hotel-detail-wishlist" aria-pressed="false" onclick="toggleWishlistDetail({{ $hotel->id }}, this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 0 0 0 6.364L12 20.364l7.682-7.682a4.5 4.5 0 0 0-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 0 0-6.364 0Z"/></svg><span data-wishlist-label>Lưu yêu thích</span></button>
 </section>

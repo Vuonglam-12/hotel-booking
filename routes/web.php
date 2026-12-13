@@ -14,11 +14,16 @@ use App\Http\Controllers\ExperienceController;
 */
 
 Route::get('/',             [WebController::class, 'home'])->name('home');
+Route::view('/flights', 'flights.search')->name('flights.index');
+Route::view('/car-rentals', 'transport.index', ['service' => 'cars'])->name('car-rentals.index');
+Route::permanentRedirect('/chuyen-bay', '/flights');
+Route::permanentRedirect('/thue-xe', '/car-rentals');
 Route::get('/hotels/{id}',  [WebController::class, 'hotelDetail'])->name('hotel.detail');
 Route::get('/booking/{id}', [WebController::class, 'booking'])->name('booking');
 Route::get('/login',        [WebController::class, 'login'])->name('login');
 Route::get('/register',     [WebController::class, 'register'])->name('register');
 Route::get('/deals',        [DealsController::class, 'index'])->name('deals');
+Route::get('/offers', [\App\Http\Controllers\PromotionController::class, 'offers'])->name('offers.index');
 Route::get('/blog',         [BlogController::class, 'index'])->name('blog');
 Route::get('/blog/{id}',    [BlogController::class, 'detail'])->name('blog.detail');
 Route::get('/cam-nang', [\App\Http\Controllers\GuideController::class, 'index'])->name('guides.index');
@@ -42,6 +47,8 @@ Route::middleware(\App\Http\Middleware\LocalBookingDemoOnly::class)->group(funct
 Route::get('/profile', fn() => view('user.profile'));
 Route::get('/password', fn() => view('user.password'));
 Route::get('/bookings', fn() => view('user.booking'));
+Route::get('/my-orders', fn() => view('flights.orders'))->name('flights.orders');
+Route::get('/flights/bookings/{id}', fn(int $id) => view('flights.payment', ['flightBookingId' => $id]))->whereNumber('id')->name('flights.payment');
 Route::get('/itineraries', fn() => view('user.itineraries'));
 Route::get('/settings', fn() => view('user.settings'));
 
@@ -57,7 +64,10 @@ Route::get('/reset-password/{token}', function ($token) {
 // ADMIN ROUTES - Blade views
 // ==========================================
 Route::prefix('admin')->name('admin.')->group(function () {
-    
+    Route::view('/flights', 'admin.flights')->name('flights');
+    Route::view('/promotions', 'admin.promotions')->name('promotions');
+    Route::view('/settings', 'admin.settings')->name('settings');
+
     // Login page (không cần middleware)
     Route::get('/login', function () {
         return view('admin.login');

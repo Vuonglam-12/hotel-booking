@@ -47,7 +47,7 @@ ZIP: **2.522.269 byte**. SHA-256:
 
 `d487bfc006050aac5c3b09f7da8cbd768fad2f8f73b08c12bd9c4d6506448eb2`
 
-Bằng chứng: [experience-commons-export.json](validation/experience-commons-export.json). Công cụ mới: `tools/export-experience-commons-review.py`, chỉ đọc bộ duyệt sẵn có và tạo bản xuất riêng, không bootstrap Laravel, network hoặc database. Thao tác xác minh Commons API và kiểm tra Chrome được chạy riêng; không đọc `.env` hoặc sử dụng credential MySQL.
+Bằng chứng: [experience-commons-export.json](validation/experiences/experience-commons-export.json). Công cụ mới: `tools/export-experience-commons-review.py`, chỉ đọc bộ duyệt sẵn có và tạo bản xuất riêng, không bootstrap Laravel, network hoặc database. Thao tác xác minh Commons API và kiểm tra Chrome được chạy riêng; không đọc `.env` hoặc sử dụng credential MySQL.
 
 - **DONE:** xuất bộ ảnh/nội dung và kiểm chứng đầy đủ.
 - **PARTIAL:** 7 dòng không kèm ảnh Commons, có lý do trong `skipped.csv`; thông tin cơ sở còn thiếu giữ nguyên trạng thái chờ xác minh.

@@ -8,7 +8,7 @@ Tại thời điểm hoàn tất đợt ảnh: danh mục **362 → 362**, phòn
 
 Ảnh lấy từ gallery đúng hạng hoặc ảnh được nguồn đặt phòng gắn rõ với tên/ID hạng tại đúng cơ sở. Có ảnh phòng ngủ, phòng khách, phòng tắm, sân hiên/hồ bơi và ngoại thất villa trong chính gallery của hạng; không mô tả các ảnh này thành ảnh chụp từng số phòng vật lý. Các gallery cũ có nhiều ảnh tiếp tục được giữ.
 
-Ngày đối chiếu: **31/10/2026**. URL trang nguồn, URL ảnh, đường dẫn nội bộ và mã băm từng ảnh có trong [CSV nguồn ảnh](validation/room-type-photos-2026-10-31.csv) và [manifest](../database/data/verified-room-type-photos-2026-10-31.json); nguồn cũng đã ghi vào `hotel_room_type_evidence`.
+Ngày đối chiếu: **31/10/2026**. URL trang nguồn, URL ảnh, đường dẫn nội bộ và mã băm từng ảnh có trong [CSV nguồn ảnh](validation/rooms/room-type-photos-2026-10-31.csv) và [manifest](../database/data/verified-room-type-photos-2026-10-31.json); nguồn cũng đã ghi vào `hotel_room_type_evidence`.
 
 | Khách sạn | Loại có ảnh trước/sau | Phòng vật lý | Nguồn ảnh bổ sung (đại diện) | Còn thiếu ảnh |
 |---|---:|---:|---|---:|

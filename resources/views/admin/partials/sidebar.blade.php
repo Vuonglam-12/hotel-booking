@@ -10,14 +10,15 @@
             ['label' => 'Khách hàng', 'route' => 'admin.customers', 'icon' => 'users-round'],
             ['label' => 'Đánh giá', 'route' => 'admin.reviews', 'icon' => 'star', 'badge' => 'js-review-badge'],
             ['label' => 'Đặt phòng', 'route' => 'admin.bookings', 'icon' => 'calendar-days', 'badge' => 'js-booking-badge'],
+            ['label' => 'Chuyến bay', 'route' => 'admin.flights', 'icon' => 'calendar-days'],
         ]],
         ['label' => 'Marketing', 'items' => [
             ['label' => 'Trải nghiệm', 'route' => 'admin.experiences', 'icon' => 'compass'],
-            ['label' => 'Ưu đãi & Deal', 'icon' => 'tag'],
+            ['label' => 'Ưu đãi & Deal', 'route' => 'admin.promotions', 'icon' => 'tag'],
             ['label' => 'Cẩm nang', 'route' => 'admin.guides', 'icon' => 'notebook-pen'],
         ]],
         ['label' => 'Hệ thống', 'items' => [
-            ['label' => 'Cài đặt', 'icon' => 'settings-2'],
+            ['label' => 'Cài đặt', 'route' => 'admin.settings', 'icon' => 'settings-2'],
         ]],
     ];
 @endphp

@@ -56,7 +56,7 @@
         font-family: inherit;
     }
     .filter-btn.active {
-        background: #2563EB;
+        background: var(--admin-primary,#2563EB);
         color: white;
         box-shadow: 0 3px 10px rgba(37,99,235,0.2);
     }
@@ -90,14 +90,14 @@
         margin-bottom: 12px;
     }
     .kpi-icon {
-        background: #EFF6FF;
+        background: var(--admin-primary-soft,#EFF6FF);
         border-radius: 14px;
         width: 42px;
         height: 42px;
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #2563EB;
+        color: var(--admin-primary,#2563EB);
         font-size: 1.3rem;
     }
     .trend-badge {
@@ -175,7 +175,7 @@
         overflow: hidden;
     }
     .bar-fill {
-        background: #2563EB;
+        background: var(--admin-primary,#2563EB);
         height: 100%;
         width: 0%;
         border-radius: 20px;
@@ -209,7 +209,7 @@
         margin-top: 4px;
     }
     .progress-fill {
-        background: #2563EB;
+        background: var(--admin-primary,#2563EB);
         height: 6px;
         border-radius: 20px;
         width: 0%;
@@ -313,7 +313,7 @@
     .revenue-dashboard .report-dates #reportDateError{color:#b91c1c}.revenue-dashboard .report-dates input[aria-invalid="true"]{border-color:#dc2626}
     .revenue-dashboard .report-range{margin:0 0 6px;font-size:13px;font-weight:600;color:#142b49}
     .revenue-dashboard .report-policy{margin:0 0 22px;font-size:12px;line-height:1.7;color:#64748b}
-    .revenue-dashboard .report-message{margin:0 0 16px;padding:12px 14px;border:1px solid #dbeafe;border-radius:10px;background:#eff6ff;color:#1e40af;font-size:13px;line-height:1.7}
+    .revenue-dashboard .report-message{margin:0 0 16px;padding:12px 14px;border:1px solid var(--admin-primary-border,#dbeafe);border-radius:10px;background:var(--admin-primary-soft,#eff6ff);color:#1e40af;font-size:13px;line-height:1.7}
     .revenue-dashboard .report-message[data-error="true"]{border-color:#fecaca;background:#fef2f2;color:#b91c1c}
     .revenue-dashboard .report-button{padding:9px 14px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;color:#142b49;cursor:pointer;font:inherit;font-size:12px}
     .revenue-dashboard .report-button:disabled{opacity:.5;cursor:not-allowed}
@@ -329,6 +329,12 @@
     .revenue-dashboard .month-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
     .revenue-dashboard .transaction-table td:nth-child(3){white-space:nowrap;font-variant-numeric:tabular-nums}
     .revenue-dashboard .report-series-data{max-height:240px;overflow:auto;font-size:12px}.revenue-dashboard .report-series-data table{width:100%;border-collapse:collapse}.revenue-dashboard .report-series-data td{padding:8px;border-bottom:1px solid #e2e8f0}.revenue-dashboard .report-series-data td:last-child{text-align:right}
+    .revenue-dashboard .report-table-card{margin-bottom:28px}
+    .revenue-dashboard .report-actions{display:flex;flex-wrap:wrap;gap:8px}
+    .revenue-dashboard .report-actions select{border:1px solid #cbd5e1;border-radius:10px;padding:8px 12px;background:#fff;color:#142b49;font:inherit;font-size:12px}
+    .revenue-dashboard .report-table th:not(:first-child),.revenue-dashboard .report-table td:not(:first-child){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .revenue-dashboard .report-table tfoot td{font-weight:700;background:#f8fafc;border-top:2px solid #cbd5e1}
+    .revenue-dashboard .report-table td.empty-state{text-align:center;white-space:normal}
     @media(max-width:600px){.revenue-dashboard .filter-group{border-radius:14px}.revenue-dashboard .filter-btn{padding:8px 12px}.revenue-dashboard .dashboard-card{padding:16px}.revenue-dashboard .card-title{flex-wrap:wrap;gap:6px}.revenue-dashboard .hotel-list-item{gap:8px}.revenue-dashboard .hotel-amount{font-size:11px}.revenue-dashboard .report-row{font-size:12px}}
 </style>
 @endpush
@@ -350,7 +356,7 @@
             <button type="button" class="filter-btn custom" id="reportCustomToggle" aria-expanded="false" aria-controls="reportDateForm">@include('admin.partials.icon', ['name' => 'calendar-days']) Tùy chỉnh</button>
         </div>
     </div>
-    <div class="report-controls"><label for="revenueScope">Dữ liệu thanh toán</label><select id="revenueScope"><option value="real">Thanh toán thực tế</option><option value="demo">Thanh toán DEMO</option></select><button type="button" class="report-button" id="revenueReload">Cập nhật báo cáo</button></div>
+    <div class="report-controls"><button type="button" class="report-button" id="revenueReload">Cập nhật báo cáo</button></div>
     <form id="reportDateForm" class="report-dates" hidden novalidate>
         <label for="reportDateFrom">Từ ngày<input type="date" id="reportDateFrom" required aria-describedby="reportDateError"></label>
         <label for="reportDateTo">Đến hết ngày<input type="date" id="reportDateTo" required aria-describedby="reportDateError"></label>
@@ -403,6 +409,27 @@
             <div class="kpi-label">Khách sạn trong báo cáo</div>
 
         </div>
+    </div>
+
+    {{-- BẢNG BÁO CÁO DOANH THU --}}
+    <div class="dashboard-card report-table-card">
+        <div class="card-title">
+            <span>@include('admin.partials.icon', ['name' => 'chart-no-axes-column-increasing']) Bảng báo cáo doanh thu</span>
+            <span class="report-actions">
+                <select id="reportGroup" aria-label="Cách gộp bảng báo cáo"><option value="by_period">Theo thời gian</option><option value="by_hotel">Theo khách sạn</option></select>
+                <button type="button" class="report-button" id="reportExport" disabled>Xuất Excel</button>
+            </span>
+        </div>
+        <div class="table-wrapper">
+            <table class="transaction-table report-table">
+                <thead>
+                    <tr><th id="reportGroupLabel">Thời gian</th><th>Số giao dịch</th><th>Tiền trước giảm</th><th>Giảm giá</th><th>Thực thu</th></tr>
+                </thead>
+                <tbody id="reportTbody"><tr><td colspan="5" class="empty-state">Đang tải...</td></tr></tbody>
+                <tfoot id="reportTfoot"></tfoot>
+            </table>
+        </div>
+        <p class="report-note">Chỉ liệt kê ngày, tháng hoặc khách sạn có doanh thu. Thực thu là số tiền khách đã trả sau khi trừ mã giảm giá.</p>
     </div>
 
     {{-- BIỂU ĐỒ: LINE + BAR (2 cột) --}}

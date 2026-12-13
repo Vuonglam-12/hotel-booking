@@ -5,7 +5,7 @@
     .exa { color:#142B49; } .exa-heading { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:26px; }
     .exa h1 { font-size:30px; font-weight:800; letter-spacing:-.03em; } .exa-heading p { color:#728198; margin-top:6px; font-size:14px; }
     .exa-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; border:1px solid #DDE4ED; border-radius:9px; background:white; padding:9px 14px; color:#142B49; font-size:13px; font-weight:700; }
-    .exa-button--primary { background:#2563EB; border-color:#2563EB; color:white; } .exa-button:disabled { opacity:.45; cursor:default; }
+    .exa-button--primary { background:var(--admin-primary,#2563EB); border-color:var(--admin-primary,#2563EB); color:white; } .exa-button:disabled { opacity:.45; cursor:default; }
     .exa-toolbar { display:grid; grid-template-columns:1fr 1fr 1.3fr auto; gap:12px; padding:20px; background:white; border:1px solid #E3E8F0; border-radius:14px; margin-bottom:22px; }
     .exa :is(input:not([type=checkbox],[type=radio],[type=file]),select,textarea) { width:100%; min-width:0; border:1px solid #D9E1EC; border-radius:9px; padding:10px 12px; background:white; color:#142B49; font-size:14px; }
     .exa-table-wrap { overflow-x:auto; background:white; border:1px solid #E3E8F0; border-radius:14px; } .exa table { width:100%; min-width:760px; border-collapse:collapse; text-align:left; }
@@ -26,7 +26,7 @@
     .exa-checks { display:grid; gap:13px; padding:18px; border:1px solid #DCE6F4; border-radius:12px; background:#F8FAFE; margin-top:22px; font-size:13px; }
     .exa-checks label { display:flex; align-items:flex-start; gap:10px; line-height:1.7; } .exa-checks input { margin-top:4px; }
     .exa-form-footer { display:flex; align-items:center; justify-content:flex-end; gap:10px; padding-top:22px; }
-    .exa [hidden] { display:none !important; } .exa :is(button,input,select,textarea):focus-visible { outline:2px solid #2563EB; outline-offset:2px; }
+    .exa [hidden] { display:none !important; } .exa :is(button,input,select,textarea):focus-visible { outline:2px solid var(--admin-primary,#2563EB); outline-offset:2px; }
     @media(max-width:900px) { .exa-toolbar { grid-template-columns:1fr 1fr; } .exa-image-list { grid-template-columns:repeat(3,minmax(0,1fr)); } }
     @media(max-width:639px) { .exa-heading { align-items:flex-start; flex-direction:column; } .exa h1 { font-size:26px; } .exa-toolbar,.exa-form-grid { grid-template-columns:1fr; } .exa-wide { grid-column:auto; } .exa-form-body,.exa-dialog-header { padding:20px 16px; } .exa-image-list { grid-template-columns:repeat(2,minmax(0,1fr)); } .exa-dialog { max-height:calc(100dvh - 20px); } .exa-code-row { flex-wrap:wrap; } }
 </style>

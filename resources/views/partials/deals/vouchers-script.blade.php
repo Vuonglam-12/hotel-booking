@@ -6,7 +6,8 @@
 
 <script>
 function copyVoucher(code) {
-    navigator.clipboard.writeText(code).then(() => {
+    // navigator.clipboard không có khi mở bằng địa chỉ IP trên điện thoại; khi đó chỉ hiện mã.
+    (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => {
         showToast('✅ Đã sao chép mã: ' + code);
     }).catch(() => {
         showToast('Mã: ' + code);

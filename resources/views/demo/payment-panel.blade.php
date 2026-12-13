@@ -41,8 +41,9 @@
                     </div>
                 </div>
             @elseif($localPayment)
-                <img class="demo-qr" src="{{ asset('image/payments/aurel-transfer-qr.png') }}" width="200" height="200" alt="QR chuyển khoản Vietcombank">
-                <p style="font-size:12px;overflow-wrap:anywhere"><strong>Vietcombank</strong><br>NGUYEN TRAN QUOC ANH<br>1033816978</p>
+                @php($bank = \App\Support\SiteSettings::all())
+                <img class="demo-qr" src="{{ asset($bank['bank_qr']) }}" width="200" height="200" style="object-fit:contain" alt="QR chuyển khoản {{ $bank['bank_name'] }}">
+                <p style="font-size:12px;overflow-wrap:anywhere" data-no-translate><strong>{{ $bank['bank_name'] }}</strong><br>{{ $bank['bank_account_name'] }}<br>{{ $bank['bank_account_number'] }}</p>
             @else
                 <svg class="demo-qr" viewBox="0 0 25 25" role="img" aria-label="Mã tham chiếu đặt phòng Angel"><rect width="25" height="25" fill="white"/><g id="demo-qr-cells" fill="#142B49"></g><rect x="4" y="10" width="17" height="5" fill="white"/><text x="12.5" y="13.5" text-anchor="middle" font-size="3" font-family="sans-serif" font-weight="bold" fill="#142B49">Angel</text></svg>
             @endif

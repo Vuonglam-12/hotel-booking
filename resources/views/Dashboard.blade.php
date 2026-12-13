@@ -1554,7 +1554,8 @@ async function deleteItineraryById(id) {
 function shareItinerary() { if (currentItinerary) shareItineraryById(currentItinerary.id); }
 function shareItineraryById(id) {
     const url = `${window.location.origin}/itineraries/${id}`;
-    navigator.clipboard.writeText(url)
+    // navigator.clipboard không có khi mở bằng địa chỉ IP trên điện thoại; khi đó hiện hộp để tự copy.
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
         .then(() => showCustomToast('✅ Đã copy link chia sẻ!', 'success'))
         .catch(() => prompt('Copy link:', url));
 }
