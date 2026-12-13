@@ -57,12 +57,11 @@
             {{-- ===== Bước 1: Thông tin ===== --}}
             <div id="ck-step-info" class="ck-pane">
                 <div class="ck-hold" data-hold><span class="ck-hold-ico" aria-hidden="true">⏱</span><span>Chúng tôi giữ phòng cho bạn! Hoàn tất đặt phòng trong <b data-countdown>--:--</b></span></div>
-                <div class="ck-login" id="ck-login" hidden>Đăng nhập với tên <b id="ck-login-name"></b></div>
-                <form id="ck-form" class="ck-card" novalidate autocomplete="on">
+                                <form id="ck-form" class="ck-card" novalidate autocomplete="on">
                     <h2>Thông tin liên hệ</h2>
                     <p class="ck-sub">Thông tin này dùng để gửi xác nhận đặt phòng và hóa đơn.</p>
                     <div class="ck-field"><label for="f-last">Họ</label><input id="f-last" name="last_name" maxlength="60" autocomplete="family-name" required><small class="ck-err" data-err="last_name"></small></div>
-                    <div class="ck-field"><label for="f-given">Tên đệm &amp; tên riêng</label><input id="f-given" name="given_name" maxlength="80" autocomplete="given-name" required><small class="ck-err" data-err="given_name"></small><small class="ck-hint">Nhập đúng như trên giấy tờ tùy thân.</small></div>
+                    <div class="ck-field"><label for="f-given">Tên đệm</label><input id="f-given" name="given_name" maxlength="80" autocomplete="given-name" required><small class="ck-err" data-err="given_name"></small><small class="ck-hint">Nhập tên của người sẽ lưu trú, đúng như trên giấy tờ tùy thân.</small></div>
                     <div class="ck-field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" maxlength="100" autocomplete="email" inputmode="email" required><small class="ck-err" data-err="email"></small><small class="ck-hint">Xác nhận đặt phòng và hóa đơn sẽ gửi tới email này.</small></div>
                     <div class="ck-field"><label for="f-phone">Số điện thoại</label>
                         <div class="ck-phone"><select id="f-code" aria-label="Mã quốc gia"><option value="+84">Việt Nam (+84)</option><option value="+1">Hoa Kỳ (+1)</option><option value="+44">Anh (+44)</option><option value="+61">Úc (+61)</option><option value="+65">Singapore (+65)</option><option value="+81">Nhật Bản (+81)</option><option value="+82">Hàn Quốc (+82)</option><option value="+86">Trung Quốc (+86)</option><option value="+66">Thái Lan (+66)</option></select>

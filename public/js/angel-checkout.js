@@ -52,14 +52,12 @@
     function prefill(c) {
         if (prefill.done) return; prefill.done = true;
         const g = c.guest, acc = c.account || {};
-        const words = String(acc.name || '').trim().split(/\s+/).filter(Boolean);
-        $('f-last').value = g?.last_name ?? (words.length > 1 ? words[0] : '');
-        $('f-given').value = g?.given_name ?? (words.length > 1 ? words.slice(1).join(' ') : words[0] || '');
+        // Họ/tên là của người lưu trú: không lấy từ tên tài khoản, chỉ điền lại khi khách đã nhập ở đơn này.
+        $('f-last').value = g?.last_name ?? ''; $('f-given').value = g?.given_name ?? '';
         $('f-email').value = g?.email ?? acc.email ?? '';
         const [code, num] = splitPhone(g?.phone ?? acc.phone); $('f-code').value = code; $('f-phone').value = num;
         document.querySelectorAll('input[name=requests]').forEach((box) => { box.checked = !!g?.requests?.includes(box.value); });
         $('f-note').value = g?.note ?? '';
-        if (acc.name) { $('ck-login').hidden = false; $('ck-login-name').textContent = acc.name; }
     }
     const tone = (v) => ['success','confirmed','completed'].includes(v) ? 'success' : ['failed','expired'].includes(v) ? 'danger' : v === 'pending' || String(v).includes('reconciliation') ? 'warning' : 'neutral';
     function render() {
@@ -132,7 +130,7 @@
     function validate() {
         const e = {}, v = (k) => $(k).value.trim();
         if (!v('f-last')) e.last_name = 'Vui lòng nhập họ.';
-        if (!v('f-given')) e.given_name = 'Vui lòng nhập tên đệm và tên riêng.';
+        if (!v('f-given')) e.given_name = 'Vui lòng nhập tên đệm.';
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('f-email'))) e.email = v('f-email') ? 'Email chưa hợp lệ.' : 'Vui lòng nhập email.';
         const digits = $('f-phone').value.replace(/\D/g, '');
         if (!digits) e.phone = 'Vui lòng nhập số điện thoại.'; else if (digits.length < 7 || digits.length > 12) e.phone = 'Số điện thoại chưa hợp lệ.';

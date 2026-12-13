@@ -42,7 +42,7 @@ class BookingGuestService
             'email'=>['required','email:rfc','max:100'],'phone'=>['required','regex:/^\+?[0-9][0-9 .\-]{6,20}$/'],
             'requests'=>['nullable','array'],'requests.*'=>['string','in:'.implode(',',array_keys(self::REQUESTS))],'note'=>['nullable','string','max:300'],
         ],[
-            'last_name.required'=>'Vui lòng nhập họ.','given_name.required'=>'Vui lòng nhập tên đệm và tên riêng.',
+            'last_name.required'=>'Vui lòng nhập họ.','given_name.required'=>'Vui lòng nhập tên đệm.',
             'email.required'=>'Vui lòng nhập email.','email.email'=>'Email chưa hợp lệ.',
             'phone.required'=>'Vui lòng nhập số điện thoại.','phone.regex'=>'Số điện thoại chưa hợp lệ.','note.max'=>'Yêu cầu đặc biệt tối đa 300 ký tự.',
         ])->validate();

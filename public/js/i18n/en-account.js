@@ -12,7 +12,7 @@
             "Thông tin liên hệ": "Contact details",
             "Thông tin này dùng để gửi xác nhận đặt phòng và hóa đơn.": "We use this to send your booking confirmation and invoice.",
             "Họ": "Last name",
-            "Tên đệm & tên riêng": "Middle & first name",
+            "Tên đệm": "Middle name",
             "Nhập đúng như trên giấy tờ tùy thân.": "Enter it exactly as on your ID.",
             "Xác nhận đặt phòng và hóa đơn sẽ gửi tới email này.": "Your confirmation and invoice will be sent to this email.",
             "Số điện thoại": "Phone number",
