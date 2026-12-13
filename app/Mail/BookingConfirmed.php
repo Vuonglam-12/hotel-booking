@@ -23,6 +23,16 @@ class BookingConfirmed extends Mailable
         $this->roomNameSnapshot = $roomNameSnapshot;
     }
 
+    /** Người lưu trú + liên hệ khách nhập ở bước "Thông tin" (null nếu đơn không có). */
+    private function guestDetails(): ?array
+    {
+        try {
+            return app(\App\Services\BookingGuestService::class)->get(\App\Support\LocalBookingDemo::connection(), (int) $this->booking->id);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
     public function build()
     {
         if ($this->built) return $this;
@@ -31,7 +41,8 @@ class BookingConfirmed extends Mailable
 
         $mail = $this
             ->subject('Xác nhận đặt phòng #' . $this->booking->id . ' — Angel')
-            ->view('emails.booking_confirmed');
+            ->view('emails.booking_confirmed')
+            ->with(['guest' => $this->guestDetails()]);
 
         // Attach PDF invoice nếu đã có invoice trong DB
         $invoice = Invoice::with('items')
