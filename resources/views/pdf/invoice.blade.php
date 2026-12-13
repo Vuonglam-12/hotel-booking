@@ -67,7 +67,7 @@
 @php
     $bookingConfirmation = str_starts_with($invoice->invoice_no, 'DEMO-');
     try { $guestInfo = app(\App\Services\BookingGuestService::class)->get(\App\Support\LocalBookingDemo::connection(), (int) $booking->id); } catch (\Throwable) { $guestInfo = null; }
-    $billName = $guestInfo ? trim($guestInfo['last_name'].' '.$guestInfo['given_name']) : $booking->customer->name;
+    $billName = $guestInfo ? trim($guestInfo['last_name'].' '.$guestInfo['given_name']) : '—'; // không lấy tên tài khoản đăng nhập
     $billEmail = $guestInfo['email'] ?? $booking->customer->email;
     $billPhone = $guestInfo['phone'] ?? ($booking->customer->phone ?? 'N/A');
     $displayNumber = $bookingConfirmation ? 'ANGEL-HD-'.str_pad((string)$booking->id,6,'0',STR_PAD_LEFT) : $invoice->invoice_no;

@@ -35,7 +35,7 @@
     </div>
     <div class="body">
       <h2>Đặt phòng thành công!</h2>
-      <p>Xin chào <strong>{{ !empty($guest) ? trim($guest['last_name'].' '.$guest['given_name']) : $booking->customer->name }}</strong>,</p>
+      <p>Xin chào <strong>{{ !empty($guest) ? trim($guest['last_name'].' '.$guest['given_name']) : 'Quý khách' }}</strong>,</p>
       <p>Đặt phòng của bạn đã được xác nhận. Dưới đây là thông tin chi tiết:</p>
 
       <table class="info-table">
