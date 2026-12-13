@@ -6,6 +6,7 @@
         options: { 'Nam': 'Male' },
         text: {
             "Chưa biết đi đâu?": "Not sure where to go?",
+            "Trải nghiệm gợi ý": "Suggested experiences", "Xem tất cả trải nghiệm": "See all experiences",
             "Chọn một điểm đến nổi bật để điền sẵn vào form phía trên.": "Pick a featured destination to pre-fill the form above.",
             "Cẩm nang gợi ý": "Suggested travel guides",
             "Xem tất cả cẩm nang": "See all guides",
