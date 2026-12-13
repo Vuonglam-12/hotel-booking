@@ -6,7 +6,7 @@ Yêu cầu mới bổ sung vào yêu cầu cũ, trừ khi người dùng nói r�
 
 ## Các phần tiếp tục giữ
 
-- Trang lịch trình ở trong khung tài khoản có sidebar/top bar, thương hiệu Angel, logo thật `public/image/Logo thương hiệu.png`. Top bar/sidebar #f8f8f8, vùng nội dung trắng.
+- Trang lịch trình ở trong khung tài khoản có sidebar/top bar, thương hiệu Angel, logo thật lấy từ `config('brand.logo_url')` (từ 13/12/2026 là `public/image/brand/angel-logo.png`, xem mục logo bên dưới). Top bar/sidebar #f8f8f8, vùng nội dung trắng.
 - Hai bước: thông tin chuyến đi gọn (điểm đến DB, số ngày, số người, ngân sách tùy chọn, nhu cầu lưu trú), sau đó lịch trình/trợ lý AI với tỷ lệ laptop 60/40 và bố cục điện thoại phù hợp.
 - Khách tự thêm/sửa/xóa/đổi giờ/ngày/thứ tự, hoàn tác, quay lại thông tin, tạo lịch mới, lưu, mở lịch đã lưu, tải PDF. Danh sách lịch có icon tải lại vòng tròn cạnh nút đóng. Giữ API/lịch cũ.
 - AI chỉ đề xuất; khách Áp dụng/Bỏ qua. Đổi số ngày trong đề xuất toàn lịch được áp dụng đồng bộ; chỉnh riêng ngày/buổi giữ các phần còn lại. Đề xuất cũ không ghi đè chỉnh sửa mới. Giữ trạng thái đang tạo và lỗi thật, không giả lập AI thành công.
@@ -153,3 +153,10 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Số điểm ưu tiên không được khiến lịch có trải nghiệm dài từ nguồn bị loại vô lý: nguồn Sheet được phép ít điểm hơn khi thời lượng ghé và các khoảng chừa đã chiếm ít nhất 75% quỹ giờ. Giữ mức tối thiểu đã yêu cầu rõ ràng và chặn lịch quá ít điểm/thời lượng ngắn. Không cắt thời lượng nguồn hay bịa thời gian tuyến đi để làm vừa lịch.
 - Nếu Groq trả 429 kèm `Retry-After` không quá 45 giây, chờ theo header và thử lại tối đa một lần trong phần đang tạo, giữ kiểm tra hủy/hết thời gian. Hạn mức không phục hồi hoặc thời gian chờ quá dài vẫn báo lỗi quota; không tự đổi model, nâng gói hoặc tạo lịch giả.
 - Tiếp tục không chạy bộ test tự động và không lưu lịch thử/ghi DB hay Sheet để kiểm tra. Bằng chứng tái hiện, xác nhận Groq thật và danh sách tự kiểm tra: [sửa lịch nhiều ngày 04/11/2026](itinerary-multi-day-fix-2026-11-04.md).
+
+## Bổ sung đã chốt ngày 13/12/2026 — logo mới “Gối đôi”
+
+- Người dùng chọn rõ logo mới thay logo chữ cũ: icon **cánh mềm / gối đôi** (hai lớp cánh trên một đường giường) đặt bên trái chữ **ANGEL** (Libre Caslon Text Bold, đã chuyển thành path), màu navy `#142b49` đồng bộ UI.
+- File trong `public/image/brand/`: `angel-logo.png` (2172×724, tỷ lệ 3:1 như logo cũ, nền trong suốt), `angel-logo.svg` (bản gốc vector), `angel-logo-white.png/.svg` (dùng trên nền tối), `angel-mark.png/.svg` (icon vuông không chữ).
+- Mọi nơi dùng logo đi qua `config/brand.php` (`logo`, `logo_url`, `mark_url`…); không hard-code đường dẫn. Email và PDF tiếp tục dùng PNG. Sidebar Admin thu gọn dùng `mark_url` thay vì cắt ảnh logo.
+- Giữ file cũ `public/image/Logo thương hiệu.png`, không xóa. Favicon (`public/favicon.ico`) chưa đổi, chờ người dùng quyết định.

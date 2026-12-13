@@ -31,7 +31,7 @@
     .sb-brand { display: inline-flex; align-items: center; text-decoration: none; --brand-logo-width: 108px; font-family: 'Cinzel', serif; font-weight: 500; }
     .sb-brand:hover { opacity: .85; }
     .sb-logo-mark { display: none; position: relative; width: 32px; aspect-ratio: 1; overflow: hidden; flex-shrink: 0; }
-    .sb-logo-mark img { position: absolute; top: -7px; left: -4px; width: 138px; max-width: none; height: auto; }
+    .sb-logo-mark img { display: block; width: 100%; height: 100%; }
     .sb-edge-toggle { position: absolute; top: 18px; right: -14px; z-index: 2; width: 28px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: white; color: var(--gray); box-shadow: var(--shadow-sm); transition: color var(--admin-duration), border-color var(--admin-duration); }
     .sb-edge-toggle .admin-icon { width: 16px; height: 16px; }
     .sb-edge-toggle:hover { color: var(--blue); border-color: var(--blue); }
