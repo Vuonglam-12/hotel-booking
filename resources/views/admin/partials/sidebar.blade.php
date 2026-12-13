@@ -26,7 +26,8 @@
         <a href="{{ route('home') }}" class="sb-brand" aria-label="Angel — về website">
             <span class="sb-logo-full">@include('partials.brand-logo')</span>
             <span class="sb-logo-mark">
-                <img src="{{ asset(config('brand.mark_url')) }}" alt="Angel" width="512" height="512" decoding="async">
+                <img class="brand-logo-on-light" src="{{ asset(config('brand.mark_url')) }}" alt="Angel" width="512" height="512" decoding="async">
+                <img class="brand-logo-on-dark" src="{{ asset(config('brand.mark_white_url')) }}" alt="Angel" width="512" height="512" decoding="async" loading="lazy">
             </span>
         </a>
         <button type="button" class="admin-icon-button sb-mobile-close" id="sidebarClose" aria-label="Đóng menu điều hướng">

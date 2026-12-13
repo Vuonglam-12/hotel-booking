@@ -161,5 +161,7 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Mọi nơi dùng logo đi qua `config/brand.php` (`logo`, `logo_url`, `mark_url`…); không hard-code đường dẫn. Email và PDF tiếp tục dùng PNG. Sidebar Admin thu gọn dùng `mark_url` thay vì cắt ảnh logo.
 - Người dùng yêu cầu áp dụng mẫu “Gối đôi” cho **toàn bộ dự án**: header/footer khách, trang đăng nhập/đăng ký, khung tài khoản, sidebar Admin (đầy đủ + thu gọn), email, hóa đơn PDF, og:image đều lấy logo qua `config/brand.php`.
 - Nền tối dùng bản trắng: partial `partials.brand-logo` nhận `['brandLogoVariant' => 'white']`; hiện áp dụng cho panel trái trang Login Admin (nền xám đậm, bản navy gần như không đọc được).
+- Dùng **cả 2 bản logo theo theme** (người dùng chốt 13/12/2026): mặc định bản navy; khi `<html>` có `data-theme="dark"` hoặc class `dark` thì logo và icon sidebar thu gọn tự đổi sang bản trắng (`partials/brand-logo-theme-styles`). Hiện Admin **chưa có nút đổi sáng/tối**; chỉ làm sẵn logic logo, chưa thêm dark mode. Khi làm dark mode chỉ cần đặt một trong hai dấu hiệu trên cho `<html>`.
+- Logo vuông cho kênh thanh toán: `public/image/brand/angel-payment-white.png` (khuyên dùng) và `angel-payment-navy.png`, 512×512, nền đặc.
 - Favicon `public/favicon.ico` (16/32/48) dùng icon Gối đôi trắng trên ô navy bo góc; bản gốc `public/image/brand/angel-favicon.svg` và `angel-favicon-256.png`.
 - Giữ file cũ `public/image/Logo thương hiệu.png`, không xóa. Các mã nội bộ `AUREL-HD-…`, `AUREL-PAY-…` là mã đơn/thanh toán, không phải logo nên giữ nguyên.

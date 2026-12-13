@@ -9,5 +9,7 @@ return [
     'logo_svg_url' => 'image/brand/angel-logo.svg',
     'logo_white_url' => 'image/brand/angel-logo-white.png',
     // Icon vuông (không chữ) cho chỗ nhỏ như sidebar thu gọn.
+    // Bản *_white tự dùng khi <html> có data-theme="dark" hoặc class "dark" (xem partials/brand-logo-theme-styles).
     'mark_url' => 'image/brand/angel-mark.png',
+    'mark_white_url' => 'image/brand/angel-mark-white.png',
 ];
