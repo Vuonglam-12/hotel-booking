@@ -474,3 +474,7 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Xung đột đã giải quyết: hủy đơn vừa hủy link payOS vừa dùng thông báo không còn chữ DEMO; trang thanh toán dùng payOS khi bật, khi tắt dùng tài khoản nhận tiền/QR từ Cài đặt Admin (`SiteSettings`); nút tải hóa đơn giữ tên tệp `ANGEL-hoa-don-`.
 - Chế độ tối Admin (Cài đặt → Giao diện) bật `html.admin-dark` (đảo màu bằng bộ lọc). Logo và icon sidebar thu gọn tự đổi sang bản trắng khi có `html.admin-dark`, `html[data-theme="dark"]` hoặc `html.dark` (`partials/brand-logo-theme-styles`).
 - Test `LocalBookingDemoTest` cập nhật mã hóa đơn hiển thị `ANGEL-HD-` theo việc đổi tên của người dùng.
+
+## Bổ sung đã chốt ngày 13/12/2026 — tài khoản nhận tiền là MB Bank
+
+- Người dùng chọn nhận tiền vào **MB Bank** (tài khoản đã liên kết payOS) và dùng payOS để tự xác nhận. Mặc định “Tài khoản nhận tiền” trong code đổi từ Vietcombank sang MB Bank `98833066778899` (NGUYEN TRAN QUOC ANH), ảnh QR `image/payments/mb-transfer-qr.png`; ảnh Vietcombank cũ vẫn giữ trong thư mục. Cài đặt Admin đã lưu vẫn được ưu tiên. Chi tiết: [tích hợp payOS](payos-integration.md#tài-khoản-nhận-tiền-13122026).

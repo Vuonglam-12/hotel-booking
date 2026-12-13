@@ -289,6 +289,7 @@
             'Thanh toán đặt phòng': 'Booking payment',
             'Thanh toán đặt phòng — Angel': 'Booking payment — Angel',
             'QR chuyển khoản Vietcombank': 'Vietcombank transfer QR',
+            'QR chuyển khoản MB Bank': 'MB Bank transfer QR',
             'Mã tham chiếu đặt phòng Angel': 'Angel booking reference',
             'Thao tác thanh toán': 'Payment actions',
             'Gửi kết quả xử lý cho lượt thanh toán hiện tại. Hệ thống sẽ kiểm tra và cập nhật đơn, giao dịch và bản xác nhận.': 'Send a result for the current payment attempt. The system will verify it and update the booking, transaction and confirmation.',

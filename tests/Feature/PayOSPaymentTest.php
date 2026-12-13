@@ -80,7 +80,7 @@ class PayOSPaymentTest extends TestCase
         $id=$this->make();
         $this->postJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertStatus(503);
         $this->postJson('http://localhost/api/payos/webhook',['data'=>['orderCode'=>1],'signature'=>'x'])->assertStatus(503);
-        $this->get('http://localhost/payments/bookings/'.$id)->assertOk()->assertSee('QR chuyển khoản Vietcombank')->assertDontSee('id="payos-box"',false);
+        $this->get('http://localhost/payments/bookings/'.$id)->assertOk()->assertSee('QR chuyển khoản MB Bank')->assertSee('98833066778899')->assertSee('mb-transfer-qr.png',false)->assertDontSee('id="payos-box"',false);
         $this->artisan('payos:sync-pending')->assertSuccessful();
         Http::assertNothingSent();$this->assertSame('pending',$this->db->table('booking')->where('id',$id)->value('status'));
     }

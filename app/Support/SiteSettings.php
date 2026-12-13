@@ -13,10 +13,10 @@ final class SiteSettings
     public static function defaults(): array
     {
         return [
-            'bank_name' => 'Vietcombank',
+            'bank_name' => 'MB Bank',
             'bank_account_name' => 'NGUYEN TRAN QUOC ANH',
-            'bank_account_number' => '1033816978',
-            'bank_qr' => 'image/payments/aurel-transfer-qr.png',
+            'bank_account_number' => '98833066778899',
+            'bank_qr' => 'image/payments/mb-transfer-qr.png',
             'hold_minutes' => (string) config('booking-demo.hold_minutes', 10),
             'banner_enabled' => '0',
             'banner_title' => 'Đặt phòng tiết kiệm hơn',

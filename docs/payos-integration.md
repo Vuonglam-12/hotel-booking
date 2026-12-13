@@ -57,3 +57,9 @@ PAYOS_RETURN_BASE_URL=
 
 - Lượt thanh toán vẫn lưu `payment_method = demo`, mã `DEMO_LOCAL_…` để giữ nguyên các khóa/kiểm tra đã chốt; nguồn payOS nằm ở `payos_payment_link` và sự kiện `actor_kind = payos`. Báo cáo doanh thu hiện vẫn loại các lượt này (`Payment::withoutDemo`), cần quyết định riêng nếu muốn tính.
 - Admin vẫn dùng được công cụ thông báo thanh toán thủ công như trước.
+
+## Tài khoản nhận tiền (13/12/2026)
+
+- Khi payOS bật, QR do payOS tạo cho từng đơn và tiền vào tài khoản ngân hàng đã liên kết trong payOS (**MB Bank**, số `98833066778899`, NGUYEN TRAN QUOC ANH). Mục Cài đặt → Tài khoản nhận tiền **không** dùng ở chế độ này.
+- Khi payOS tắt hoặc chưa cấu hình, trang thanh toán hiện QR tĩnh theo Cài đặt → Tài khoản nhận tiền. Mặc định trong code đã đổi sang cùng tài khoản MB để khách không chuyển nhầm sang ngân hàng khác; ảnh QR `public/image/payments/mb-transfer-qr.png` là mã VietQR chuyển khoản tới đúng tài khoản MB (BIN 970422), đã kiểm tra giải mã và CRC.
+- Giá trị mặc định chỉ áp dụng khi Cài đặt chưa từng lưu. Nếu Admin đã lưu tài khoản khác, vào Cài đặt sửa lại và tải ảnh QR MB.
