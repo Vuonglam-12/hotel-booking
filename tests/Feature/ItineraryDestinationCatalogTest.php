@@ -76,4 +76,16 @@ final class ItineraryDestinationCatalogTest extends TestCase
         DB::table('location')->insert(['id' => 998, 'name' => 'Địa điểm chèn tay']);
         $this->assertNotContains(998, array_column($this->getJson('/api/v2/itineraries/destinations')->json('data'), 'id'));
     }
+
+    public function test_check_command_reports_each_destination_without_exposing_keys_or_creating_unknown_ones(): void
+    {
+        config(['services.geoapify.api_key' => null]);
+        $before = DB::table('location')->count();
+        $code = \Illuminate\Support\Facades\Artisan::call('itinerary:check-destinations', ['names' => ['Sài Gòn', 'Atlantis']]);
+        $out = \Illuminate\Support\Facades\Artisan::output();
+        $this->assertSame(0, $code);
+        $this->assertStringContainsString('Hồ Chí Minh: Chưa cấu hình khóa dịch vụ bản đồ. [geoapify_key_missing]', $out);
+        $this->assertStringContainsString('Atlantis: không có trong danh mục du lịch', $out);
+        $this->assertSame($before, DB::table('location')->count());
+    }
 }
