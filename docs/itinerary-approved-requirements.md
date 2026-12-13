@@ -486,3 +486,7 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 ## Sửa ngày 13/12/2026 — không có mã QR payOS với đơn 1 ₫
 
 - Nguyên nhân: code tự đặt mức tối thiểu 1.000 ₫ (không phải quy định của payOS) nên đơn 1 ₫ bị từ chối, và thông báo bị dòng trạng thái tự làm mới che mất. Đã bỏ mức tự đặt (chỉ cần số tiền > 0, mức tối thiểu do payOS kiểm tra) và hiện lý do lỗi cố định dưới khung QR (chi tiết từ payOS chỉ trả về ở môi trường local/test).
+
+## Bổ sung đã chốt ngày 13/12/2026 — tab Thanh toán riêng cho khách
+
+- Người dùng yêu cầu thanh toán không nằm dưới “Lịch sử đặt phòng”: tạo model và một tab/trang riêng. Đã thêm mục **Thanh toán** trong khung tài khoản khách (`/payments`), trang trả tiền sáng mục này thay vì “Lịch sử đặt phòng”, model `PayosPaymentLink`. Giữ nguyên trang lịch sử đặt phòng, trang trả tiền và bảng “Lịch sử thanh toán” trong trang trả tiền. Chi tiết: [tab Thanh toán của khách](customer-payments.md).

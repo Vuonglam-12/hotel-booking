@@ -223,6 +223,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/reviews/{id}/helpful', [ReviewController::class, 'helpful']);
 
     // Payment
+    Route::get('/payments/my',              [\App\Http\Controllers\CustomerPaymentController::class, 'index']); // trước /payments/{booking_id}
     Route::post('/payments/create',         [PaymentController::class, 'createPayment']);
     Route::post('/payments/manual',         [PaymentController::class, 'createManual']);
     Route::post('/payments/retry',          [PaymentController::class, 'retry']);

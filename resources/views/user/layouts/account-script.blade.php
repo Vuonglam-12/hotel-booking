@@ -64,7 +64,7 @@ function loadUserUI() {
 }
 function setActiveNav() {
     const path = ('/' + location.pathname.split('/').filter(Boolean).join('/')).replace(/\/$/, '') || '/';
-    const key = {'/profile':'profile','/bookings':'bookings','/my-orders':'flight-orders','/itineraries':'itineraries','/password':'password','/settings':'settings'}[path] || (/^\/payments\/bookings\/\d+$/.test(path) ? 'bookings' : /^\/flights\/bookings\/\d+$/.test(path) ? 'flight-orders' : null);
+    const key = {'/profile':'profile','/bookings':'bookings','/payments':'payments','/my-orders':'flight-orders','/itineraries':'itineraries','/password':'password','/settings':'settings'}[path] || (/^\/payments\/bookings\/\d+$/.test(path) ? 'payments' : /^\/flights\/bookings\/\d+$/.test(path) ? 'flight-orders' : null);
     document.querySelectorAll('.sidebar-nav-item[data-nav]').forEach(el => { el.classList.toggle('active', el.dataset.nav === key); if (el.dataset.nav === key) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current'); });
 }
 const accountMobile = matchMedia('(max-width: 1023px)');

@@ -47,6 +47,7 @@ Route::middleware(\App\Http\Middleware\LocalBookingDemoOnly::class)->group(funct
 Route::get('/profile', fn() => view('user.profile'));
 Route::get('/password', fn() => view('user.password'));
 Route::get('/bookings', fn() => view('user.booking'));
+Route::get('/payments', fn() => view('user.payments'));
 Route::get('/my-orders', fn() => view('flights.orders'))->name('flights.orders');
 Route::get('/flights/bookings/{id}', fn(int $id) => view('flights.payment', ['flightBookingId' => $id]))->whereNumber('id')->name('flights.payment');
 Route::get('/itineraries', fn() => view('user.itineraries'));

@@ -17,7 +17,8 @@
 @php
     $accountNavigation = [
         ['key' => 'profile', 'href' => '/profile', 'label' => 'Thông tin cá nhân', 'icon' => 'user-round', 'active' => request()->is('profile')],
-        ['key' => 'bookings', 'href' => '/bookings', 'label' => 'Lịch sử đặt phòng', 'icon' => 'calendar-check', 'active' => request()->is('bookings') || request()->is('payments/bookings/*')],
+        ['key' => 'bookings', 'href' => '/bookings', 'label' => 'Lịch sử đặt phòng', 'icon' => 'calendar-check', 'active' => request()->is('bookings')],
+        ['key' => 'payments', 'href' => '/payments', 'label' => 'Thanh toán', 'icon' => 'wallet', 'active' => request()->is('payments', 'payments/bookings/*')],
         ['key' => 'flight-orders', 'href' => '/my-orders', 'label' => 'Đơn của tôi · Vé bay', 'icon' => 'document', 'active' => request()->is('my-orders', 'flights/bookings/*')],
         ['key' => 'itineraries', 'href' => '/itineraries', 'label' => 'Lịch trình AI', 'icon' => 'route', 'active' => request()->is('itineraries')],
         ['key' => 'password', 'href' => '/password', 'label' => 'Bảo mật tài khoản', 'icon' => 'shield', 'active' => request()->is('password')],

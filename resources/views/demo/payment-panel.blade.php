@@ -18,6 +18,8 @@
 .payos-qr { display:flex; align-items:center; justify-content:center; padding:8px; border:1px solid #E2E8F0; border-radius:12px; background:#fff; box-sizing:border-box; }
 .payos-qr svg { display:block; width:100%; height:100%; }
 .payos-qr-placeholder { font-size:12px; color:#64748B; }
+.demo-back { display:inline-block; margin-bottom:4px; color:#2563EB; font-size:13px; font-weight:600; text-decoration:none; }
+.demo-back:hover { text-decoration:underline; }
 .payos-hint { font-size:12px; color:#475569; line-height:1.6; margin:8px 0; }
 .payos-error { padding:8px 10px; border:1px solid #FECACA; border-radius:8px; background:#FEF2F2; color:#B91C1C; text-align:left; overflow-wrap:anywhere; }
 .payos-actions { display:flex; flex-direction:column; gap:8px; align-items:stretch; margin:8px 0 4px; }
@@ -25,6 +27,7 @@
 </style>
 @php($localPayment = $localPayment ?? false)
 <section class="demo-pay" data-demo-payment="{{ $bookingId }}">
+    @unless($adminMode)<a class="demo-back" href="/payments">← Tất cả thanh toán</a>@endunless
     <h1>Thanh toán đặt phòng #{{ $bookingId }}</h1>
     <p>@if($adminMode)Gửi kết quả xử lý cho lượt thanh toán hiện tại. Hệ thống sẽ kiểm tra và cập nhật đơn, giao dịch và bản xác nhận.@else Kiểm tra thông tin đặt phòng và theo dõi kết quả xác nhận. Trạng thái được cập nhật tự động.@endif</p>
     <p id="demo-feedback" class="demo-feedback" role="status" aria-live="polite">Đang tải thông tin…</p>
