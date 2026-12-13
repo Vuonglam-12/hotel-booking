@@ -44,6 +44,7 @@
                 @include('partials.hoteldetail.rooms-section')
                 @include('partials.hoteldetail.amenities-section')
                 @include('partials.hoteldetail.reviews-section')
+                @include('partials.hoteldetail.google-reviews')
                 @include('partials.hoteldetail.location-section')
             </div>
 

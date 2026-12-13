@@ -55,6 +55,13 @@ return [
 
     // payOS (https://payos.vn): đọc khóa từ .env, không ghi khóa vào code/Git.
     // Tắt mặc định; bật bằng PAYOS_ENABLED=true sau khi đã điền đủ 3 khóa.
+    // Đánh giá hiển thị từ Google Maps (Places API). Để trống khóa = tắt, khối "Từ Google Maps" tự ẩn.
+    'google_places' => [
+        'api_key' => env('GOOGLE_PLACES_API_KEY'),
+        'base_url' => 'https://places.googleapis.com/v1',
+        'cache_seconds' => 3600, // chỉ cache ngắn, không lưu đánh giá của Google vào cơ sở dữ liệu
+        'timeout' => 6,
+    ],
     'payos' => [
         'enabled' => env('PAYOS_ENABLED', false),
         'client_id' => env('PAYOS_CLIENT_ID'),

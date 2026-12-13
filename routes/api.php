@@ -36,6 +36,7 @@ Route::prefix('hotels')->group(function () {
     Route::get('/{id}/rooms',   [HotelController::class, 'rooms']);
     Route::get('/{id}/stay-options', [HotelController::class, 'stayOptions'])->whereNumber('id');
     Route::get('/{id}/reviews', [ReviewController::class, 'hotelReviews']);
+    Route::get('/{id}/google-reviews', [ReviewController::class, 'googleReviews'])->whereNumber('id')->middleware('throttle:60,1');
     Route::get('/{hotel}/room-types/{type}/quote', [\App\Http\Controllers\RoomPricingController::class, 'quote'])->whereNumber(['hotel', 'type']);
 });
 

@@ -16,6 +16,13 @@ class ReviewController extends Controller
         return response()->json($this->service->getHotelReviews($hotel_id,$data));
     }
 
+    /** Điểm + vài đánh giá từ Google Maps (chỉ hiển thị, ghi nguồn). Không có dữ liệu thì available=false. */
+    public function googleReviews(int $hotel_id, \App\Services\GooglePlacesReviews $google)
+    {
+        $hotel = \App\Models\Hotel::where('status', 'active')->findOrFail($hotel_id);
+        return response()->json($google->forPlace($hotel->google_place_id));
+    }
+
     public function store(Request $request)
     {
         $data=$request->validate([

@@ -531,3 +531,9 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 
 - Người dùng đồng ý hướng: nút "Xử lý thanh toán" đổi thành **"Chi tiết thanh toán"**; bốn nút tay "Thông báo thành công/thất bại/Hủy/Kết thúc thời hạn" **ẩn mặc định** (tiền thật do payOS tự xác nhận). Chỉ bật bằng `PAYMENT_ADMIN_SIMULATE=true` trong `.env` khi demo/test (server cũng trả 403 cho `POST /api/admin/demo/bookings/{id}/simulate` khi cờ tắt; môi trường `testing` mặc định bật).
 - Trang có thẻ **Thanh toán payOS** (chỉ xem: mã payOS, trạng thái, số tiền, đã nhận), nút **"Kiểm tra lại với payOS"** (`POST /api/admin/demo/bookings/{id}/payos-sync`, cùng đường xác nhận an toàn như scheduler/webhook) và cảnh báo + liên kết "Giao dịch cần đối soát" khi có tiền đến sau lúc đơn kết thúc.
+
+## Bổ sung đã chốt ngày 13/12/2026 — hiển thị đánh giá Google Maps (chỉ xem)
+
+- Người dùng chỉ cần **hiển thị** đánh giá lấy từ Google Maps, không cần chức năng viết thêm. Đã thêm khối "Từ Google Maps" ngay dưới "Đánh giá khách hàng" ở trang khách sạn: điểm Google, số đánh giá và tối đa 5 đánh giá gần đây, có ghi nguồn Google, tên tác giả và liên kết "Xem trên Google Maps". Đánh giá của khách Angel vẫn là phần chính, hai khối tách riêng.
+- Dùng Places API (New) qua `GET /api/hotels/{id}/google-reviews` (`App\Services\GooglePlacesReviews`). Khóa nằm trong `.env` (`GOOGLE_PLACES_API_KEY`), không in/commit. Chỉ cache 1 giờ, **không lưu nội dung đánh giá của Google vào cơ sở dữ liệu** (chỉ `hotel.google_place_id`). Không có khóa, không có Place ID hoặc Google lỗi thì khối tự ẩn, trang không bị ảnh hưởng.
+- Lệnh `php artisan hotels:find-google-places [--apply]` gợi ý Place ID theo tên + địa chỉ khách sạn (mặc định chỉ liệt kê; `--apply` chỉ ghi khi tên khớp ≥ 60%).

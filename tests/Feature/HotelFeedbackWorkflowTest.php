@@ -100,6 +100,29 @@ class HotelFeedbackWorkflowTest extends TestCase
         $this->assertSame('approved',$this->db->table('review')->where('comment','Old pending')->value('status'));$this->assertSame('hidden',$this->db->table('review')->where('comment','Old hidden')->value('status'));
         $this->assertEquals(5,$this->db->table('hotel')->where('id',1)->value('avg_rating'));
     }
+    public function test_google_reviews_are_shown_with_attribution_and_never_break_the_page(): void
+    {
+        \Illuminate\Support\Facades\Cache::flush();
+        $url='https://places.googleapis.com/v1/places/ChIJtestPlaceId123456';
+        // Chưa có khóa / chưa có Place ID: ẩn, không gọi Google.
+        $this->getJson('http://localhost/api/hotels/1/google-reviews')->assertOk()->assertJsonPath('available',false);
+        config(['services.google_places.api_key'=>'test-key']);
+        $this->getJson('http://localhost/api/hotels/1/google-reviews')->assertOk()->assertJsonPath('available',false);
+        $this->db->table('hotel')->where('id',1)->update(['google_place_id'=>'ChIJtestPlaceId123456']);
+        Http::fake([$url.'*'=>Http::response(['rating'=>4.46,'userRatingCount'=>1234,'googleMapsUri'=>'https://maps.google.com/?cid=1','reviews'=>array_merge(
+            [['rating'=>5,'relativePublishTimeDescription'=>'2 tuần trước','text'=>['text'=>'<b>Rất sạch</b>'],'authorAttribution'=>['displayName'=>'An','uri'=>'https://maps.google.com/u/1','photoUri'=>'javascript:alert(1)']]],
+            array_fill(0,6,['rating'=>4,'text'=>['text'=>'Tốt'],'authorAttribution'=>['displayName'=>'Bình']]))],200)]);
+        $r=$this->getJson('http://localhost/api/hotels/1/google-reviews')->assertOk()->assertJsonPath('available',true)->assertJsonPath('rating',4.5)->assertJsonPath('count',1234)->assertJsonPath('maps_url','https://maps.google.com/?cid=1')->assertJsonCount(5,'reviews')->assertJsonPath('reviews.0.author','An')->assertJsonPath('reviews.0.photo_url',null);
+        $this->assertSame('<b>Rất sạch</b>',$r->json('reviews.0.text')); // trả nguyên văn, trang tự escape khi hiển thị
+        $this->getJson('http://localhost/api/hotels/1/google-reviews')->assertOk(); Http::assertSentCount(1); // cache ngắn, không gọi lại
+        Http::assertSent(fn($req)=>$req->hasHeader('X-Goog-Api-Key','test-key')&&str_contains($req->header('X-Goog-FieldMask')[0],'reviews'));
+        // Google lỗi: không làm hỏng, chỉ ẩn khối.
+        $this->db->table('hotel')->where('id',1)->update(['google_place_id'=>'ChIJfailPlaceId000000']);Http::fake(['https://places.googleapis.com/v1/places/ChIJfailPlaceId000000*'=>Http::response(['error'=>'denied'],403)]);
+        $this->getJson('http://localhost/api/hotels/1/google-reviews')->assertOk()->assertJsonPath('available',false);
+        // Place ID lạ không được ghép vào URL.
+        $this->db->table('hotel')->where('id',1)->update(['google_place_id'=>'../x?y=1']);
+        $this->getJson('http://localhost/api/hotels/1/google-reviews')->assertOk()->assertJsonPath('available',false);
+    }
     public function test_admin_delete_removes_review_and_recalculates_average(): void
     {
         $id=$this->booking();$review=$this->review($id)->assertCreated()->json('review.id');$this->assertEquals(4,$this->db->table('hotel')->where('id',1)->value('avg_rating'));
