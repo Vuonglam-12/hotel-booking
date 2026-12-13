@@ -74,6 +74,8 @@ Route::prefix('admin')->group(function () {
             Route::get('/demo/bookings/{id}', [$c,'adminDetail'])->whereNumber('id');
             Route::post('/demo/bookings/{id}/simulate', [$c,'adminSimulate'])->whereNumber('id');
             Route::post('/demo/bookings/{id}/retry', [$c,'adminRetry'])->whereNumber('id');
+            Route::get('/demo/bookings/{id}/payos', [$c,'adminPayos'])->whereNumber('id');
+            Route::post('/demo/bookings/{id}/payos-sync', [$c,'adminPayosSync'])->whereNumber('id')->middleware('throttle:20,1');
             Route::get('/demo/reconciliation', [\App\Http\Controllers\LocalBookingReconciliationController::class, 'index']);
             Route::post('/demo/reconciliation/{id}/review', [\App\Http\Controllers\LocalBookingReconciliationController::class, 'review'])->whereNumber('id');
         });

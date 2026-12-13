@@ -111,6 +111,36 @@ final class PayOSBookingPaymentService
         ];
     }
 
+    /** Admin (read-only): every payOS link of the booking plus any money that arrived after the order ended. */
+    public function adminInfo(int $bookingId): array
+    {
+        $db = LocalBookingDemo::connection();
+        abort_unless($db->table('booking')->where('id', $bookingId)->exists(), 404);
+        $links = $db->table('payos_payment_link')->where('booking_id', $bookingId)->orderByDesc('id')->get()->map(fn($l) => [
+            'order_code' => (string) $l->order_code, 'status' => $l->status, 'amount' => (int) $l->amount, 'amount_paid' => (int) $l->amount_paid,
+            'description' => $l->description, 'created_at' => $l->created_at, 'last_synced_at' => $l->last_synced_at,
+            'expires_at_utc' => gmdate('Y-m-d\TH:i:s\Z', (int) $l->expires_at_epoch),
+        ])->all();
+        $reconciliation = $db->table('booking_demo_reconciliation')->where('booking_id', $bookingId)->where('state', '!=', 'resolved')->count();
+        return ['enabled' => $this->enabled(), 'links' => $links, 'open_reconciliation' => (int) $reconciliation];
+    }
+
+    /** Admin: ask payOS about the latest link now (missed webhook, tunnel down). Same safe path as the scheduler. */
+    public function adminSync(int $bookingId): array
+    {
+        abort_unless($this->enabled(), 503, 'Thanh toán payOS chưa được bật.');
+        $db = LocalBookingDemo::connection();
+        $link = $db->table('payos_payment_link')->where('booking_id', $bookingId)->orderByDesc('id')->first();
+        abort_unless($link, 404, 'Đơn này chưa có mã thanh toán payOS.');
+        try {
+            $this->sync($link, true);
+        } catch (\Throwable $e) {
+            Log::warning('payOS admin sync failed.', ['order_code' => $link->order_code, 'error' => $e->getMessage()]);
+            abort(502, 'Chưa hỏi được payOS lúc này. Vui lòng thử lại sau ít phút.');
+        }
+        return $this->adminInfo($bookingId);
+    }
+
     /** Applies payOS's authoritative state for one link. Safe to repeat: the notice ledger deduplicates. */
     public function sync(object $link, bool $sendMail = true): array
     {

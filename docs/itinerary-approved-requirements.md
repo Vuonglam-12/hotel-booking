@@ -526,3 +526,8 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Admin chỉ còn **xem, lọc và xóa** đánh giá; đã bỏ route `PATCH /api/admin/reviews/{id}/status` và các nút Duyệt/Ẩn. Dashboard Admin: "Đánh giá chờ duyệt" đổi thành "Đánh giá mới" (7 ngày) và danh sách 5 đánh giá mới nhất.
 - Migration `2026_12_13_000005_publish_pending_reviews`: đánh giá đang "pending" cũ được đăng và tính lại điểm trung bình; đánh giá "hidden" Admin từng ẩn giữ nguyên ẩn.
 - `tests/Frontend/hotel-feedback.browser.cjs` còn mô tả luồng duyệt cũ (không chạy được trong môi trường này), cần viết lại khi có máy chạy trình duyệt thật.
+
+## Bổ sung đã chốt ngày 13/12/2026 — trang "Chi tiết thanh toán" của Admin chỉ để xem
+
+- Người dùng đồng ý hướng: nút "Xử lý thanh toán" đổi thành **"Chi tiết thanh toán"**; bốn nút tay "Thông báo thành công/thất bại/Hủy/Kết thúc thời hạn" **ẩn mặc định** (tiền thật do payOS tự xác nhận). Chỉ bật bằng `PAYMENT_ADMIN_SIMULATE=true` trong `.env` khi demo/test (server cũng trả 403 cho `POST /api/admin/demo/bookings/{id}/simulate` khi cờ tắt; môi trường `testing` mặc định bật).
+- Trang có thẻ **Thanh toán payOS** (chỉ xem: mã payOS, trạng thái, số tiền, đã nhận), nút **"Kiểm tra lại với payOS"** (`POST /api/admin/demo/bookings/{id}/payos-sync`, cùng đường xác nhận an toàn như scheduler/webhook) và cảnh báo + liên kết "Giao dịch cần đối soát" khi có tiền đến sau lúc đơn kết thúc.

@@ -189,7 +189,7 @@ class AdminController extends Controller
         ]);
         if (\App\Support\LocalBookingDemo::isDemo((int)$id)) {
             \App\Support\LocalBookingDemo::assertRequest($request);
-            abort_unless($request->status==='completed',422,'Hãy mở “Xử lý thanh toán” để cập nhật kết quả thanh toán.');
+            abort_unless($request->status==='completed',422,'Đơn thanh toán được payOS tự xác nhận; mở “Chi tiết thanh toán” để xem hoặc bấm “Kiểm tra lại với payOS”.');
             return response()->json(app(\App\Services\LocalBookingDemoService::class)->completeStay((int)$id,(int)$request->user('admin')->id));
         }
 

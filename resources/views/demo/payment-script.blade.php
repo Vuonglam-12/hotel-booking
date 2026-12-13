@@ -148,6 +148,19 @@
         setTimeout(()=>payosEnsure(false,true),0); // tạo mã QR song song với việc tải chi tiết đơn, không đợi nhau
         const loop=()=>{payosPoll().finally(()=>setTimeout(loop,returning&&Date.now()<returnUntil?1200:2000));};setTimeout(loop,returning?700:1500);
     }
+    // ---- Admin: thông tin payOS (chỉ xem) + hỏi lại payOS ------------------------------------------------------------
+    if(admin&&$('admin-payos')){
+        const stLabel={PENDING:'Chờ thanh toán',PROCESSING:'Đang xử lý',PAID:'Đã thanh toán',CANCELLED:'Đã hủy',EXPIRED:'Hết hạn',UNDERPAID:'Thiếu tiền',FAILED:'Lỗi'};
+        const paint=info=>{
+            if(!info.enabled&&!info.links.length)return;$('admin-payos').hidden=false;
+            $('admin-payos-rows').innerHTML=info.links.length?info.links.map(l=>`<tr><td>${esc(l.order_code)}</td><td><span class="demo-state" data-tone="${l.status==='PAID'?'success':['CANCELLED','EXPIRED','FAILED'].includes(l.status)?'danger':'warning'}">${esc(stLabel[l.status]||l.status)}</span></td><td>${money(l.amount)}</td><td>${money(l.amount_paid)}</td><td>${esc(l.last_synced_at||l.created_at||'—')}</td></tr>`).join(''):'<tr><td colspan="5">Đơn này chưa có mã payOS.</td></tr>';
+            $('admin-payos-warn').hidden=!info.open_reconciliation;$('admin-payos-sync').hidden=!info.enabled||!info.links.length;
+        };
+        const lo=()=>request(base+id+'/payos').then(paint).catch(()=>{});lo();
+        $('admin-payos-sync').addEventListener('click',async()=>{const b=$('admin-payos-sync'),m=$('admin-payos-msg');b.disabled=true;m.textContent='Đang hỏi payOS…';
+            try{paint(await request(base+id+'/payos-sync',{method:'POST',body:'{}'}));await load();m.textContent='Đã cập nhật theo payOS lúc '+new Date().toLocaleTimeString('vi-VN')+'.';}
+            catch(e){m.textContent=e.message;}finally{b.disabled=false;}});
+    }
     $('ps-invoice')?.addEventListener('click',()=>$('demo-invoice')?.click());
     load().catch(e=>feedback(e.message,true));setInterval(tick,1000);setInterval(()=>{if(!busy&&!document.hidden)load().catch(()=>{});},10000);
 })();

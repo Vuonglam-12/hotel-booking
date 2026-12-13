@@ -519,7 +519,7 @@
     }
 
     function actionBtns(b) {
-        if (b.is_demo) return `<div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn-action" data-admin-action="view" href="/demo/admin/payments/${Number(b.id)}">Xử lý thanh toán</a>${b.status==='confirmed'?`<button class="btn-action btn-complete" onclick="quickStatus(${Number(b.id)},'completed',this)">Hoàn thành</button>`:''}</div>`;
+        if (b.is_demo) return `<div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn-action" data-admin-action="view" href="/demo/admin/payments/${Number(b.id)}">Chi tiết thanh toán</a>${b.status==='confirmed'?`<button class="btn-action btn-complete" onclick="quickStatus(${Number(b.id)},'completed',this)">Hoàn thành</button>`:''}</div>`;
         const btns = [];
         if (b.status === 'pending')
             btns.push('<span style="font-size:11px;color:var(--gray)">Chờ xác minh thanh toán</span>');

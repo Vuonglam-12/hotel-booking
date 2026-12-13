@@ -7,6 +7,8 @@ return [
     'hold_minutes' => 10,
     'max_pending_bookings' => 3,
     'max_pending_rooms' => 10,
+    // Nút tay "Thông báo thành công/thất bại…" của Admin: mặc định TẮT (tiền thật chạy qua payOS). Chỉ bật khi demo/test.
+    'admin_simulate' => env('PAYMENT_ADMIN_SIMULATE', env('APP_ENV') === 'testing'),
     'confirmation_mail_enabled' => env('BOOKING_CONFIRMATION_MAIL', env('APP_ENV') === 'local'),
     'confirmation_mail_path' => storage_path('app/private/booking-confirmation-mail'),
     'local_manifest' => storage_path('app/private/booking-demo-live/approval.json'),

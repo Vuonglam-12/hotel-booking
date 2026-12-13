@@ -65,8 +65,8 @@
 @php($localPayment = $localPayment ?? false)
 <section class="demo-pay" data-demo-payment="{{ $bookingId }}">
     @unless($adminMode)<a class="demo-back" href="/payments">← Tất cả thanh toán</a>@endunless
-    <h1>Thanh toán đặt phòng #{{ $bookingId }}</h1>
-    <p>@if($adminMode)Gửi kết quả xử lý cho lượt thanh toán hiện tại. Hệ thống sẽ kiểm tra và cập nhật đơn, giao dịch và bản xác nhận.@else Kiểm tra thông tin đặt phòng và theo dõi kết quả xác nhận. Trạng thái được cập nhật tự động.@endif</p>
+    <h1>@if($adminMode)Chi tiết thanh toán đặt phòng #{{ $bookingId }}@else Thanh toán đặt phòng #{{ $bookingId }}@endif</h1>
+    <p>@if($adminMode)@if($adminSimulate ?? true)Gửi kết quả xử lý cho lượt thanh toán hiện tại. Hệ thống sẽ kiểm tra và cập nhật đơn, giao dịch và bản xác nhận.@else Trang chỉ để xem: tiền thật được payOS tự xác nhận. Nếu nghi ngờ chưa cập nhật, bấm "Kiểm tra lại với payOS".@endif @else Kiểm tra thông tin đặt phòng và theo dõi kết quả xác nhận. Trạng thái được cập nhật tự động.@endif</p>
     <p id="demo-feedback" class="demo-feedback" role="status" aria-live="polite">Đang tải thông tin…</p>
     @unless($adminMode)
     <section id="pay-returning" class="pay-returning" role="status" aria-live="polite" hidden>
@@ -127,6 +127,15 @@
             <p style="font-size:13px;color:#64748B">Mã thanh toán</p><p id="demo-transaction" style="overflow-wrap:anywhere;font-size:12px"></p><strong class="demo-money" id="demo-amount"></strong><p id="demo-deadline"></p>
         </div>
     </div>
-    <div class="demo-controls" aria-label="Thao tác thanh toán">@if($adminMode || !$localPayment)<button type="button" class="demo-btn demo-btn--success" data-demo-action="success" disabled>Thông báo thành công</button><button type="button" class="demo-btn demo-btn--danger" data-demo-action="failed" disabled>Thông báo thất bại</button><button type="button" class="demo-btn" data-demo-action="cancelled" disabled>Hủy thanh toán</button><button type="button" class="demo-btn demo-btn--warning" data-demo-action="expired" disabled>Kết thúc thời hạn</button>@endif @unless($adminMode)<button type="button" class="demo-btn demo-btn--primary" id="demo-retry" hidden>Thử thanh toán lại</button>@endunless</div>
+    <div class="demo-controls" aria-label="Thao tác thanh toán">@if(($adminMode && ($adminSimulate ?? true)) || (!$adminMode && !$localPayment))<button type="button" class="demo-btn demo-btn--success" data-demo-action="success" disabled>Thông báo thành công</button><button type="button" class="demo-btn demo-btn--danger" data-demo-action="failed" disabled>Thông báo thất bại</button><button type="button" class="demo-btn" data-demo-action="cancelled" disabled>Hủy thanh toán</button><button type="button" class="demo-btn demo-btn--warning" data-demo-action="expired" disabled>Kết thúc thời hạn</button>@endif @unless($adminMode)<button type="button" class="demo-btn demo-btn--primary" id="demo-retry" hidden>Thử thanh toán lại</button>@endunless</div>
+    @if($adminMode)
+    <div class="demo-card demo-events" id="admin-payos" hidden>
+        <h2 style="font-size:18px;font-weight:650">Thanh toán payOS</h2>
+        <p id="admin-payos-warn" class="payos-hint payos-error" hidden>Có khoản tiền đã nhận nhưng đơn không còn chờ thanh toán. Vui lòng vào <a href="/admin/payment-reconciliation">Giao dịch cần đối soát</a> để xử lý.</p>
+        <table><thead><tr><th>Mã payOS</th><th>Trạng thái</th><th>Số tiền</th><th>Đã nhận</th><th>Cập nhật</th></tr></thead><tbody id="admin-payos-rows"></tbody></table>
+        <div class="demo-controls"><button type="button" class="demo-btn demo-btn--primary" id="admin-payos-sync">Kiểm tra lại với payOS</button></div>
+        <p id="admin-payos-msg" class="payos-hint" role="status"></p>
+    </div>
+    @endif
     <div class="demo-card demo-events"><h2 style="font-size:18px;font-weight:650">Lịch sử thanh toán</h2><table><thead><tr><th>Mã giao dịch</th><th>Kết quả</th><th>Số tiền</th></tr></thead><tbody id="demo-history"></tbody></table></div>
 </section>

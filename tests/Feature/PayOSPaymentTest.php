@@ -85,6 +85,32 @@ class PayOSPaymentTest extends TestCase
         Http::assertNothingSent();$this->assertSame('pending',$this->db->table('booking')->where('id',$id)->value('status'));
     }
 
+    private function admin(): void
+    {
+        $u=Customer::findOrFail(1);$u->withAccessToken(new PersonalAccessToken(['name'=>'admin_token','abilities'=>['admin']]));$this->actingAs($u,'admin');
+    }
+
+    public function test_admin_payment_page_is_read_only_by_default_and_can_ask_payos_again(): void
+    {
+        $this->enable();$id=$this->make();
+        $link=$this->postJson('http://localhost/api/demo/bookings/'.$id.'/payos')->assertOk()->json();
+        $this->admin();
+        // Công cụ giả lập tắt: server từ chối, trang không có nút "Thông báo thành công".
+        config(['booking-demo.admin_simulate'=>false]);
+        $paymentId=$this->db->table('payment')->where('booking_id',$id)->value('id');
+        $this->postJson('http://localhost/api/admin/demo/bookings/'.$id.'/simulate',['action'=>'success','payment_id'=>$paymentId])->assertForbidden();
+        $this->assertSame('pending',$this->db->table('booking')->where('id',$id)->value('status'));
+        $page=$this->get('http://localhost/demo/admin/payments/'.$id)->assertOk()->assertSee('Chi tiết thanh toán')->assertSee('Kiểm tra lại với payOS')->assertDontSee('data-demo-action="success"',false)->assertDontSee('Thông báo thành công');
+        $this->getJson('http://localhost/api/admin/demo/bookings/'.$id.'/payos')->assertOk()->assertJsonPath('links.0.order_code',$link['order_code'])->assertJsonPath('open_reconciliation',0);
+        // Webhook bị lỡ: tiền đã về phía payOS, Admin bấm kiểm tra lại → đơn được xác nhận qua đường an toàn thông thường.
+        $this->pay($link['order_code'],1600000);
+        $this->postJson('http://localhost/api/admin/demo/bookings/'.$id.'/payos-sync')->assertOk()->assertJsonPath('links.0.status','PAID')->assertJsonPath('links.0.amount_paid',1600000);
+        $this->assertSame('confirmed',$this->db->table('booking')->where('id',$id)->value('status'));
+        // Bật cờ test: công cụ giả lập hiện lại.
+        config(['booking-demo.admin_simulate'=>true]);
+        $this->get('http://localhost/demo/admin/payments/'.$id)->assertOk()->assertSee('data-demo-action="success"',false);
+    }
+
     public function test_link_is_signed_reused_and_expires_with_the_room_hold(): void
     {
         $this->enable();$id=$this->make();
