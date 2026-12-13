@@ -85,10 +85,6 @@
                         <li>Thanh toán bằng QR chuyển khoản: hệ thống tự xác nhận ngay khi tiền về, không cần gửi chứng từ.</li>
                     </ul>
                 </section>
-                <div class="ck-submitbar">
-                    <p id="ck-form-error" class="ck-err ck-err--block" role="alert" hidden></p>
-                    <button type="button" id="ck-continue" class="ck-btn ck-btn--primary ck-btn--lg">Tiếp tục</button>
-                </div>
             </div>
 
             {{-- ===== Bước 2: Thanh toán ===== --}}
@@ -156,6 +152,10 @@
                     <div class="ck-price-total"><dt>Tổng cộng</dt><dd id="sum-total"></dd></div>
                 </dl>
                 <p class="ck-assure">✓ Giá đã gồm thuế và phí. Xác nhận ngay khi thanh toán xong.</p>
+                <div class="ck-submitbar" id="ck-submitbar">
+                    <p id="ck-form-error" class="ck-err ck-err--block" role="alert" hidden></p>
+                    <button type="button" id="ck-continue" class="ck-btn ck-btn--primary ck-btn--lg">Tiếp tục</button>
+                </div>
             </section>
             <details class="ck-card ck-hist"><summary>Lịch sử giao dịch của đơn này</summary>
                 <table><thead><tr><th>Mã giao dịch</th><th>Kết quả</th><th>Số tiền</th></tr></thead><tbody id="demo-history"></tbody></table>

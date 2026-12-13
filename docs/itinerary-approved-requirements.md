@@ -508,3 +508,4 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Trang khách `/payments/bookings/{id}` dùng view `demo.checkout` (+ `public/css/angel-checkout.css`, `public/js/angel-checkout.js`). Trang Admin xử lý thanh toán vẫn dùng `demo.payment-panel`/`payment-script`, không đổi. Tab "Thanh toán" trong khung tài khoản (`/payments`) vẫn giữ.
 - Bước 1 lưu vào bảng mới `booking_guest` (migration `2026_12_13_000004`) qua `PUT /api/demo/bookings/{id}/guest`: họ, tên đệm & tên riêng, email, điện thoại, yêu cầu đặc biệt (ghép vào `booking.special_request`, tối đa 500 ký tự). Chỉ sửa được khi đơn còn chờ thanh toán. Email xác nhận gửi tới **email liên hệ** nhập ở bước 1 (nếu hợp lệ), nếu không thì email tài khoản.
 - Chi tiết: [docs/checkout-two-step.md](checkout-two-step.md).
+- Nút "Tiếp tục" đặt trong thẻ tóm tắt bên phải (người dùng yêu cầu), không nằm cuối form.

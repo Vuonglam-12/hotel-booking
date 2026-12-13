@@ -29,7 +29,7 @@
     // ---------- Bước & trạng thái ----------
     function setStep(next) {
         step = next; body.dataset.step = next;
-        $('ck-step-info').hidden = next !== 'info'; $('ck-step-pay').hidden = next !== 'pay';
+        $('ck-step-info').hidden = next !== 'info'; $('ck-step-pay').hidden = next !== 'pay'; $('ck-submitbar').hidden = next !== 'info';
         document.querySelectorAll('.ck-steps li[data-s]').forEach((li) => { li.classList.toggle('is-on', li.dataset.s === next); li.classList.toggle('is-done', next === 'pay' && li.dataset.s === 'info'); });
         $('sum-title').textContent = next === 'pay' ? 'Tóm tắt khách sạn' : 'Tóm tắt đặt phòng';
         $('sum-code').hidden = next !== 'pay'; window.scrollTo({top: 0});
