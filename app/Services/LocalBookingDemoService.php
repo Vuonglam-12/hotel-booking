@@ -61,7 +61,14 @@ final class LocalBookingDemoService
             app(RoomAvailabilityService::class)->validateCapacity($hotel->id,$type->id,$data['quantity'],$data['num_guests'],$data['room_id']);
             $a=app(RoomAvailabilityService::class)->forTypeWithRooms($hotel->id,$type->id,$data['check_in'],$data['check_out']);
             abort_if($a['availability']['available_rooms']<$data['quantity']||($data['room_id']!==null&&!($a['rooms'][$data['room_id']]['bookable']??false)),422,'Không đủ phòng trống trong toàn bộ kỳ lưu trú.');
-            abort_if($db->table('booking')->where('customer_id',$customer)->where('hotel_id',$hotel->id)->where('check_in',$data['check_in'])->where('check_out',$data['check_out'])->whereIn('status',['pending','confirmed'])->exists(),409,'Bạn đã có đơn đang giữ phòng cho khách sạn và ngày này. Hãy mở Lịch sử đặt phòng để tiếp tục.');
+            // With the scoped index (migration 2026_12_13_000003) only an UNPAID order for the same room type counts as a duplicate;
+            // other room types and already paid orders never block another order. Without it the old rule (any active order) still holds.
+            $scoped=$this->scopedDuplicates();
+            abort_if($db->table('booking as dup')->where('dup.customer_id',$customer)->where('dup.hotel_id',$hotel->id)->where('dup.check_in',$data['check_in'])->where('dup.check_out',$data['check_out'])
+                ->when($scoped,fn($q)=>$q->where('dup.status','pending')->whereExists(fn($l)=>$l->selectRaw('1')->from('booking_room as dl')->whereColumn('dl.booking_id','dup.id')->where('dl.room_type_id',$type->id)),
+                    fn($q)=>$q->whereIn('dup.status',['pending','confirmed']))->exists(),409,
+                $scoped?'Bạn đã có đơn chờ thanh toán cho loại phòng này tại khách sạn và ngày này. Hãy mở Lịch sử đặt phòng để thanh toán hoặc hủy đơn đó, hoặc chọn loại phòng khác để đặt thêm.'
+                    :'Bạn đã có đơn đang giữ phòng cho khách sạn và ngày này. Hãy mở Lịch sử đặt phòng để tiếp tục.');
             $nights=(int)CarbonImmutable::parse($data['check_in'])->diffInDays(CarbonImmutable::parse($data['check_out']));
             abort_unless($nights>=1&&$nights<=365,422,'Kỳ lưu trú từ 1 đến 365 đêm.');
             $pricing=app(RoomPricingService::class);
@@ -74,7 +81,7 @@ final class LocalBookingDemoService
                 abort_if($shownDiscount!==null&&$this->money($shownDiscount)!==$this->money($promotion['discount_amount']),409,'Mức giảm đã thay đổi. Vui lòng bấm Áp dụng lại mã giảm giá.');
                 $total=$promotion['total_price'];
             }
-            $id=$db->table('booking')->insertGetId(['customer_id'=>$customer,'hotel_id'=>$hotel->id,'check_in'=>$data['check_in'],'check_out'=>$data['check_out'],'num_guests'=>$data['num_guests'],'total_price'=>$total,'status'=>'pending','expires_at'=>DB::raw('DATE_ADD(CURRENT_TIMESTAMP, INTERVAL '.$minutes.' MINUTE)'),'created_at'=>DB::raw('CURRENT_TIMESTAMP'),'special_request'=>$data['special_request']??null]);
+            $id=$db->table('booking')->insertGetId(['customer_id'=>$customer,'hotel_id'=>$hotel->id,'check_in'=>$data['check_in'],'check_out'=>$data['check_out'],'num_guests'=>$data['num_guests'],'total_price'=>$total,'status'=>'pending','expires_at'=>DB::raw('DATE_ADD(CURRENT_TIMESTAMP, INTERVAL '.$minutes.' MINUTE)'),'created_at'=>DB::raw('CURRENT_TIMESTAMP'),'special_request'=>$data['special_request']??null]+($scoped?['duplicate_scope'=>$type->id]:[]));
             $lineId=$db->table('booking_room')->insertGetId(['booking_id'=>$id,'room_type_id'=>$type->id,'room_id'=>$data['room_id'],'quantity'=>$data['quantity'],'nights'=>$nights,'price_at_booking'=>$quote['average_nightly_price']]);
             $pricing->saveSnapshot($lineId,$quote);
             $db->table('booking_demo')->insert(['booking_id'=>$id,'customer_id'=>$customer,'request_key'=>$data['request_key'],'request_hash'=>$requestHash,'room_name'=>$type->name,'expires_at_epoch'=>$now+$minutes*60,'created_at_epoch'=>$now]);
@@ -82,6 +89,11 @@ final class LocalBookingDemoService
             $this->newPayment($db,$id,$total);return ['booking_id'=>$id,'duplicate'=>false,'demo'=>true];
         },3);
     }
+
+    /** Paid orders get their own key space (room type ids stay far below this), so a paid order #21 never collides with room type 21. */
+    private const PAID_SCOPE_BASE=1000000000;
+
+    private function scopedDuplicates(): bool { return \App\Support\SchemaMemo::hasColumn('booking','duplicate_scope'); }
 
     private function assertHoldingLimit(Connection $db,int $customer,int $quantity): void
     {
@@ -233,7 +245,7 @@ final class LocalBookingDemoService
             abort_if($db->table('payment')->where('booking_id',$b->id)->where('payment_status','success')->exists(),409);
         }
         $status=match($action){'success'=>'confirmed','cancelled','expired'=>'cancelled',default=>'pending'};
-        $values=['status'=>$status];if($action==='success')$values['confirmed_at']=DB::raw('CURRENT_TIMESTAMP');
+        $values=['status'=>$status];if($action==='success'){$values['confirmed_at']=DB::raw('CURRENT_TIMESTAMP');if($this->scopedDuplicates())$values['duplicate_scope']=self::PAID_SCOPE_BASE+(int)$b->id;}
         if(in_array($action,['cancelled','expired'],true))$values+=['cancelled_at'=>DB::raw('CURRENT_TIMESTAMP'),'cancelled_by'=>$action==='expired'?'system':$kind];
         if($action==='expired'){$values['expires_at']=DB::raw('CURRENT_TIMESTAMP');$db->table('booking_demo')->where('booking_id',$b->id)->update(['expires_at_epoch'=>min($now,(int)$m->expires_at_epoch)]);}
         $db->table('booking')->where('id',$b->id)->update($values);

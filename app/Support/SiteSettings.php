@@ -27,7 +27,7 @@ final class SiteSettings
 
     public static function ready(): bool
     {
-        return Schema::hasTable('site_setting');
+        return SchemaMemo::hasTable('site_setting');
     }
 
     public static function all(): array

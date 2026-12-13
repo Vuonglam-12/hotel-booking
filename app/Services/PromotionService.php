@@ -97,7 +97,7 @@ final class PromotionService
 
     public static function hasHotelColumn(): bool
     {
-        return DB::connection()->getSchemaBuilder()->hasColumn('promotion', 'hotel_id');
+        return \App\Support\SchemaMemo::hasColumn('promotion', 'hotel_id');
     }
 
     /**
@@ -181,7 +181,7 @@ final class PromotionService
     private function active(Connection $db, Builder $query): Builder
     {
         $query->whereIn('b.status', ['pending', 'confirmed', 'completed']);
-        if ($db->getSchemaBuilder()->hasTable('booking_demo')) {
+        if (\App\Support\SchemaMemo::hasTable('booking_demo')) {
             $query->leftJoin('booking_demo as d', 'd.booking_id', '=', 'b.id')
                 ->where(fn ($q) => $q->where('b.status', '!=', 'pending')->orWhereNull('d.booking_id')
                     ->orWhereRaw('d.expires_at_epoch > UNIX_TIMESTAMP()'));

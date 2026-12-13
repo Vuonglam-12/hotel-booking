@@ -14,7 +14,7 @@ final class HotelSaleService
 {
     public static function ready(): bool
     {
-        return Schema::hasTable('hotel_sale');
+        return \App\Support\SchemaMemo::hasTable('hotel_sale');
     }
 
     public function today(): string

@@ -34,6 +34,7 @@ Route::prefix('hotels')->group(function () {
     Route::get('/map',          [HotelController::class, 'mapData']);
     Route::get('/{id}',         [HotelController::class, 'show']);
     Route::get('/{id}/rooms',   [HotelController::class, 'rooms']);
+    Route::get('/{id}/stay-options', [HotelController::class, 'stayOptions'])->whereNumber('id');
     Route::get('/{id}/reviews', [ReviewController::class, 'hotelReviews']);
     Route::get('/{hotel}/room-types/{type}/quote', [\App\Http\Controllers\RoomPricingController::class, 'quote'])->whereNumber(['hotel', 'type']);
 });

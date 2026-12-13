@@ -495,3 +495,8 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 
 - Người dùng yêu cầu khách thanh toán ngay trong dự án (mở tab payOS chỉ là lựa chọn phụ, giao diện phải thiết kế lại), tối ưu thời gian tải 3–4 giây, màn hình thành công khi quay lại và email xác nhận sau thanh toán. Đã làm: khung thanh toán mới, thẻ “Thanh toán thành công”, email tách khỏi request xác nhận, công cụ chẩn đoán email (`booking:mail-status`) và đo thời gian (`Server-Timing`). Chi tiết: [tốc độ và email](payment-speed-and-email.md).
 - Phần chậm do máy chủ một luồng (`php artisan serve`) và OPcache CLI chưa bật chỉ khắc phục được trên máy chạy site, đã ghi hướng dẫn; chưa đo được trên máy thật của người dùng.
+
+## Bổ sung đã chốt ngày 13/12/2026 — đặt thêm đơn cùng kỳ lưu trú và tăng tốc chọn phòng
+
+- Người dùng yêu cầu bỏ giới hạn "mỗi khách một đơn cho cùng khách sạn và cùng ngày" vì không đặt thêm được. Quyết định: khác loại phòng luôn đặt thêm được; cùng loại chỉ bị chặn khi đang có đơn **chờ thanh toán** của loại đó (tránh bấm đúp); đơn đã thanh toán, đã hủy hay hết hạn không chặn. Giữ hạn mức 3 đơn/10 phòng chờ, tồn phòng và thời gian giữ phòng. Cần `php artisan migrate` (thay đổi chỉ mục `uq_booking_active`, giữ tên/5 cột/tính duy nhất).
+- Người dùng yêu cầu giao diện đặt phòng và chọn phòng phản hồi trong khoảng 0,5 giây: một API `stay-options` thay cho 13–14 lời gọi, nhớ kết quả 30 giây, đổi số khách và chọn loại phòng không gọi server, +/- chờ 150 ms, kiểm tra schema được nhớ. Chi tiết, số đo và giới hạn: [đặt nhiều đơn và tăng tốc](booking-speed-and-multi-orders.md).

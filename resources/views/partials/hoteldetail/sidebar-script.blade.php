@@ -10,11 +10,8 @@
     const stock = HolidayVietDetailRooms.stock;
     const money = value => new Intl.NumberFormat('vi-VN', {maximumFractionDigits:2}).format(Number(value)) + ' ₫';
     const escapePriceText=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-    let requestSerial = 0;
-    let requestController;
     const localDemo = @json(\App\Support\LocalBookingDemo::enabled());
     let demoBusy = false, bookingCreated = false, demoRequestKey = null, demoSignature = null;
-    let quoteSerial = 0, quoteController;
     const previousQuotes = new Map(), priceConfirmations = new Set();
     const note = document.getElementById('booking-special-request');
     const promoInput = document.getElementById('booking-promo-code');
@@ -147,48 +144,6 @@
 
     function quoteKey() { return [checkIn.value,checkOut.value,quantity.value].join('|'); }
     function getQuote(typeId) { return pricing.key === quoteKey() ? pricing.quotes.get(Number(typeId)) : undefined; }
-
-    async function refreshQuotes(force=false) {
-        if(!force&&pricing.key===quoteKey()&&pricing.status==='ready'&&pricing.errors.size===0)return;
-        quoteController?.abort();
-        const serial = ++quoteSerial;
-        pricing.key = quoteKey();pricing.quotes.clear();pricing.errors.clear();
-        if (!validDates() || !quantity.checkValidity()) { pricing.status='idle';HolidayVietDetailRooms.sync();return; }
-        pricing.status='loading';quoteController=new AbortController();
-        const signal=quoteController.signal;
-        let timedOut=false;
-        const activeController=quoteController;
-        const timeout=setTimeout(()=>{timedOut=true;activeController.abort();},20000);
-        const params=new URLSearchParams({check_in:checkIn.value,check_out:checkOut.value,quantity:quantity.value});
-        const expectedNights=(Date.parse(checkOut.value+'T00:00:00Z')-Date.parse(checkIn.value+'T00:00:00Z'))/86400000;
-        const count=Number(quantity.value);
-        HolidayVietDetailRooms.sync();calcPrice();
-        await Promise.allSettled(Array.from(HolidayVietDetailRooms.types.keys(),async typeId=>{
-            try {
-                const response=await _layoutApi('/hotels/'+HOTEL_ID+'/room-types/'+typeId+'/quote?'+params,{signal,cache:'no-store'});
-                const data=await response.json().catch(()=>null);
-                if(!response.ok)throw new Error(requestMessage(response.status,'price',data));
-                if(!data)throw new Error('Máy chủ chưa trả được bảng giá hợp lệ. Bấm “Tải lại giá và phòng trống”.');
-                if(data.quantity!==count||data.nights!==expectedNights||!Array.isArray(data.nightly_rates)||data.nightly_rates.length!==expectedNights
-                    ||typeof data.quote_hash!=='string'||!data.quote_hash||!/^\d{1,10}\.\d{2}$/.test(data.total_price)
-                    ||!Number.isFinite(Number(data.average_nightly_price)))throw new Error('Chưa xác định được bảng giá cho kỳ lưu trú này.');
-                if(serial!==quoteSerial)return;
-                const identity=pricing.key+'|'+typeId,previous=previousQuotes.get(identity);
-                if(previous&&previous!==data.quote_hash){priceConfirmations.add(identity);document.getElementById('booking-price-accept').checked=false;}
-                previousQuotes.set(identity,data.quote_hash);
-                pricing.quotes.set(typeId,data);
-                // Paint each completed quote immediately; another room type must not delay this selection.
-                HolidayVietDetailRooms.sync();calcPrice();
-            }catch(exception){
-                if(serial===quoteSerial&&(exception.name!=='AbortError'||timedOut))pricing.errors.set(typeId,
-                    timedOut?'Kiểm tra giá mất quá lâu. Bấm “Tải lại giá và phòng trống” để thử lại.':exception instanceof TypeError?'Không kết nối được để lấy giá. Kiểm tra mạng rồi bấm “Tải lại giá và phòng trống”.':exception.message||'Chưa lấy được giá cho kỳ lưu trú này. Vui lòng tải lại.');
-                if(serial===quoteSerial){HolidayVietDetailRooms.sync();calcPrice();}
-            }
-        }));
-        clearTimeout(timeout);
-        if(serial!==quoteSerial)return;
-        pricing.status='ready';HolidayVietDetailRooms.sync();calcPrice();
-    }
 
     function validDates() {
         return checkIn.value && checkOut.value && checkIn.checkValidity()
@@ -431,7 +386,7 @@
                     if(data?.errors?.promo_code){promo.result=null;promo.error=apiMessage({message:data.errors.promo_code[0]},'Mã giảm giá không còn áp dụng được.');promoPanel.open=true;}
                     else if(payload.promo_code&&response.status===409)promo.key='';
                     // Refresh conflicts/stock errors for review, without creating another order automatically.
-                    if(response.status===409||response.status===422)await refreshAvailability();
+                    if(response.status===409||response.status===422)await refreshAvailability(true);
                     const text=requestMessage(response.status,'booking',data);
                     const needsLogin=response.status===401||response.status===419;
                     const reviewHistory=needsLogin||response.status===409||response.status>=500||/đơn chờ thanh toán|các đơn chờ thanh toán/i.test(text);
@@ -453,53 +408,92 @@
         });
     }
 
-    async function refreshAvailability() {
-        updateDateLimits();
-        refreshQuotes().catch(()=>{});
-        requestController?.abort();
-        const serial = ++requestSerial;
-        stock.counts.clear();
-        stock.error = '';
-        if (!validDates()) {
-            stock.status = 'idle';
-            HolidayVietDetailRooms.sync();
-            calcPrice();
-            return;
+    // ---- Một lời gọi duy nhất cho phòng trống VÀ giá của mọi loại phòng ----------------------------------------------
+    // Trước đây: 1 lời gọi phòng trống + 1 lời gọi báo giá cho từng loại phòng, và chọn loại phòng nào cũng gọi lại tất cả.
+    const stayCache = new Map(), STAY_FRESH_MS = 30000;
+    let stayController, staySerial = 0;
+
+    function applyStay(data, key) {
+        const count = Number(quantity.value);
+        const expectedNights = (Date.parse(checkOut.value + 'T00:00:00Z') - Date.parse(checkIn.value + 'T00:00:00Z')) / 86400000;
+        pricing.key = key;pricing.quotes.clear();pricing.errors.clear();stock.counts.clear();stock.error = '';
+        let stockProblem = '';
+        for (const typeId of HolidayVietDetailRooms.types.keys()) {
+            const row = data.types?.[typeId];
+            const available = row ? Number(row.available_rooms) : 0;
+            if (!Number.isSafeInteger(available) || available < 0) { stockProblem = 'Chưa xác định được số phòng trống. Bấm “Tải lại giá và phòng trống”.';break; }
+            stock.counts.set(typeId, available);
+            const quote = row?.quote;
+            if (!quote) { pricing.errors.set(typeId, row?.error || 'Chưa xác định được bảng giá cho kỳ lưu trú này.');continue; }
+            if (quote.quantity !== count || quote.nights !== expectedNights || !Array.isArray(quote.nightly_rates) || quote.nightly_rates.length !== expectedNights
+                || typeof quote.quote_hash !== 'string' || !quote.quote_hash || !/^\d{1,10}\.\d{2}$/.test(quote.total_price)
+                || !Number.isFinite(Number(quote.average_nightly_price))) { pricing.errors.set(typeId, 'Chưa xác định được bảng giá cho kỳ lưu trú này.');continue; }
+            const identity = key + '|' + typeId, previous = previousQuotes.get(identity);
+            if (previous && previous !== quote.quote_hash) { priceConfirmations.add(identity);document.getElementById('booking-price-accept').checked = false; }
+            previousQuotes.set(identity, quote.quote_hash);
+            pricing.quotes.set(typeId, quote);
         }
-        stock.status = 'loading';
-        HolidayVietDetailRooms.sync();
-        calcPrice();
-        requestController = new AbortController();
-        const activeController=requestController;
-        let timedOut=false;
-        const timeout=setTimeout(()=>{timedOut=true;activeController.abort();},20000);
-        const params = new URLSearchParams({ check_in: checkIn.value, check_out: checkOut.value });
-        try {
-            // Keep stock for every type so switching rooms never treats an unqueried type as sold out.
-            // Capacity is checked above for the selection and authoritatively when creating the booking.
-            const response = await _layoutApi('/hotels/' + HOTEL_ID + '/rooms?' + params, { signal: activeController.signal });
-            const rows = await response.json().catch(()=>null);
-            if (!response.ok) throw new Error(requestMessage(response.status,'rooms',rows));
-            if (!Array.isArray(rows)) throw new Error('Dữ liệu phòng trống chưa hợp lệ. Bấm “Tải lại giá và phòng trống”.');
-            if (serial !== requestSerial) return;
-            for (const id of HolidayVietDetailRooms.types.keys()) {
-                const row = rows.find(room => Number(room.hotel_id) === HOTEL_ID && Number(room.room_type_id) === id);
-                const value = row ? Number(row.available_rooms) : 0;
-                if (!Number.isSafeInteger(value) || value < 0) throw new Error('Chưa xác định được số phòng trống. Bấm “Tải lại giá và phòng trống”.');
-                stock.counts.set(id, value);
-            }
-            stock.status = 'ready';
-        } catch (exception) {
-            if ((exception.name === 'AbortError'&&!timedOut) || serial !== requestSerial) return;
-            stock.status = 'error';
-            stock.error = timedOut?'Kiểm tra phòng trống mất quá lâu. Bấm “Tải lại giá và phòng trống” để thử lại.'
-                :exception instanceof TypeError?'Không kết nối được để kiểm tra phòng trống. Kiểm tra mạng rồi bấm “Tải lại giá và phòng trống”.':exception.message||'Chưa kiểm tra được phòng trống cho ngày bạn chọn. Vui lòng tải lại.';
-            stock.counts.clear();
-        }finally{clearTimeout(timeout);}
-        if (serial === requestSerial) { HolidayVietDetailRooms.sync(); calcPrice(); }
+        if (stockProblem) { stock.counts.clear();stock.status = 'error';stock.error = stockProblem; }
+        else stock.status = 'ready';
+        pricing.status = 'ready';
+        HolidayVietDetailRooms.sync();calcPrice();
     }
 
-    [checkIn, checkOut].forEach(field => field.addEventListener('change', refreshAvailability));
+    async function loadStay(force = false) {
+        const key = quoteKey();
+        if (!validDates() || !quantity.checkValidity()) {
+            staySerial++;stayController?.abort();
+            pricing.key = key;pricing.quotes.clear();pricing.errors.clear();pricing.status = 'idle';
+            stock.counts.clear();stock.error = '';stock.status = 'idle';
+            HolidayVietDetailRooms.sync();calcPrice();return;
+        }
+        const cached = stayCache.get(key), fresh = cached && Date.now() - cached.at < STAY_FRESH_MS;
+        if (!force && fresh) {
+            // Đã có kết quả của đúng kỳ lưu trú và số phòng này: dùng ngay, không hỏi lại máy chủ.
+            if (pricing.key !== key || pricing.status !== 'ready' || stock.status !== 'ready') applyStay(cached.data, key);
+            return;
+        }
+        stayController?.abort();
+        const serial = ++staySerial, controller = stayController = new AbortController();
+        const sameStay = pricing.key === key && pricing.status === 'ready' && stock.status === 'ready';
+        if (!sameStay) { // kỳ lưu trú hoặc số phòng khác: không bao giờ hiện số của lần trước
+            pricing.key = key;pricing.quotes.clear();pricing.errors.clear();stock.counts.clear();stock.error = '';
+            pricing.status = 'loading';stock.status = 'loading';
+            HolidayVietDetailRooms.sync();calcPrice();
+        } // cùng kỳ: giữ số đang hiện và cập nhật êm phía sau
+        let timedOut = false;
+        const timeout = setTimeout(() => { timedOut = true;controller.abort(); }, 20000);
+        try {
+            const params = new URLSearchParams({check_in:checkIn.value, check_out:checkOut.value, quantity:quantity.value});
+            const response = await _layoutApi('/hotels/' + HOTEL_ID + '/stay-options?' + params, {signal:controller.signal, cache:'no-store'});
+            const data = await response.json().catch(() => null);
+            if (!response.ok) throw new Error(requestMessage(response.status, 'price', data));
+            if (!data || typeof data.types !== 'object' || data.types === null) throw new Error('Máy chủ chưa trả được bảng giá hợp lệ. Bấm “Tải lại giá và phòng trống”.');
+            if (serial !== staySerial) return;
+            stayCache.set(key, {at:Date.now(), data});
+            applyStay(data, key);
+        } catch (exception) {
+            if ((exception.name === 'AbortError' && !timedOut) || serial !== staySerial) return;
+            const message = timedOut ? 'Kiểm tra giá và phòng trống mất quá lâu. Bấm “Tải lại giá và phòng trống” để thử lại.'
+                : exception instanceof TypeError ? 'Không kết nối được để kiểm tra giá và phòng trống. Kiểm tra mạng rồi bấm “Tải lại giá và phòng trống”.'
+                : exception.message || 'Chưa kiểm tra được giá và phòng trống. Bấm “Tải lại giá và phòng trống”.';
+            pricing.quotes.clear();stock.counts.clear();stock.status = 'error';stock.error = message;pricing.status = 'ready';
+            for (const typeId of HolidayVietDetailRooms.types.keys()) pricing.errors.set(typeId, message);
+            HolidayVietDetailRooms.sync();calcPrice();
+        } finally { clearTimeout(timeout); }
+    }
+
+    async function refreshQuotes(force = false) {
+        if (!force && pricing.key === quoteKey() && pricing.status === 'ready' && stock.status === 'ready' && pricing.errors.size === 0) return;
+        return loadStay(force);
+    }
+
+    function refreshAvailability(force = false) {
+        updateDateLimits();
+        return loadStay(force === true);
+    }
+
+    [checkIn, checkOut].forEach(field => field.addEventListener('change', () => refreshAvailability()));
     const minus = document.getElementById('room-quantity-minus'), plus = document.getElementById('room-quantity-plus');
     const quantityNote = document.getElementById('booking-quantity-note');
     function paintStepper() { minus.disabled = Number(quantity.value) <= 1;plus.disabled = Number(quantity.value) >= 10; }
@@ -526,9 +520,11 @@
     [guests, quantity].forEach(field => field.addEventListener('input', () => {
         HolidayVietDetailRooms.sync();
         calcPrice();
+        // Số khách chỉ ảnh hưởng việc kiểm tra sức chứa ngay trên trang, không cần hỏi máy chủ.
+        if (field !== quantity) return;
         clearTimeout(inputTimer);
-        // Đợi khách bấm +/− xong mới hỏi giá, tránh bị máy chủ chặn vì gửi quá nhiều lần.
-        inputTimer = setTimeout(refreshAvailability, 600);
+        // Chờ ngắn để bấm +/− liên tiếp chỉ gửi một lời gọi; kết quả đã có thì hiện ngay.
+        inputTimer = setTimeout(() => refreshQuotes(), 150);
     }));
     note?.addEventListener('input',calcPrice);
     document.getElementById('booking-promo-apply')?.addEventListener('click',applyPromo);
@@ -542,14 +538,14 @@
         if(document.getElementById('booking-price-accept').checked&&getQuote(typeId))priceConfirmations.delete(quoteKey()+'|'+typeId);
         calcPrice();
     });
-    window.refreshHotelAvailability = refreshAvailability;
+    window.refreshHotelAvailability = () => refreshAvailability();
     window.addEventListener?.('focus',()=>{if(validDates())refreshQuotes(true).catch(()=>{});});
     window.addEventListener?.('pageshow',event=>{if(event.persisted&&validDates())refreshQuotes(true).catch(()=>{});});
     window.addEventListener?.('storage',event=>{
         if(event.key!=='angel.room-pricing.changed'||!event.newValue||!validDates())return;
         try{if(Number(JSON.parse(event.newValue).hotel_id)===Number(HOTEL_ID))refreshQuotes(true).catch(()=>{});}catch{}
     });
-    document.getElementById('booking-price-retry').addEventListener('click',refreshAvailability);
+    document.getElementById('booking-price-retry').addEventListener('click',()=>refreshAvailability(true));
     const requestedType=HolidayVietDetailRooms.types.get(Number(new URLSearchParams(location.search).get('room_type_id')));
     if(requestedType)HolidayVietDetailRooms.select(requestedType);
     else refreshAvailability();

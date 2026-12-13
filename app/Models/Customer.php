@@ -44,7 +44,7 @@ class Customer extends Authenticatable
     public function supportsDob(): bool
     {
         // Inspect only the connection already serving this request; never migrate it.
-        return $this->getConnection()->getSchemaBuilder()->hasColumn($this->getTable(), 'dob');
+        return \App\Support\SchemaMemo::hasColumn($this->getTable(), 'dob');
     }
 
     public function bookings()
