@@ -41,6 +41,8 @@ Route::prefix('hotels')->group(function () {
 });
 
 Route::get('/locations', [HotelController::class, 'locations']);
+Route::get('/cars/meta', [\App\Http\Controllers\CarRentalController::class, 'meta']);
+Route::get('/cars/search', [\App\Http\Controllers\CarRentalController::class, 'search'])->middleware('throttle:60,1');
 // Giới hạn tần suất để không dò mã hàng loạt.
 Route::post('/promotions/preview', [\App\Http\Controllers\PromotionController::class, 'preview'])->middleware('throttle:30,1');
 Route::prefix('guides')->controller(\App\Http\Controllers\GuideController::class)->group(function () {
@@ -131,6 +133,13 @@ Route::prefix('admin')->group(function () {
         // Quản lý review
         Route::get('/reviews',          [AdminController::class, 'reviews']);
         Route::delete('/reviews/{id}',  [AdminController::class, 'deleteReview']);
+        // Thuê xe
+        Route::get('/cars', [\App\Http\Controllers\Admin\CarRentalController::class, 'vehicles']);
+        Route::post('/cars', [\App\Http\Controllers\Admin\CarRentalController::class, 'store']);
+        Route::put('/cars/{id}', [\App\Http\Controllers\Admin\CarRentalController::class, 'update'])->whereNumber('id');
+        Route::delete('/cars/{id}', [\App\Http\Controllers\Admin\CarRentalController::class, 'destroy'])->whereNumber('id');
+        Route::get('/car-orders', [\App\Http\Controllers\Admin\CarRentalController::class, 'orders']);
+        Route::patch('/car-orders/{id}/status', [\App\Http\Controllers\Admin\CarRentalController::class, 'status'])->whereNumber('id');
 
         // Quản lý locations (điểm đến)
         Route::get('/locations',                     [AdminController::class, 'destinations']);
@@ -204,6 +213,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/me/sessions/revoke-others', [\App\Http\Controllers\CustomerSettingsController::class, 'revokeOthers'])->middleware('throttle:5,1');
     Route::post('/me/deletion-request', [\App\Http\Controllers\CustomerSettingsController::class, 'requestDeletion'])->middleware('throttle:5,1');
     Route::delete('/me/deletion-request', [\App\Http\Controllers\CustomerSettingsController::class, 'cancelDeletion'])->middleware('throttle:10,1');
+    Route::get('/cars/orders', [\App\Http\Controllers\CarRentalController::class, 'mine']);
+    Route::post('/cars/orders', [\App\Http\Controllers\CarRentalController::class, 'store'])->middleware('throttle:10,1');
+    Route::get('/cars/orders/{id}', [\App\Http\Controllers\CarRentalController::class, 'show'])->whereNumber('id');
+    Route::post('/cars/orders/{id}/cancel', [\App\Http\Controllers\CarRentalController::class, 'cancel'])->whereNumber('id')->middleware('throttle:20,1');
 
     // Booking
     Route::post('/bookings',              [BookingController::class, 'store']);
