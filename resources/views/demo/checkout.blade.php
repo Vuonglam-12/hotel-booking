@@ -87,18 +87,21 @@
 
             {{-- ===== Bước 2: Thanh toán ===== --}}
             <div id="ck-step-pay" class="ck-pane" hidden>
+                <p class="ck-backrow"><button type="button" id="ck-back" class="ck-link">← Quay lại thông tin liên hệ</button></p>
                 <div class="ck-hold" data-hold><span class="ck-hold-ico" aria-hidden="true">⏱</span><span>Chúng tôi giữ phòng cho bạn! Hoàn tất thanh toán trong <b data-countdown>--:--</b></span></div>
                 <section class="ck-card ck-qr">
                     <h2>Quét mã QR để thanh toán</h2>
                     <div class="ck-qr-body">
                         <div class="ck-qr-left">
                             <div class="ck-qrbox"><div id="ck-qr" class="ck-qrimg" role="img" aria-label="Mã QR thanh toán"><span class="ck-qr-ph"><span class="ck-spin" aria-hidden="true"></span>Đang tạo mã QR…</span></div></div>
+                            <p class="ck-vietqr"><span class="ck-vietqr-mark">Viet<b>QR</b></span> Quét bằng app ngân hàng bất kỳ</p>
                             <button type="button" id="ck-save-qr" class="ck-link" hidden>⭳ Lưu mã QR</button>
                             <p id="ck-live" class="ck-live" hidden><span class="ck-dot" aria-hidden="true"></span>Đang chờ thanh toán. Trang tự cập nhật khi tiền về.</p>
                         </div>
                         <div class="ck-qr-right">
                             <div class="ck-total"><span>Tổng số tiền phải trả</span><strong id="ck-total"></strong></div>
                             <dl id="ck-bank" class="ck-bank" hidden>
+                                <div><dt>Đơn vị nhận</dt><dd>Angel · Đặt phòng khách sạn</dd></div>
                                 <div><dt>Ngân hàng</dt><dd id="pi-bank"></dd></div>
                                 <div><dt>Số tài khoản</dt><dd><span id="pi-account"></span><button type="button" class="ck-copy" data-copy="pi-account">Sao chép</button></dd></div>
                                 <div><dt>Chủ tài khoản</dt><dd id="pi-name"></dd></div>
@@ -124,7 +127,6 @@
                     <div><h2>Đã thanh toán xong?</h2><p class="ck-sub">Nếu bạn đã chuyển tiền, bấm nút bên cạnh để kiểm tra ngay.</p></div>
                     <button type="button" id="ck-paid" class="ck-btn ck-btn--primary">Vâng, tôi đã trả tiền</button>
                 </section>
-                <p class="ck-backrow"><button type="button" id="ck-back" class="ck-link">← Quay lại thông tin liên hệ</button></p>
             </div>
         </div>
 

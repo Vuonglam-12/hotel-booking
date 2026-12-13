@@ -196,7 +196,7 @@
     function staticFallback(b) {
         if (cfg.payosEnabled || staticFallback.done || b.status !== 'pending') return; staticFallback.done = true;
         const bank = cfg.bank || {}, bin = BANK_BIN[String(bank.name || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '')], account = String(bank.account || '').replace(/\D/g, '');
-        const total = Number(b.total_price), amount = Number.isInteger(total) && total >= 1000 && total < 1e10 ? total : 0, content = 'AG' + id;
+        const total = Number(b.total_price), amount = Number.isInteger(total) && total >= 1000 && total < 1e10 ? total : 0, content = ('ANGEL' + id).length <= 9 ? 'ANGEL' + id : 'AG' + id;
         if (bin && account.length >= 6 && account.length <= 19 && window.qrcode) drawQr(vietQrPayload(bin, account, amount, content), 'Mã QR chuyển khoản có sẵn số tiền');
         else if (bank.qr) { $('ck-qr').innerHTML = '<img src="' + esc(bank.qr) + '" alt="QR chuyển khoản ' + esc(bank.name) + '">'; }
         $('ck-bank').hidden = false;

@@ -511,3 +511,5 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Nút "Tiếp tục" đặt trong thẻ tóm tắt bên phải (người dùng yêu cầu), không nằm cuối form.
 - Ô "Tên đệm" (trước là "Tên đệm & tên riêng") và "Họ" không tự lấy từ tên tài khoản đăng nhập (họ tên là của người lưu trú, khách tự nhập); bỏ dòng "Đăng nhập với tên …". Email và số điện thoại vẫn điền sẵn từ tài khoản.
 - Banner đếm ngược "Chúng tôi giữ phòng…" chỉ hiện ở bước 2 (Thanh toán, khi có QR), không hiện ở bước 1. Đơn vẫn bị giữ/hết hạn theo thời hạn như cũ ở phía máy chủ.
+- QR thanh toán là mã VietQR (chuẩn NAPAS): hiện nhãn "VietQR" và dòng "Đơn vị nhận: Angel · Đặt phòng khách sạn". Nội dung chuyển khoản đổi từ `AG{id}` thành `ANGEL{id}` (≤9 ký tự theo giới hạn payOS). Tên chủ tài khoản vẫn là tên thật của tài khoản ngân hàng nhận tiền, không đặt tên công ty giả.
+- "← Quay lại thông tin liên hệ" nằm đầu bước 2, phía trên đồng hồ và mã QR.
