@@ -51,7 +51,7 @@
                     <label class="settings-toggle"><input type="checkbox" data-notify="trip_reminders"><span><strong>Nhắc lịch trình và chuyến đi</strong><small>Nhắc trước ngày nhận phòng và khi lịch trình sắp đến.</small></span></label>
                     <label class="settings-toggle"><input type="checkbox" data-notify="offers"><span><strong>Ưu đãi và mã giảm giá</strong><small>Thông tin khuyến mãi từ Angel.</small></span></label>
                     <label class="settings-toggle"><input type="checkbox" data-notify="product_news"><span><strong>Tin tính năng mới</strong><small>Cập nhật khi Angel có dịch vụ mới.</small></span></label>
-                    <p class="settings-hint">Angel hiện chưa gửi thư quảng bá hay nhắc lịch tự động; lựa chọn của bạn được lưu và sẽ được tôn trọng khi các thư này bắt đầu vận hành.</p>
+                    <p class="settings-hint">Thư nhắc lịch gửi lúc 8h sáng hôm trước ngày nhận phòng/nhận xe; thư ưu đãi gửi mỗi tuần một lần. Thư xác nhận/thanh toán đặt chỗ luôn được gửi.</p>
                     <p class="settings-save-status" data-status="notifications" role="status" aria-live="polite"></p>
                 </div>
             </section>

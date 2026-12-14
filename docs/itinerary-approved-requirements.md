@@ -605,3 +605,9 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Test: `phpunit.car-rental.xml` (5 test).
 - **Giai đoạn 2 (đã xong): thanh toán QR payOS cho đơn thuê xe.** Migration `2026_12_13_000008` (`car_payment_link`, cột `car_order.payment_issue`). `CarPayOSService` dùng lại `PayOSClient`; `POST/GET /api/cars/orders/{id}/payos`; trang đơn hiện QR (số tiền, ngân hàng, STK, nội dung "Thanh toan thue xe"), tự cập nhật khi tiền về; webhook chung `/api/payos/webhook` nhận cả đơn thuê xe (tra mã đơn ở bảng khách sạn trước, rồi bảng thuê xe) và `payos:sync-pending` cũng quét mã thuê xe. Đủ tiền → `confirmed`; thiếu tiền hoặc đơn đã hủy/hết hạn mà xe không còn trống → giữ nguyên và ghi `payment_issue` cho Admin đối soát (hiện ở trang Admin). Hết hạn giữ nhưng xe còn trống → vẫn xác nhận. payOS chưa bật: trang báo Admin xác nhận thủ công ("Đã nhận tiền").
 - Đơn thuê xe hiện thêm ở mục "Thanh toán" (khối "Thuê xe") và "Đơn của tôi". **Chưa làm:** email xác nhận/hóa đơn riêng cho đơn thuê xe, hoàn tiền tự động; trang thanh toán độc lập kiểu khách sạn (đang dùng trang đơn). Test: `phpunit.car-payment.xml` (5 test).
+
+## Bổ sung đã chốt ngày 14/12/2026 — thư thông báo thật theo Cài đặt khách
+- Bảng `notification_log` (migration `2026_12_13_000009`) chống gửi trùng; `CustomerNotifier` + mailable `CustomerNotice` (`emails/notice.blade.php`, footer link `/settings`).
+- Lệnh `php artisan notify:send reminders|offers|news` (news cần `--title --body [--key] [--dry-run]`). Lịch: nhắc lịch 08:00 hằng ngày, ưu đãi thứ Hai 09:00 (giờ VN). Cần `NOTIFICATION_MAIL=true` (mặc định bật khi APP_ENV=local) và `php artisan schedule:work` hoặc cron.
+- Nhắc lịch (mặc định bật): đơn khách sạn / thuê xe đã xác nhận có ngày nhận phòng/nhận xe là ngày mai. Ưu đãi + tin mới (mặc định tắt): chỉ gửi cho khách đã bật. Thư giao dịch (xác nhận, thanh toán) không phụ thuộc cài đặt.
+- Đã bỏ dòng "chưa gửi thư" trong trang Cài đặt. Test: `phpunit.customer-notifier.xml`.
