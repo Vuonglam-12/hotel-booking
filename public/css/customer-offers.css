@@ -99,7 +99,7 @@
     .offers-coming-soon h1 { font-size: 30px; }
 }
 /* Thẻ voucher gọn: chỉ tên, mức giảm, hạn dùng; điều kiện đầy đủ nằm trong hộp "Xem chi tiết". */
-.promo-card-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.promo-card-name { display: block; max-height: 2.8em; overflow: hidden; }
 .promo-card-expiry { color: #64748b; font-size: 12px; }
 .promo-card-more { align-self: flex-start; padding: 0; border: 0; background: none; color: #2563eb; font: inherit; font-size: 12px; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .promo-card-body .promo-card-redeem { margin-top: auto; padding-top: 6px; }
