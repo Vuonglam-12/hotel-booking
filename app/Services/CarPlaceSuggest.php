@@ -25,6 +25,11 @@ class CarPlaceSuggest
             $hit = $this->google($city, $query);
             if ($hit !== null) return ['provider' => 'google', 'suggestions' => $hit];
         }
+        // Miễn phí: Geoapify Autocomplete (đã dùng cho Lịch trình AI), cùng khóa GEOAPIFY_API_KEY.
+        if ($query !== '' && (string) config('services.geoapify.api_key') !== '') {
+            $hit = $this->geoapify($city, $query);
+            if ($hit !== null) return ['provider' => 'geoapify', 'suggestions' => $hit];
+        }
         return ['provider' => 'local', 'suggestions' => $this->common($city->name, $query)];
     }
 
@@ -35,6 +40,30 @@ class CarPlaceSuggest
         $needle = mb_strtolower($query);
         return array_values(array_map(fn ($r) => ['text' => $r[0], 'detail' => $r[1]],
             array_filter($all, fn ($r) => $needle === '' || str_contains(mb_strtolower($r[0]), $needle))));
+    }
+
+    private function geoapify(object $city, string $query): ?array
+    {
+        return Cache::remember('car-places-geo:'.sha1($city->name.'|'.mb_strtolower($query)), 600, function () use ($city, $query) {
+            try {
+                $params = ['text' => $query.' '.$city->name, 'lang' => 'vi', 'limit' => 6, 'filter' => 'countrycode:vn', 'format' => 'json', 'apiKey' => (string) config('services.geoapify.api_key')];
+                if (isset($city->latitude, $city->longitude)) $params['bias'] = 'proximity:'.(float) $city->longitude.','.(float) $city->latitude;
+                $r = Http::timeout(6)->acceptJson()->withOptions(['allow_redirects' => false])->get('https://api.geoapify.com/v1/geocode/autocomplete', $params);
+                if (!$r->successful()) throw new \RuntimeException('HTTP '.$r->status());
+                $out = [];
+                foreach ((array) $r->json('results', []) as $p) {
+                    $text = $p['formatted'] ?? null;
+                    if (!is_string($text) || $text === '') continue;
+                    $name = is_string($p['name'] ?? null) && $p['name'] !== '' ? $p['name'] : null;
+                    $out[] = ['text' => mb_substr($name && !str_starts_with($text, $name) ? $name.', '.$text : $text, 0, 160), 'detail' => null];
+                    if (count($out) >= 6) break;
+                }
+                return $out ?: null;
+            } catch (\Throwable $e) {
+                Log::warning('Geoapify autocomplete unavailable.', ['error' => preg_replace('/apiKey=[^&\s]+/', 'apiKey=***', $e->getMessage())]);
+                return null;
+            }
+        });
     }
 
     private function google(object $city, string $query): ?array

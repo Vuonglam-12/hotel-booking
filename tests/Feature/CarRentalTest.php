@@ -120,7 +120,7 @@ class CarRentalTest extends TestCase
     public function test_place_suggestions_use_google_when_keyed_and_fall_back_to_common_pickup_points(): void
     {
         $name=$this->db->table('location')->where('id',$this->loc)->value('name');
-        config(['services.google_places.api_key'=>'']);
+        config(['services.google_places.api_key'=>'','services.geoapify.api_key'=>'']);
         $r=$this->getJson('http://localhost/api/cars/places?location_id='.$this->loc)->assertOk()->assertJsonPath('provider','local');
         $this->assertStringContainsString($name,$r->json('suggestions.0.text'));
         $this->getJson('http://localhost/api/cars/places')->assertStatus(422);
@@ -130,6 +130,10 @@ class CarRentalTest extends TestCase
         \Illuminate\Support\Facades\Http::assertSent(fn($req)=>$req->hasHeader('X-Goog-Api-Key','test-key')&&str_contains($req->url(),'places:autocomplete'));
         config(['services.google_places.base_url'=>'https://broken.googleapis.com/v1']);
         \Illuminate\Support\Facades\Http::fake(['broken.googleapis.com/*'=>\Illuminate\Support\Facades\Http::response([],500)]);
-        $this->getJson('http://localhost/api/cars/places?location_id='.$this->loc.'&q=khac')->assertOk()->assertJsonPath('provider','local');
+        config(['services.geoapify.api_key'=>'geo-key']);
+        \Illuminate\Support\Facades\Http::fake(['api.geoapify.com/*'=>\Illuminate\Support\Facades\Http::response(['results'=>[['name'=>'Sân bay Liên Khương','formatted'=>'Sân bay Liên Khương, Đức Trọng, Lâm Đồng, Việt Nam']]])]);
+        $this->getJson('http://localhost/api/cars/places?location_id='.$this->loc.'&q=khac')->assertOk()->assertJsonPath('provider','geoapify')->assertJsonPath('suggestions.0.text','Sân bay Liên Khương, Đức Trọng, Lâm Đồng, Việt Nam');
+        config(['services.geoapify.api_key'=>'']);
+        $this->getJson('http://localhost/api/cars/places?location_id='.$this->loc.'&q=khac2')->assertOk()->assertJsonPath('provider','local');
     }
 }

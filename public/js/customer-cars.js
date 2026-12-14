@@ -59,7 +59,7 @@
                 const r = await api('/cars/places?' + new URLSearchParams({location_id: select.value, q: input.value.trim()}));
                 if (mine !== seq || !r.suggestions.length) { if (mine === seq) close(); return; }
                 box.innerHTML = r.suggestions.map((s, i) => `<li role="option" tabindex="-1" data-i="${i}"><strong>${esc(s.text)}</strong>${s.detail ? `<small>${esc(s.detail)}</small>` : ''}</li>`).join('')
-                    + (r.provider === 'google' ? '<li class="place-suggest-credit" aria-hidden="true">Gợi ý bởi Google</li>' : '');
+                    + (r.provider === 'google' ? '<li class="place-suggest-credit" aria-hidden="true">Gợi ý bởi Google</li>' : (r.provider === 'geoapify' ? '<li class="place-suggest-credit" aria-hidden="true">Dữ liệu © OpenStreetMap · Geoapify</li>' : ''));
                 box._items = r.suggestions; box.hidden = false; input.setAttribute('aria-expanded', 'true');
             } catch (e) { close(); }
         };

@@ -631,3 +631,4 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Ô "Địa điểm nhận xe" không còn bắt buộc: bỏ trống = "Trung tâm {thành phố}". Khi gõ/focus, hiện gợi ý từ `GET /api/cars/places?location_id=&q=` (`CarPlaceSuggest`).
 - Có `GOOGLE_PLACES_API_KEY`: dùng Google Places Autocomplete (New), thiên về vùng quanh thành phố đã chọn, giới hạn Việt Nam, cache 10 phút; khóa chỉ ở server. Không có khóa hoặc Google lỗi: gợi ý điểm hẹn phổ biến (sân bay, ga/bến xe, trung tâm, khách sạn). Địa điểm vẫn lưu dạng chữ (chưa lưu place_id/tọa độ).
 - Cần bật "Places API (New)" trong Google Cloud cho khóa này.
+- Cập nhật cùng ngày: gợi ý địa điểm xe ưu tiên **miễn phí**: Google Places (nếu có khóa) → Geoapify Autocomplete (dùng `GEOAPIFY_API_KEY` sẵn có, dữ liệu OpenStreetMap) → gợi ý có sẵn. Người dùng quyết định không bật billing Google.
