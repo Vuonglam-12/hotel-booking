@@ -611,3 +611,7 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Lệnh `php artisan notify:send reminders|offers|news` (news cần `--title --body [--key] [--dry-run]`). Lịch: nhắc lịch 08:00 hằng ngày, ưu đãi thứ Hai 09:00 (giờ VN). Cần `NOTIFICATION_MAIL=true` (mặc định bật khi APP_ENV=local) và `php artisan schedule:work` hoặc cron.
 - Nhắc lịch (mặc định bật): đơn khách sạn / thuê xe đã xác nhận có ngày nhận phòng/nhận xe là ngày mai. Ưu đãi + tin mới (mặc định tắt): chỉ gửi cho khách đã bật. Thư giao dịch (xác nhận, thanh toán) không phụ thuộc cài đặt.
 - Đã bỏ dòng "chưa gửi thư" trong trang Cài đặt. Test: `phpunit.customer-notifier.xml`.
+
+## Bổ sung đã chốt ngày 14/12/2026 — ảnh xe thuê + test trình duyệt Cài đặt
+- Thêm 4 mẫu VinFast (VF 5 Plus, VF e34, VF 8, VF 9) vào `cars:seed-fleet`. `php artisan cars:fetch-images [--apply]` lấy ảnh Wikipedia/Commons theo tên mẫu xe vào `public/image/cars/`, gán `car_vehicle.image_url` cho mọi xe cùng mẫu, ghi tác giả/giấy phép vào `resources/content/cars/image-credits.json`. Kết quả xe ttìm tiếp được hiện ảnh; xe chưa có ảnh vẫn hiện biểu tượng cũ. Test: `phpunit.car-images.xml`.
+- `tests/Frontend/customer-account-phase2.cjs` đã cập nhật theo Cài đặt lưu trên tài khoản (stub `/api/me/settings`). Chưa chạy được trong môi trường cloud (cần Chrome + máy người dùng) — cần chạy lại trên máy local.
