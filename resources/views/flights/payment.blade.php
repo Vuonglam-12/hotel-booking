@@ -33,5 +33,7 @@
 @endsection
 @section('scripts')
 <script src="{{ asset('js/flight-airline-brand.js') }}?v={{ filemtime(public_path('js/flight-airline-brand.js')) }}" defer></script>
+<link rel="stylesheet" href="{{ asset('css/angel-sheet.css') }}?v={{ filemtime(public_path('css/angel-sheet.css')) }}">
+<script src="{{ asset('js/angel-sheet.js') }}?v={{ filemtime(public_path('js/angel-sheet.js')) }}" defer></script>
 <script src="{{ asset('js/flight-orders.js') }}?v={{ filemtime(public_path('js/flight-orders.js')) }}" defer></script>
 @endsection

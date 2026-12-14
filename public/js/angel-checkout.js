@@ -283,6 +283,14 @@
     $('ck-continue').addEventListener('click', submitInfo);
     $('ck-form').addEventListener('submit', (e) => { e.preventDefault(); submitInfo(); });
     $('ck-back').addEventListener('click', () => setStep('info'));
+    // Thoát khi đơn còn đang giữ phòng: nhắc rằng phòng vẫn được giữ và cách quay lại.
+    $('ck-exit').addEventListener('click', async (e) => {
+        if (!state || state.booking.status !== 'pending') return;
+        e.preventDefault();
+        const left = document.querySelector('[data-countdown]')?.textContent || '';
+        if (await AngelSheet.confirm({tone: 'warn', title: 'Rời khỏi trang thanh toán?', text: 'Phòng vẫn được giữ cho bạn' + (left && left !== '--:--' ? ' trong ' + left : '') + '. Hết thời gian mà chưa thanh toán, đơn sẽ tự hủy và phòng được trả lại.',
+            items: ['Bạn có thể quay lại thanh toán từ mục "Thanh toán" trong tài khoản.'], keepText: 'Ở lại và thanh toán', goText: 'Rời khỏi trang'})) location.assign('/payments');
+    });
     document.querySelectorAll('#ck-form input,#ck-form select').forEach((n) => n.addEventListener('input', () => n.closest('.ck-field')?.classList.remove('is-bad')));
     if (cfg.payosEnabled) {
         if (params.get('payos') === 'cancel') payError('Bạn đã hủy thanh toán. Quét mã QR bên dưới hoặc bấm "Tạo mã QR mới" nếu muốn trả tiếp.', 'info');

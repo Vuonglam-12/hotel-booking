@@ -172,9 +172,17 @@
         try { const ok = payOff ? (await load(), !pending()) : await check(true); if (!ok && pending()) payError(payOff ? 'Đơn sẽ được xác nhận sau khi quản trị viên đối soát khoản chuyển.' : 'Chưa thấy tiền về. Ngân hàng có thể mất vài chục giây; trang sẽ tự cập nhật ngay khi nhận được tiền.', 'info'); }
         catch (e) { payError(e.message); } finally { busy = false; btn.disabled = false; btn.textContent = 'Vâng, tôi đã trả tiền'; }
     });
-    $('ck-cancel').addEventListener('click', async () => {
-        if (!confirm('Hủy đơn thuê xe này?')) return;
-        try { order = (await api('/cars/orders/' + id + '/cancel', {method: 'POST', body: '{}'})).data; render(); } catch (e) { alertBox(e.message, 'danger'); }
+    $('ck-cancel').addEventListener('click', () => AngelSheet.confirm({
+        tone: 'danger', icon: '🚗', title: 'Hủy đơn thuê xe này?', text: 'Xe sẽ được trả lại để người khác đặt và bạn cần đặt lại từ đầu nếu vẫn muốn thuê.',
+        items: ['Nếu bạn đã chuyển tiền cho đơn này, hãy liên hệ hỗ trợ để được đối soát.'], keepText: 'Giữ đơn, tiếp tục thanh toán', goText: 'Hủy đơn thuê xe',
+        onConfirm: async () => { order = (await api('/cars/orders/' + id + '/cancel', {method: 'POST', body: '{}'})).data; render(); }}));
+    // Thoát khi đang giữ xe: nhắc rằng xe vẫn được giữ và đơn nằm trong "Đơn của tôi".
+    $('ck-exit').addEventListener('click', async (e) => {
+        if (!pending() || step !== 'pay') return;
+        e.preventDefault();
+        const left = document.querySelector('[data-countdown]')?.textContent || '';
+        if (await AngelSheet.confirm({tone: 'warn', title: 'Rời khỏi trang thanh toán?', text: 'Xe vẫn được giữ cho bạn' + (left && left !== '--:--' ? ' trong ' + left : '') + '. Hết thời gian mà chưa thanh toán, đơn sẽ tự hủy.',
+            items: ['Bạn có thể quay lại thanh toán từ mục "Đơn của tôi".'], keepText: 'Ở lại và thanh toán', goText: 'Rời khỏi trang'})) location.assign('/my-orders');
     });
     $('ps-invoice').addEventListener('click', async () => {
         try {

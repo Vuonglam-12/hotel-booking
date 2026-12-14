@@ -72,7 +72,10 @@
     }
 
     async function cancel(id) {
-        if (pending || !confirm('Hủy giữ chỗ đơn vé này?')) return;
+        if (pending) return;
+        const go = await AngelSheet.confirm({tone:'danger', icon:'✈️', title:'Hủy giữ chỗ đơn vé này?', text:'Chỗ đang giữ sẽ được trả lại và bạn cần đặt lại từ đầu nếu vẫn muốn bay.',
+            items:['Nếu bạn đã chuyển tiền cho đơn này, hãy liên hệ hỗ trợ để được đối soát.'], keepText:'Giữ chỗ, tiếp tục', goText:'Hủy giữ chỗ'});
+        if (!go) return;
         pending=true; state.textContent='Đang hủy…';
         try { await request('/bookings/'+id+'/cancel', {method:'POST',body:'{}'}); await load(); }
         catch(error) { state.textContent=error.message; }

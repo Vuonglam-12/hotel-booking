@@ -8,6 +8,7 @@
     @include('partials.language-head')
     <link rel="stylesheet" href="{{ asset('fonts/admin/be-vietnam-pro.css') }}">
     <link rel="stylesheet" href="{{ asset('css/angel-checkout.css') }}?v={{ filemtime(public_path('css/angel-checkout.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/angel-sheet.css') }}?v={{ filemtime(public_path('css/angel-sheet.css')) }}">
 </head>
 <body class="ck" data-step="info" data-state="loading">
 <div class="ck-bg" aria-hidden="true"></div>
@@ -17,7 +18,7 @@
         <ol class="ck-steps" aria-label="Các bước đặt phòng">
             <li data-s="info"><span>1</span> Thông tin</li><li class="ck-sep" aria-hidden="true"></li><li data-s="pay"><span>2</span> Thanh toán</li>
         </ol>
-        <a class="ck-exit" href="/payments">Thoát</a>
+        <a class="ck-exit" id="ck-exit" href="/payments">Thoát</a>
     </div>
 </header>
 
@@ -165,6 +166,7 @@
 
 <script type="application/json" id="ck-config">@json($checkout)</script>
 <script src="{{ asset('vendor/qrcode-generator/qrcode.js') }}"></script>
+<script src="{{ asset('js/angel-sheet.js') }}?v={{ filemtime(public_path('js/angel-sheet.js')) }}"></script>
 <script src="{{ asset('js/angel-checkout.js') }}?v={{ filemtime(public_path('js/angel-checkout.js')) }}"></script>
 </body>
 </html>
