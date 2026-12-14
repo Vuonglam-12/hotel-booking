@@ -17,6 +17,12 @@ final class PlacePhotoImporter
     public function jsonPath(): string { return config('itinerary-photos.path') ?: resource_path('content/itinerary/place-photos.json'); }
     public function dir(): string { return config('itinerary-photos.dir') ?: public_path('image/ai-places'); }
 
+    /** Ảnh thu nhỏ của Wikimedia nằm ở upload.wikimedia.org hoặc thumb.wikimedia.org (Wikimedia đã chuyển một phần sang host sau). */
+    public static function wikimediaUrl(string $url): bool
+    {
+        return preg_match('#^https://(upload|thumb)\.wikimedia\.org/#', $url) === 1;
+    }
+
     public static function norm(string $name): string { return preg_replace('/[^a-z0-9]/', '', Str::lower(Str::ascii($name))); }
 
     /** Tên hiển thị và biến thể bỏ phần chi nhánh sau dấu gạch ("Quán A – Yersin" → "Quán A"). */
@@ -100,7 +106,7 @@ final class PlacePhotoImporter
         foreach ((array) $r->json('query.pages', []) as $page) {
             $thumb = $page['thumbnail'] ?? null;
             $title = self::norm((string) ($page['title'] ?? ''));
-            if (!$thumb || !str_starts_with((string) ($thumb['source'] ?? ''), 'https://upload.wikimedia.org/') || ($thumb['width'] ?? 0) < 400 || $title === '' || $want === '') continue;
+            if (!$thumb || !self::wikimediaUrl((string) ($thumb['source'] ?? '')) || ($thumb['width'] ?? 0) < 400 || $title === '' || $want === '') continue;
             // Tên bài và tên địa điểm phải trùng hoặc chứa nhau, độ dài gần nhau (loại bài "Đà Lạt" khi tìm "Ga Đà Lạt").
             if (!(str_contains($title, $want) || str_contains($want, $title))) continue;
             // Phân biệt trùng tên (vd. nhà thơ "Hồ Xuân Hương" và hồ ở Đà Lạt): phần giới thiệu bài phải nhắc đúng địa phương.
@@ -141,13 +147,15 @@ final class PlacePhotoImporter
         $best = null;
         foreach ((array) $r->json('query.pages', []) as $page) {
             $info = $page['imageinfo'][0] ?? null;
-            if (!$info || !isset(self::MIMES[$info['mime'] ?? '']) || ($info['thumbwidth'] ?? 0) < 400 || !str_starts_with((string) ($info['thumburl'] ?? ''), 'https://upload.wikimedia.org/')) continue;
+            if (!$info || !isset(self::MIMES[$info['mime'] ?? '']) || ($info['thumbwidth'] ?? 0) < 400 || !self::wikimediaUrl((string) ($info['thumburl'] ?? ''))) continue;
             $meta = $info['extmetadata'] ?? [];
             $text = ' '.trim(preg_replace('/[^a-z0-9]+/', ' ', Str::lower(Str::ascii(($page['title'] ?? '').' '.strip_tags($meta['ImageDescription']['value'] ?? '').' '.strip_tags($meta['ObjectName']['value'] ?? ''))))).' ';
             if ($phrase === '' || !str_contains($text, ' '.$phrase.' ')) continue;
             $score = 1.0;
-            if ($best) continue;
-            $best = ['url' => $info['thumburl'], 'author' => trim(strip_tags($meta['Artist']['value'] ?? '')) ?: 'Không rõ tác giả',
+            // Ưu tiên tệp có cụm tên ngay trong TÊN TỆP (ảnh chính chủ) hơn tệp chỉ nhắc tên trong mô tả.
+            $inTitle = str_contains(' '.trim(preg_replace('/[^a-z0-9]+/', ' ', Str::lower(Str::ascii((string) ($page['title'] ?? ''))))).' ', ' '.$phrase.' ');
+            if ($best && ($best['in_title'] || !$inTitle)) continue;
+            $best = ['in_title' => $inTitle,'url' => $info['thumburl'], 'author' => trim(strip_tags($meta['Artist']['value'] ?? '')) ?: 'Không rõ tác giả',
                 'license' => trim(strip_tags($meta['LicenseShortName']['value'] ?? '')) ?: 'Chưa xác minh giấy phép',
                 'source_url' => $info['descriptionurl'] ?? null, 'source' => 'Wikimedia Commons', 'title' => $page['title'] ?? '', 'score' => $score];
         }
