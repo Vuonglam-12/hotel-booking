@@ -49,7 +49,7 @@
         $('car-empty').hidden = !!list.length;
         if (!list.length) $('car-empty').textContent = 'Chưa có xe phù hợp ở thành phố này với lựa chọn của bạn. Hãy thử bỏ lọc số chỗ hoặc chọn thành phố khác.';
         $('car-list').innerHTML = list.map((v) => `<article class="car-card${v.available < 1 ? ' is-out' : ''}">
-            <div class="car-art" aria-hidden="true"><span>${ICONS[v.category] || '🚗'}</span><em>${esc(v.category_label)}</em></div>
+            <div class="car-art${v.image_url ? ' has-photo' : ''}">${v.image_url ? `<img src="${esc(v.image_url)}" alt="${esc(v.name)}" loading="lazy">` : `<span aria-hidden="true">${ICONS[v.category] || '🚗'}</span>`}<em>${esc(v.category_label)}</em></div>
             <div class="car-info"><h3>${esc(v.name)}</h3>
                 <ul class="car-specs"><li>${v.seats} chỗ</li><li>${v.luggage} vali</li><li>${GEARS[v.transmission] || ''}</li><li>${FUELS[v.fuel] || ''}</li></ul>
                 ${v.features.length ? `<p class="car-features">${v.features.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}

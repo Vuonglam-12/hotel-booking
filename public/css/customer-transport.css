@@ -178,3 +178,4 @@
 .car-order .car-pay-info{display:block;grid-template-columns:none;gap:0;margin:0}.car-order .car-pay-info dd{display:block}
 .car-order-actions .transport-primary{min-height:44px;padding:8px 20px;border-radius:12px;background:#2563EB;color:#fff;font-weight:600}
 .car-copy{white-space:nowrap}
+.car-art.has-photo{position:relative;padding:0;overflow:hidden;background:#fff}.car-art.has-photo img{width:100%;height:100%;object-fit:cover;display:block}.car-art.has-photo em{position:absolute;left:8px;bottom:8px}
