@@ -18,6 +18,7 @@ Route::view('/flights', 'flights.search')->name('flights.index');
 Route::view('/car-rentals', 'transport.index', ['service' => 'cars'])->name('car-rentals.index');
 Route::permanentRedirect('/chuyen-bay', '/flights');
 Route::permanentRedirect('/thue-xe', '/car-rentals');
+Route::view('/car-rentals/vehicle', 'transport.car-detail')->name('car-rentals.vehicle');
 Route::get('/car-rentals/checkout', fn () => view('transport.car-checkout', ['orderId' => null]))->name('car-rentals.checkout');
 Route::get('/car-rentals/orders/{id}', fn (int $id) => view('transport.car-checkout', ['orderId' => $id]))->whereNumber('id')->name('car-rentals.order');
 Route::get('/hotels/{id}',  [WebController::class, 'hotelDetail'])->name('hotel.detail');

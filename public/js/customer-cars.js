@@ -104,17 +104,15 @@
                 ${v.features.length ? `<p class="car-features">${v.features.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}
                 <p class="car-avail">${v.available < 1 ? 'Đã hết xe trong thời gian này' : (v.available <= 2 ? `Chỉ còn ${v.available} xe` : 'Còn xe')}${v.quote.deposit ? ` · Cọc khi nhận xe ${money(v.quote.deposit)}` : ''}</p></div>
             <div class="car-price"><small>${money(v.price_per_day)}/ngày${v.quote.driver_fee ? ' + tài xế' : ''}</small><strong>${money(v.quote.total_price)}</strong><small>${v.quote.days} ngày thuê</small>
-                <button type="button" class="transport-primary" data-book="${v.id}" ${v.available < 1 ? 'disabled' : ''}>${v.available < 1 ? 'Hết xe' : 'Đặt xe'}</button></div></article>`).join('');
+                <button type="button" class="transport-primary" data-book="${v.id}" ${v.available < 1 ? 'disabled' : ''}>${v.available < 1 ? 'Hết xe' : 'Chọn xe'}</button></div></article>`).join('');
     }
     $('car-list').addEventListener('click', (e) => { const b = e.target.closest('[data-book]'); if (b) openBooking(results.find((v) => String(v.id) === b.dataset.book)); });
 
-    // ---- Đặt xe: sang trang thanh toán độc lập (bước 1 Thông tin → bước 2 Thanh toán) ----------------------------------------------
+    // ---- Chọn xe: sang trang chi tiết xe, rồi trang thanh toán độc lập (bước 1 Thông tin → bước 2 Thanh toán) ----------------------------------------------
     function openBooking(v) {
         if (!v) return;
         const q = new URLSearchParams({vehicle: v.id, location_id: last.query.location_id, pickup_at: last.query.pickup_at, dropoff_at: last.query.dropoff_at, journey_type: last.query.journey_type, pickup: last.pickup || ''});
         if (last.dropoff && last.dropoff !== last.pickup) q.set('dropoff', last.dropoff);
-        const target = '/car-rentals/checkout?' + q;
-        if (!localStorage.getItem('token')) { location.assign('/login?next=' + encodeURIComponent(target)); return; }
-        location.assign(target);
+        location.assign('/car-rentals/vehicle?' + q);   // trang chi tiết xe → "Tiếp tục" mới sang thanh toán
     }
 })();

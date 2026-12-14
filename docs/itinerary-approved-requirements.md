@@ -638,3 +638,8 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - **Họ tên và số điện thoại do khách tự nhập** (không lấy từ tên tài khoản); chỉ gợi ý sẵn email tài khoản. Địa điểm nhận/trả có gợi ý (Geoapify/Google/có sẵn).
 - Đã xóa view `transport/car-order.blade.php` và hộp thoại trong `car-results.blade.php` (thay bằng trang mới). Mẫu voucher kiểu Traveloka đang chờ người dùng chọn.
 - Voucher (đã chốt): khối màu bên trái (4 tông xoay vòng: xanh navy, xanh ngọc, tím, cam) + nội dung gọn bên phải (tên, hạn dùng, "Xem chi tiết", mã + Sao chép); điều kiện đầy đủ trong hộp chi tiết.
+
+## Bổ sung đã chốt ngày 14/12/2026 — bảng xác nhận trượt từ dưới lên + trang chi tiết xe
+- `AngelSheet` (`public/js/angel-sheet.js`, `public/css/angel-sheet.css`): bảng xác nhận trượt từ dưới lên, thiết kế riêng của Angel (biểu tượng + tiêu đề + ghi chú + 2 nút: nút xanh "ở lại/giữ", nút viền "thực hiện"). Dùng cho: hủy đơn thuê xe, thoát trang thanh toán xe/đặt phòng khi còn đang giữ chỗ, hủy giữ chỗ vé máy bay. Hộp xác nhận trong khu vực tài khoản (`#confirmModal`) cũng đổi sang kiểu trượt từ dưới lên bằng CSS.
+- Luồng thuê xe: Tìm xe → **Chọn xe** → trang chi tiết `/car-rentals/vehicle` (ảnh, thông số, thời gian + địa điểm có link bản đồ, "Thông tin quan trọng", chi tiết giá) → Tiếp tục → thanh toán 2 bước.
+- Đang chờ người dùng chọn mẫu: form tìm xe (3 mẫu) và danh sách xe (3 mẫu).
