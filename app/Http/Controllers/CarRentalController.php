@@ -22,5 +22,20 @@ final class CarRentalController extends Controller
     public function store(Request $r) { return response()->json(['data' => $this->cars->create($this->customer($r), $r->all())], 201); }
     public function mine(Request $r) { return response()->json(['data' => $this->cars->mine($this->customer($r))]); }
     public function show(Request $r, int $id) { return response()->json(['data' => $this->cars->order($id, $this->customer($r)->id)]); }
+    public function payCreate(Request $r, int $id, \App\Services\Payments\CarPayOSService $pay)
+    {
+        try {
+            $host = strtolower($r->getHost());
+            $origin = in_array($host, ['localhost', '127.0.0.1', '::1', '[::1]'], true) ? $r->getSchemeAndHttpHost() : null;
+            return response()->json($pay->linkFor($id, $this->customer($r), $origin));
+        } catch (\App\Services\Payments\PayOSException $e) {
+            \Illuminate\Support\Facades\Log::warning('payOS car link creation failed.', ['order_id' => $id, 'error' => $e->getMessage()]);
+            $body = ['message' => 'Chưa tạo được mã thanh toán payOS. Vui lòng thử lại sau ít phút.'];
+            if (app()->environment(['local', 'testing'])) $body['detail'] = $e->getMessage();
+            return response()->json($body, 502);
+        }
+    }
+    public function payStatus(Request $r, int $id, \App\Services\Payments\CarPayOSService $pay) { return response()->json($pay->statusFor($id, $this->customer($r), $r->boolean('fresh'))); }
+    public function payEnabled(\App\Services\Payments\CarPayOSService $pay) { return response()->json(['enabled' => $pay->enabled()]); }
     public function cancel(Request $r, int $id) { return response()->json(['data' => $this->cars->cancel($this->customer($r), $id)]); }
 }

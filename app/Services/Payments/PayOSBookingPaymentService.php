@@ -211,7 +211,7 @@ final class PayOSBookingPaymentService
         $orderCode = (string) ($data['orderCode'] ?? '');
         if (!ctype_digit($orderCode)) return 'ignored';
         $link = LocalBookingDemo::connection()->table('payos_payment_link')->where('order_code', $orderCode)->first();
-        if (!$link) return 'ignored'; // e.g. payOS's own test call when the webhook URL is registered
+        if (!$link) return app(CarPayOSService::class)->handleOrderCode($orderCode) ? 'processed' : 'ignored'; // đơn thuê xe, hoặc cuộc gọi thử của payOS khi đăng ký webhook
         $this->sync($link);
         return 'processed';
     }

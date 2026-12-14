@@ -160,6 +160,27 @@ class CarRentalService
         return $this->ready() ? DB::table('car_order')->where('status', 'pending')->where('expires_at', '<=', self::now()->format('Y-m-d H:i:s'))->update(['status' => 'expired']) : 0;
     }
 
+    /**
+     * Tiền đã về qua payOS (idempotent). Đủ tiền và đơn còn giữ xe (hoặc hết hạn nhưng xe vẫn trống) → xác nhận.
+     * Thiếu tiền, hoặc đơn đã hủy/hết hạn mà xe đã có người khác → giữ nguyên và ghi `payment_issue` cho Admin đối soát.
+     */
+    public function confirmPaid(int $orderId, int $paid): void
+    {
+        DB::transaction(function () use ($orderId, $paid) {
+            $o = DB::table('car_order')->where('id', $orderId)->lockForUpdate()->first();
+            if (!$o || in_array($o->status, ['confirmed', 'completed'], true)) return;
+            $now = self::now()->format('Y-m-d H:i:s');
+            if ($paid < (int) $o->total_price) { DB::table('car_order')->where('id', $orderId)->update(['payment_issue' => 'Đã nhận '.number_format($paid, 0, ',', '.').' ₫, thiếu so với '.number_format((int) $o->total_price, 0, ',', '.').' ₫; cần đối soát.']); return; }
+            $ok = $o->status === 'pending';
+            if ($o->status === 'expired' || ($o->status === 'pending' && $o->expires_at <= $now)) {
+                $vehicle = DB::table('car_vehicle')->where('id', $o->vehicle_id)->lockForUpdate()->first();
+                $ok = $this->free($vehicle, CarbonImmutable::parse($o->pickup_at, self::TZ), CarbonImmutable::parse($o->dropoff_at, self::TZ), $orderId) >= 1;
+            }
+            if ($ok) { DB::table('car_order')->where('id', $orderId)->update(['status' => 'confirmed', 'paid_at' => $now, 'expires_at' => null, 'payment_issue' => null]); return; }
+            DB::table('car_order')->where('id', $orderId)->update(['payment_issue' => 'Khách đã chuyển '.number_format($paid, 0, ',', '.').' ₫ nhưng đơn đã '.($o->status === 'cancelled' ? 'hủy' : 'hết hạn giữ xe').' và xe không còn trống; cần hoàn tiền/đối soát.']);
+        });
+    }
+
     public function cancel(Customer $customer, int $id): array
     {
         return DB::transaction(function () use ($customer, $id) {

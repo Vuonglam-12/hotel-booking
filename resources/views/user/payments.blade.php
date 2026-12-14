@@ -67,9 +67,28 @@
             <button type="button" id="payPrev">← Trang trước</button><span id="payPageInfo"></span><button type="button" id="payNext">Trang sau →</button>
         </div>
     </div>
+    <div class="pay-section" id="carPaySection" hidden>
+        <h2>Thuê xe</h2>
+        <div class="pay-due-list" id="carDueList"></div>
+        <div id="carPayList" style="margin-top:12px"></div>
+    </div>
 </section>
 @endsection
 @section('scripts')
+<script>
+(async () => {
+    const token = localStorage.getItem('token'); if (!token) return;
+    const money = (v) => new Intl.NumberFormat('vi-VN').format(Number(v)) + ' ₫', esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const L = {pending: 'Chờ thanh toán', confirmed: 'Đã thanh toán', completed: 'Hoàn tất', cancelled: 'Đã hủy', expired: 'Hết hạn giữ xe'};
+    try {
+        const r = await fetch('/api/cars/orders', {headers: {Accept: 'application/json', Authorization: 'Bearer ' + token}}); if (!r.ok) return;
+        const rows = (await r.json()).data; if (!rows.length) return;
+        document.getElementById('carPaySection').hidden = false;
+        document.getElementById('carDueList').innerHTML = rows.filter((o) => o.status === 'pending').map((o) => `<div class="pay-due"><strong>${esc(o.vehicle_name)} · ${esc(o.location_name)}</strong><span>${esc(o.pickup_at.slice(0, 16))} → ${esc(o.dropoff_at.slice(0, 16))}</span><span><b>${money(o.total_price)}</b></span><a class="button" href="/car-rentals/orders/${o.id}">Thanh toán</a></div>`).join('');
+        document.getElementById('carPayList').innerHTML = rows.filter((o) => o.status !== 'pending').map((o) => `<a href="/car-rentals/orders/${o.id}" style="display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:12px;margin-bottom:8px;text-decoration:none;color:inherit;background:#fff"><span>#${o.id} · ${esc(o.vehicle_name)} · ${esc(o.pickup_at.slice(0, 10))}</span><span><b>${money(o.total_price)}</b> · ${esc(L[o.status] || o.status)}</span></a>`).join('');
+    } catch {}
+})();
+</script>
 <script>
 (() => {
     const $ = id => document.getElementById(id);

@@ -171,3 +171,7 @@
 .car-hold{padding:12px 16px;border-radius:12px;background:#FFF7E0;border:1px solid #FDE2A4;color:#7A4B00;margin:14px 0}.car-order-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 @media(max-width:820px){.car-card{grid-template-columns:110px minmax(0,1fr)}.car-price{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;text-align:left}.car-price button{margin:0}}
 @media(max-width:560px){.car-card{grid-template-columns:1fr}.car-art{aspect-ratio:16/7}.car-dialog-grid{grid-template-columns:1fr}.car-order dl{grid-template-columns:1fr}}
+
+.car-pay-body{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start;margin-bottom:12px}.car-pay-qr{padding:10px;border:1px solid #E2E8F0;border-radius:16px;background:#fff}.car-pay-qr svg{display:block;width:100%;height:auto}
+.car-pay-info{margin:0;font-size:14px}.car-pay-info>div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid #EEF2F7}.car-pay-info dt{color:#64748B}.car-pay-info dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.car-copy{margin-left:6px;padding:2px 10px;border:1px solid #CBD5E1;border-radius:7px;background:#fff;color:#2563EB;font:inherit;font-size:12px;font-weight:600;cursor:pointer}@media(max-width:620px){.car-pay-body{grid-template-columns:1fr}.car-pay-qr{max-width:240px;margin:auto}}

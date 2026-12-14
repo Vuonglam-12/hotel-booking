@@ -78,7 +78,7 @@
         try {
             const d = await call('/car-orders' + ($('orderStatus').value ? '?status=' + $('orderStatus').value : ''));
             $('orderBody').innerHTML = d.data.map((o) => `<tr><td>#${o.id}</td><td>${esc(o.contact_name)}<br><small>${esc(o.contact_phone)} · ${esc(o.customer_email)}</small></td><td>${esc(o.vehicle_name)}<br><small>${o.journey_type === 'with-driver' ? 'Có tài xế' : 'Tự lái'}</small></td>
-                <td>${esc(o.pickup_at.slice(0, 16))}<br>→ ${esc(o.dropoff_at.slice(0, 16))}<br><small>${esc(o.pickup_location)}</small></td><td>${money(o.total_price)}<br><small>${o.days} ngày</small></td><td>${pill(o.status)}</td>
+                <td>${esc(o.pickup_at.slice(0, 16))}<br>→ ${esc(o.dropoff_at.slice(0, 16))}<br><small>${esc(o.pickup_location)}</small></td><td>${money(o.total_price)}<br><small>${o.days} ngày</small></td><td>${pill(o.status)}${o.payment_issue ? `<br><small style="color:#B91C1C">${esc(o.payment_issue)}</small>` : ''}</td>
                 <td><div class="car-actions">${o.status === 'pending' ? `<button class="btn-action btn-approve" data-act="confirm" data-id="${o.id}">Đã nhận tiền</button>` : ''}${o.status === 'confirmed' ? `<button class="btn-action btn-approve" data-act="complete" data-id="${o.id}">Hoàn tất</button>` : ''}${['pending', 'confirmed'].includes(o.status) ? `<button class="btn-action btn-delete" data-act="cancel" data-id="${o.id}">Hủy</button>` : ''}</div></td></tr>`).join('') || '<tr><td colspan="7">Không có đơn nào.</td></tr>';
         } catch (e) { $('orderBody').innerHTML = `<tr><td colspan="7">${esc(e.message)}</td></tr>`; }
     }

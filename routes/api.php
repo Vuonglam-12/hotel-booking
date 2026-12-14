@@ -41,6 +41,7 @@ Route::prefix('hotels')->group(function () {
 });
 
 Route::get('/locations', [HotelController::class, 'locations']);
+Route::get('/cars/payment', [\App\Http\Controllers\CarRentalController::class, 'payEnabled']);
 Route::get('/cars/meta', [\App\Http\Controllers\CarRentalController::class, 'meta']);
 Route::get('/cars/search', [\App\Http\Controllers\CarRentalController::class, 'search'])->middleware('throttle:60,1');
 // Giới hạn tần suất để không dò mã hàng loạt.
@@ -216,6 +217,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/cars/orders', [\App\Http\Controllers\CarRentalController::class, 'mine']);
     Route::post('/cars/orders', [\App\Http\Controllers\CarRentalController::class, 'store'])->middleware('throttle:10,1');
     Route::get('/cars/orders/{id}', [\App\Http\Controllers\CarRentalController::class, 'show'])->whereNumber('id');
+    Route::post('/cars/orders/{id}/payos', [\App\Http\Controllers\CarRentalController::class, 'payCreate'])->whereNumber('id')->middleware('throttle:20,1');
+    Route::get('/cars/orders/{id}/payos', [\App\Http\Controllers\CarRentalController::class, 'payStatus'])->whereNumber('id')->middleware('throttle:90,1');
     Route::post('/cars/orders/{id}/cancel', [\App\Http\Controllers\CarRentalController::class, 'cancel'])->whereNumber('id')->middleware('throttle:20,1');
 
     // Booking
