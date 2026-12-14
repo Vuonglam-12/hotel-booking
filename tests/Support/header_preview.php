@@ -62,7 +62,7 @@ if ($route->getName() === 'home') {
     $data['locations'] = collect(['Hà Nội', 'Hồ Chí Minh', 'Đà Nẵng', 'Phú Quốc', 'Nha Trang', 'Hội An', 'Đà Lạt', 'Huế'])
         ->map(static fn ($name) => (object) ['name' => $name]);
 }
-$html = $factory->make('Layout', $data)->render();
+$html = $factory->make('layout', $data)->render();
 // External fonts and Swiper are unrelated to these checks. Serve every asset from the isolated fixture.
 $html = preg_replace('~<script\b[^>]*\bsrc="https?://[^>]*></script>|<link\b[^>]*\bhref="https?://[^>]*>~i', '', $html);
 echo $html;

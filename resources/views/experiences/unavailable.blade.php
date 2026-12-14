@@ -1,4 +1,4 @@
-@extends('Layout')
+@extends('layout')
 @section('title', 'Trải nghiệm đang được cập nhật')
 @section('content')
 @include('experiences.styles')

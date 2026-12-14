@@ -1,4 +1,4 @@
-@extends('Layout')
+@extends('layout')
 @section('title', $guide['title'].' — Angel')
 @section('description', $guide['excerpt'] ?? 'Cẩm nang du lịch Angel')
 @section('content')

@@ -1,4 +1,4 @@
-@extends('Layout')
+@extends('layout')
 @section('title', 'Đơn thuê xe')
 @section('header-search', 'hidden')
 @section('body-class', 'transport-body')

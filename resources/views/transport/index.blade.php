@@ -1,4 +1,4 @@
-@extends('Layout')
+@extends('layout')
 
 @php
     $isFlight = $service === 'flights';

@@ -1,4 +1,4 @@
-@extends('Layout')
+@extends('layout')
 @section('title', 'Cẩm nang đang được cập nhật — Angel')
 @section('content')
 @include('guides.styles')

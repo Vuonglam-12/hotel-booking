@@ -1,4 +1,4 @@
-@extends('Layout')
+@extends('layout')
 
 @section('title', 'Vé máy bay')
 @section('description', 'Tìm chuyến bay một chiều hoặc khứ hồi, giữ chỗ và thanh toán bằng chuyển khoản cùng Angel.')
