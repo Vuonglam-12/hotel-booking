@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /** Bổ sung khách sạn demo cho các mục "Những ngôi nhà ở …" trên trang chủ (ảnh dùng lại bộ ảnh demo có sẵn, như HotelBookingSeeder). */
 final class SeedMoreHotels extends Command
@@ -71,6 +72,20 @@ final class SeedMoreHotels extends Command
                     }
                 }
             });
+        }
+        // Trang Ưu đãi: gán đợt giảm giá cho khoảng một nửa số khách sạn trong danh sách (chưa có đợt giảm nào).
+        if (Schema::hasTable('hotel_sale')) {
+            $percents = [10, 15, 20, 25, 12, 18];
+            $sales = 0;
+            foreach (array_values(self::HOTELS) as $i => $row) {
+                if ($i % 2) continue;
+                $id = $db->table('hotel')->where('name', $row[1])->value('id');
+                if (!$id || $db->table('hotel_sale')->where('hotel_id', $id)->exists()) continue;
+                $this->line("% Giảm giá {$row[1]}: -".$percents[$i / 2 % 6].'%');
+                $sales++;
+                if ($this->option('apply')) $db->table('hotel_sale')->insert(['hotel_id' => $id, 'percent' => $percents[$i / 2 % 6], 'starts_on' => now()->toDateString(), 'ends_on' => '2027-03-31', 'created_at' => $now, 'updated_at' => $now]);
+            }
+            $this->line("Đợt giảm giá mới: {$sales}.");
         }
         $this->info($this->option('apply') ? "Đã thêm {$added} khách sạn." : "Sẽ thêm {$added} khách sạn. Chạy lại với --apply để ghi.");
         if ($this->option('apply') && $added) $this->line('Gợi ý: php artisan catalog:complete --apply để chuẩn hóa giá/phòng theo catalog (nếu bạn đang dùng).');

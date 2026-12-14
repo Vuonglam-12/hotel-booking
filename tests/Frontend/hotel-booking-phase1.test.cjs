@@ -105,7 +105,7 @@ test('Hotel Detail stays gated and sends guest quantity to the availability API'
     assert.match(sidebar,/params\.set\('num_guests', guests\.value\)/);assert.match(sidebar,/params\.set\('quantity', quantity\.value\)/);
 });
 test('Customer dashboard and itinerary hotel cards no longer use random hotel photos',()=>{
-    const dashboard=fs.readFileSync(path.join(root,'resources/views/Dashboard.blade.php'),'utf8');
+    const dashboard=fs.readFileSync(path.join(root,'resources/views/dashboard.blade.php'),'utf8');
     const itinerary=fs.readFileSync(path.join(root,'public/vendor/aurel-ai/chat.js'),'utf8');
     assert.doesNotMatch(dashboard,/picsum\.photos\/seed\/\$\{[bwrh]\./);
     assert.doesNotMatch(itinerary,/picsum|image_path/);

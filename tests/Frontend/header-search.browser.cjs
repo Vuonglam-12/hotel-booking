@@ -134,7 +134,7 @@ async function browserChecks() {
 }
 
 (async () => {
-    const sources = ['resources/views/Layout.blade.php', 'resources/views/partials/layout/header.blade.php', 'resources/views/partials/layout/search.blade.php', 'resources/views/partials/layout/search-script.blade.php', 'resources/views/partials/layout/search-picker-script.blade.php'];
+    const sources = ['resources/views/layout.blade.php', 'resources/views/partials/layout/header.blade.php', 'resources/views/partials/layout/search.blade.php', 'resources/views/partials/layout/search-script.blade.php', 'resources/views/partials/layout/search-picker-script.blade.php'];
     const css = await postcss([tailwind({content: sources.map(file => ({raw: fs.readFileSync(path.join(root, file), 'utf8'), extension: 'html'})), theme: {extend: {fontFamily: {sans: ['Nunito Sans', 'system-ui', 'sans-serif']}}}})])
         .process(fs.readFileSync(path.join(root, 'resources/css/app.css'), 'utf8'), {from: undefined});
     const shellCss = ['design-system.css', 'hotel-explore.css', 'site-shell.css'].map(file => fs.readFileSync(path.join(root, 'resources/css', file), 'utf8').replace(/^@import .*;\r?\n/gm, '')).join('\n');

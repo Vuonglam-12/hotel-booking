@@ -65,14 +65,19 @@ class CarPaymentTest extends TestCase
 
     public function test_full_payment_confirms_the_order_and_underpayment_only_flags_it(): void
     {
+        \Illuminate\Support\Facades\Mail::fake();
         $id=$this->order();$code=$this->postJson('http://localhost/api/cars/orders/'.$id.'/payos')->json('order_code');
+        $this->getJson('http://localhost/api/cars/orders/'.$id.'/invoice')->assertStatus(409);
         $this->pay($code,500000);
+        \Illuminate\Support\Facades\Mail::assertNothingSent();
         $this->getJson('http://localhost/api/cars/orders/'.$id.'/payos?fresh=1')->assertOk()->assertJsonPath('order_status','pending')->assertJsonPath('link.status','UNDERPAID');
         $this->assertStringContainsString('thiếu',$this->db->table('car_order')->where('id',$id)->value('payment_issue'));
         $this->pay($code,1200000);
         $this->db->table('car_payment_link')->update(['last_synced_at'=>now()->subMinute()]);   // qua ngưỡng hỏi lại payOS
         $this->getJson('http://localhost/api/cars/orders/'.$id.'/payos?fresh=1')->assertOk()->assertJsonPath('order_status','confirmed');
         $row=$this->db->table('car_order')->find($id);$this->assertSame('confirmed',$row->status);$this->assertNotNull($row->paid_at);$this->assertNull($row->payment_issue);
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\CarOrderConfirmed::class,1);
+        $pdf=$this->get('http://localhost/api/cars/orders/'.$id.'/invoice')->assertOk();$this->assertStringStartsWith('%PDF',$pdf->getContent());
     }
 
     public function test_webhook_needs_a_valid_signature_and_ignores_unknown_orders(): void

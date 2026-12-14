@@ -166,7 +166,8 @@ class CarRentalService
      */
     public function confirmPaid(int $orderId, int $paid): void
     {
-        DB::transaction(function () use ($orderId, $paid) {
+        $becameConfirmed = false;
+        DB::transaction(function () use ($orderId, $paid, &$becameConfirmed) {
             $o = DB::table('car_order')->where('id', $orderId)->lockForUpdate()->first();
             if (!$o || in_array($o->status, ['confirmed', 'completed'], true)) return;
             $now = self::now()->format('Y-m-d H:i:s');
@@ -176,9 +177,33 @@ class CarRentalService
                 $vehicle = DB::table('car_vehicle')->where('id', $o->vehicle_id)->lockForUpdate()->first();
                 $ok = $this->free($vehicle, CarbonImmutable::parse($o->pickup_at, self::TZ), CarbonImmutable::parse($o->dropoff_at, self::TZ), $orderId) >= 1;
             }
-            if ($ok) { DB::table('car_order')->where('id', $orderId)->update(['status' => 'confirmed', 'paid_at' => $now, 'expires_at' => null, 'payment_issue' => null]); return; }
+            if ($ok) { DB::table('car_order')->where('id', $orderId)->update(['status' => 'confirmed', 'paid_at' => $now, 'expires_at' => null, 'payment_issue' => null]); $becameConfirmed = true; return; }
             DB::table('car_order')->where('id', $orderId)->update(['payment_issue' => 'Khách đã chuyển '.number_format($paid, 0, ',', '.').' ₫ nhưng đơn đã '.($o->status === 'cancelled' ? 'hủy' : 'hết hạn giữ xe').' và xe không còn trống; cần hoàn tiền/đối soát.']);
         });
+        if ($becameConfirmed) $this->sendConfirmation($orderId);
+    }
+
+    /** Gửi thư xác nhận + biên lai; lỗi gửi thư không làm hỏng việc xác nhận thanh toán. */
+    public function sendConfirmation(int $orderId): void
+    {
+        try {
+            $order = $this->orderRow($orderId);
+            $to = $order?->contact_email ?: DB::table('customer')->where('id', $order?->customer_id)->value('email');
+            if ($order && filter_var($to, FILTER_VALIDATE_EMAIL)) \Illuminate\Support\Facades\Mail::to($to)->send(new \App\Mail\CarOrderConfirmed($order));
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Car order confirmation mail not sent.', ['order_id' => $orderId, 'error' => $e->getMessage()]);
+        }
+    }
+
+    public function orderRow(int $orderId): ?object
+    {
+        return DB::table('car_order as o')->join('car_vehicle as v', 'v.id', '=', 'o.vehicle_id')->where('o.id', $orderId)->first(['o.*', 'v.name as vehicle_name']);
+    }
+
+    /** PDF biên lai (chỉ gọi cho đơn đã thanh toán). */
+    public function receiptPdf(object $order): string
+    {
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.car-receipt', ['order' => $order])->output();
     }
 
     public function cancel(Customer $customer, int $id): array

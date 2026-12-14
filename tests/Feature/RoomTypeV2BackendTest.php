@@ -480,7 +480,7 @@ class RoomTypeV2BackendTest extends TestCase
         foreach ($fields as $k=>$v) $encoded[]=urlencode($k).'='.urlencode($v);
         $fields['vnp_SecureHash']=hash_hmac('sha512',implode('&',$encoded),'synthetic-test-only-secret');
         // Direct controller call, fake signature + Mail::fake; no live HTTP/gateway or real credentials.
-        require_once app_path('Http/Controllers/Webcontroller.php');
+        require_once app_path('Http/Controllers/WebController.php');
         $response=app(\App\Http\Controllers\WebController::class)->paymentResult(\Illuminate\Http\Request::create('/payment/result','GET',$fields));
         $this->assertSame(503,$response->getStatusCode());
         $this->assertSame('cancelled',$this->db->table('booking')->where('id',$old['id'])->value('status'));

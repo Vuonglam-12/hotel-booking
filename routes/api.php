@@ -217,6 +217,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/cars/orders', [\App\Http\Controllers\CarRentalController::class, 'mine']);
     Route::post('/cars/orders', [\App\Http\Controllers\CarRentalController::class, 'store'])->middleware('throttle:10,1');
     Route::get('/cars/orders/{id}', [\App\Http\Controllers\CarRentalController::class, 'show'])->whereNumber('id');
+    Route::get('/cars/orders/{id}/invoice', [\App\Http\Controllers\CarRentalController::class, 'invoice'])->whereNumber('id')->middleware('throttle:20,1');
     Route::post('/cars/orders/{id}/payos', [\App\Http\Controllers\CarRentalController::class, 'payCreate'])->whereNumber('id')->middleware('throttle:20,1');
     Route::get('/cars/orders/{id}/payos', [\App\Http\Controllers\CarRentalController::class, 'payStatus'])->whereNumber('id')->middleware('throttle:90,1');
     Route::post('/cars/orders/{id}/cancel', [\App\Http\Controllers\CarRentalController::class, 'cancel'])->whereNumber('id')->middleware('throttle:20,1');

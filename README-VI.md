@@ -43,7 +43,7 @@
 
 ```
 📁 app/Http/Controllers/
-├── Webcontroller.php (home, hotel detail, booking)
+├── WebController.php (home, hotel detail, booking)
 ├── BookingController.php (bookings)
 ├── PaymentController.php (thanh toán, hiện đang đóng)
 ├── HotelController.php (search/map/rooms)

@@ -45,7 +45,15 @@
             <dt>Người thuê</dt><dd>${esc(o.contact_name)} · ${esc(o.contact_phone)}</dd><dt>Tổng tiền</dt><dd style="font-size:20px">${money(o.total_price)}</dd>${o.deposit ? `<dt>Cọc khi nhận xe</dt><dd>${money(o.deposit)}</dd>` : ''}</dl>
             ${o.status === 'confirmed' ? '<p style="font-size:14px;color:#166534">Đã nhận thanh toán. Angel sẽ liên hệ qua số điện thoại bạn để hẹn giờ giao/nhận xe. Hãy mang theo giấy phép lái xe và CCCD/hộ chiếu khi nhận xe.</p>' : ''}${o.payment_issue ? '<p style="font-size:13px;color:#B91C1C">' + esc(o.payment_issue) + '</p>' : ''}
             ${o.status === 'expired' ? '<p style="font-size:13px;color:#64748B">Đơn đã hết thời gian giữ xe, xe đã được trả lại cho người khác đặt. Bạn có thể đặt lại.</p>' : ''}
-            <div class="car-order-actions">${['pending', 'confirmed'].includes(o.status) ? '<button type="button" class="transport-secondary" id="car-cancel">Hủy đơn</button>' : ''}<a class="transport-primary" href="/car-rentals" style="display:inline-flex;align-items:center;text-decoration:none">${o.status === 'pending' ? 'Tìm xe khác' : 'Đặt xe mới'}</a><a class="transport-secondary" href="/my-orders" style="display:inline-flex;align-items:center;text-decoration:none">Đơn của tôi</a></div>`;
+            <div class="car-order-actions">${['confirmed', 'completed'].includes(o.status) ? '<button type="button" class="transport-secondary" id="car-receipt">Tải biên lai PDF</button>' : ''}${['pending', 'confirmed'].includes(o.status) ? '<button type="button" class="transport-secondary" id="car-cancel">Hủy đơn</button>' : ''}<a class="transport-primary" href="/car-rentals" style="display:inline-flex;align-items:center;text-decoration:none">${o.status === 'pending' ? 'Tìm xe khác' : 'Đặt xe mới'}</a><a class="transport-secondary" href="/my-orders" style="display:inline-flex;align-items:center;text-decoration:none">Đơn của tôi</a></div>`;
+        document.getElementById('car-receipt')?.addEventListener('click', async () => {
+            try {
+                const r = await fetch('/api/cars/orders/' + id + '/invoice', {headers: {Authorization: 'Bearer ' + localStorage.getItem('token')}});
+                if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || 'Chưa tải được biên lai.');
+                const link = Object.assign(document.createElement('a'), {href: URL.createObjectURL(await r.blob()), download: 'ANGEL-bien-lai-thue-xe-' + id + '.pdf'});
+                link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+            } catch (e) { alert(e.message); }
+        });
         document.getElementById('car-cancel')?.addEventListener('click', async () => {
             if (!confirm('Hủy đơn thuê xe này?')) return;
             try { order = (await api('/cars/orders/' + id + '/cancel', {method: 'POST', body: '{}'})).data; paint(); } catch (e) { alert(e.message); }

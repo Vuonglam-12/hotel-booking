@@ -11,6 +11,7 @@ class SeedMoreHotelsTest extends TestCase
     {
         $db=HotelRoomTypeFixture::initialize();HotelRoomTypeFixture::migrate();
         $locId=$db->table('location')->insertGetId(['name'=>'Huế']);
+        (require base_path('database/migrations/2026_12_11_000003_create_hotel_sale_table.php'))->up();
         $before=$db->table('hotel')->count();
         $this->artisan('hotels:seed-more')->assertSuccessful();
         $this->assertSame($before,$db->table('hotel')->count());
@@ -22,5 +23,6 @@ class SeedMoreHotelsTest extends TestCase
         $this->assertSame(1,$db->table('hotel_image')->where('hotel_id',$h->id)->where('is_primary',1)->count());
         $this->artisan('hotels:seed-more --apply')->assertSuccessful();
         $this->assertSame($before+3,$db->table('hotel')->count());
+        $this->assertSame(1,$db->table('hotel_sale')->count());
     }
 }

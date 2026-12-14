@@ -11,6 +11,8 @@ use Tests\Support\ItineraryFixture;
 
 final class ItineraryDestinationCatalogTest extends TestCase
 {
+    private bool $forgiveHttp = false;
+
     public function createApplication() { return ItineraryFixture::application(); }
 
     protected function setUp(): void
@@ -24,7 +26,7 @@ final class ItineraryDestinationCatalogTest extends TestCase
 
     protected function tearDown(): void
     {
-        Http::assertNothingSent();
+        if (!$this->forgiveHttp) Http::assertNothingSent();
         while (DB::transactionLevel() > 0) DB::rollBack();
         parent::tearDown();
     }
@@ -107,5 +109,19 @@ final class ItineraryDestinationCatalogTest extends TestCase
         config(['services.geoapify.api_key' => null]);
         $this->assertSame(1, \Illuminate\Support\Facades\Artisan::call('itinerary:explain-day', ['destination' => 'Sài Gòn']));
         $this->assertStringContainsString('[geoapify_key_missing]', \Illuminate\Support\Facades\Artisan::output());
+    }
+
+    public function test_curated_search_area_is_used_only_for_catalog_entries_with_a_radius_when_the_provider_has_no_single_city(): void
+    {
+        $this->forgiveHttp = true;
+        config(['services.geoapify.api_key' => str_repeat('k', 32)]);
+        Http::fake(['api.geoapify.com/*' => Http::response(['features' => []])]);
+        $region = app(\App\Services\Itinerary\GeoapifyClient::class)->region(new \App\Models\Location(['id' => 9001, 'name' => 'Hội An']));
+        $this->assertSame('curated_search_area', $region['evidence']['method']);
+        $this->assertTrue(app(\App\Services\Itinerary\GeoapifyClient::class)->isSearchArea($region));
+        [$w, $s, $e, $n] = $region['boundary']['bbox'];
+        $this->assertTrue($w < 108.338 && 108.338 < $e && $s < 15.8801 && 15.8801 < $n && ($n - $s) * 111.32 < 14);
+        try { app(\App\Services\Itinerary\GeoapifyClient::class)->region(new \App\Models\Location(['id' => 9002, 'name' => 'Nha Trang'])); $this->fail('Nha Trang has no curated radius'); }
+        catch (\Illuminate\Http\Exceptions\HttpResponseException $ex) { $this->assertSame(422, $ex->getResponse()->getStatusCode()); }
     }
 }

@@ -22,6 +22,13 @@ final class CarRentalController extends Controller
     public function store(Request $r) { return response()->json(['data' => $this->cars->create($this->customer($r), $r->all())], 201); }
     public function mine(Request $r) { return response()->json(['data' => $this->cars->mine($this->customer($r))]); }
     public function show(Request $r, int $id) { return response()->json(['data' => $this->cars->order($id, $this->customer($r)->id)]); }
+    public function invoice(Request $r, int $id)
+    {
+        $order = $this->cars->orderRow($id);
+        abort_unless($order && (int) $order->customer_id === (int) $this->customer($r)->id, 404);
+        abort_unless(in_array($order->status, ['confirmed', 'completed'], true), 409, 'Biên lai chỉ có sau khi đơn đã thanh toán.');
+        return response($this->cars->receiptPdf($order), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="ANGEL-bien-lai-thue-xe-'.$id.'.pdf"']);
+    }
     public function payCreate(Request $r, int $id, \App\Services\Payments\CarPayOSService $pay)
     {
         try {

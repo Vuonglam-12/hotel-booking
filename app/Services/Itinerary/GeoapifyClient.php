@@ -31,6 +31,11 @@ final class GeoapifyClient
                     'boundary'=>['bbox'=>$bbox,...($searchArea?['kind'=>'search_area']:[])], 'evidence'=>['method'=>$searchArea?'provider_search_area':'administrative_region', 'source_reference'=>'https://api.geoapify.com/v1/geocode/search',
                         'country_code'=>'vn', 'result_type'=>'city', 'category'=>$p['category'], 'matched_name'=>$location->name, 'provider_name'=>$p['name'] ?? $p['city']]];
             }
+            if (count($matches) !== 1 && ($curated = $this->curatedSearchArea($location))) {
+                // Geoapify không trả đúng một thành phố cho tên này: dùng khung tìm kiếm do danh mục địa danh quy định (xem destinations.json, search_radius_km).
+                DestinationService::clearUpdating((int) $location->id);
+                return $curated;
+            }
             if (count($matches) !== 1) {
                 DestinationService::markUpdating((int) $location->id);
                 $this->unavailable(DestinationService::updatingMessage($location->name), 'region_unverified', 422);
@@ -220,7 +225,7 @@ final class GeoapifyClient
 
     public function isSearchArea(array $region): bool
     {
-        return ($region['evidence']['method'] ?? '')==='provider_search_area' && ($region['boundary']['kind'] ?? '')==='search_area';
+        return in_array($region['evidence']['method'] ?? '', ['provider_search_area', 'curated_search_area'], true) && ($region['boundary']['kind'] ?? '')==='search_area';
     }
 
     public function planningArea(array $region): ?array
@@ -246,6 +251,25 @@ final class GeoapifyClient
         // Use the provider's bounded search area, never invent a radius or label it an administrative boundary.
         return $west<$east && $south<$north && $west<=$center[0] && $center[0]<=$east && $south<=$center[1] && $center[1]<=$north
             && ($north-$south)*111.32<=80 && ($east-$west)*111.32*cos(deg2rad($center[1]))<=80;
+    }
+
+    /** Khung tìm kiếm cố định quanh toạ độ danh mục cho vài địa danh mà Geoapify không có ranh giới thành phố (chỉ khi danh mục khai báo search_radius_km). */
+    private function curatedSearchArea(Location $location): ?array
+    {
+        foreach (app(DestinationService::class)->catalog() as $entry) {
+            if ($this->name((string) ($entry['name'] ?? '')) !== $this->name($location->name)) continue;
+            $radius = (float) ($entry['search_radius_km'] ?? 0);
+            if ($radius <= 0 || $radius > 15 || !isset($entry['latitude'], $entry['longitude'])) return null;
+            $lat = (float) $entry['latitude']; $lon = (float) $entry['longitude'];
+            $dLat = $radius / 111.32; $dLon = $radius / (111.32 * cos(deg2rad($lat)));
+            $bbox = [round($lon - $dLon, 5), round($lat - $dLat, 5), round($lon + $dLon, 5), round($lat + $dLat, 5)];
+            if (!$this->validSearchBox($bbox, [$lon, $lat])) return null;
+            return ['place_id' => 'curated:'.Str::slug($entry['name']), 'name' => $entry['name'], 'lon' => $lon, 'lat' => $lat,
+                'boundary' => ['bbox' => $bbox, 'kind' => 'search_area'],
+                'evidence' => ['method' => 'curated_search_area', 'source_reference' => 'resources/content/itinerary/destinations.json', 'country_code' => 'vn',
+                    'result_type' => 'city', 'category' => 'curated', 'matched_name' => $location->name, 'provider_name' => $entry['name'], 'radius_km' => $radius]];
+        }
+        return null;
     }
 
     private function name(string $value): string

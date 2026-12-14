@@ -55,7 +55,8 @@
    "aliases": [
     "hoi an",
     "pho co hoi an"
-   ]
+   ],
+   "search_radius_km": 6
   },
   {
    "name": "Nha Trang",
@@ -107,7 +108,8 @@
    "aliases": [
     "sa pa",
     "sapa"
-   ]
+   ],
+   "search_radius_km": 8
   },
   {
    "name": "Ninh Bình",

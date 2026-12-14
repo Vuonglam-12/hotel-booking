@@ -88,7 +88,7 @@ class RoomTypeV2IntegrationCompletionTest extends TestCase
     public function test_legacy_web_callback_is_fenced_even_if_invoked_directly(): void
     {
         $b=$this->create(); $p=$this->payment($b); $this->enable();
-        require_once app_path('Http/Controllers/Webcontroller.php');
+        require_once app_path('Http/Controllers/WebController.php');
         $response=app(\App\Http\Controllers\WebController::class)->paymentResult(\Illuminate\Http\Request::create('/payment/result','GET',$this->query($p)));
         $this->assertSame(503,$response->getStatusCode());
         $this->assertSame('pending',$this->db->table('booking')->value('status'));

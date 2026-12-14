@@ -619,3 +619,10 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 ## Bổ sung đã chốt ngày 14/12/2026 — voucher gọn + thêm khách sạn
 - Thẻ voucher (`partials/offers/promotion-cards`, dùng ở /offers và /deals) chỉ hiện tên, mức giảm, hạn dùng, mã + nút Sao chép; điều kiện đầy đủ nằm trong hộp "Xem chi tiết" (`<dialog id="promoDialog">`, có nút sao chép mã).
 - Mục "Những ngôi nhà ở …" trên trang chủ hiện tối đa 10 khách sạn/thành phố (trước là 6). `php artisan hotels:seed-more [--apply]` thêm ~3 khách sạn demo mỗi thành phố (phòng, tiện nghi, ảnh dùng lại bộ `img_hotel`/`img_room` như seeder gốc); chạy lại không tạo trùng. Test: `phpunit.seed-hotels.xml`.
+
+## Bổ sung đã chốt ngày 14/12/2026 — đợt rà soát cuối
+- Đổi tên file cho khớp tên class/view (Linux phân biệt hoa thường): `Webcontroller.php` → `WebController.php`; views `Layout/Home/Hotel-detail/Dashboard.blade.php` → chữ thường. Nội dung không đổi. Nhờ vậy `route:list` và `LocalBookingDemoTest` (trước đây fail) chạy được trên Linux.
+- `hotels:seed-more` còn gán đợt giảm giá (hotel_sale, đến 31/03/2027) cho khoảng một nửa khách sạn mới để hiện ở trang Ưu đãi; trang Ưu đãi hiện mọi khách sạn đang giảm giá (không giới hạn 4).
+- Thuê xe: thư xác nhận kèm biên lai PDF khi thanh toán xong (`CarOrderConfirmed`), tải biên lai ở trang đơn (`GET /api/cars/orders/{id}/invoice`, chỉ đơn đã thanh toán). Trang thanh toán riêng = trang đơn hiện có (QR payOS). **Không làm hoàn tiền tự động.** Giờ nhận xe mặc định tự đẩy sang giờ tròn kế tiếp nếu 09:00 hôm nay đã qua.
+- Lịch trình AI: Hội An (bán kính 6 km) và Sa Pa (8 km) dùng khung tìm kiếm cố định theo danh mục (`search_radius_km` trong `destinations.json`, `evidence.method = curated_search_area`) khi Geoapify không trả đúng một thành phố; các điểm đến khác giữ nguyên quy tắc cũ (cần ranh giới xác minh).
+- Chatbot tư vấn: nếu khách nhắc một địa danh có trong danh mục du lịch nhưng chưa bật, tự thêm như nút "Thêm tỉnh/thành khác" thay vì từ chối.

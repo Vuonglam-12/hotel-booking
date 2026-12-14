@@ -19,6 +19,23 @@
         return data;
     }
 
+    // Giờ nhận mặc định 09:00 có thể đã qua nếu khách mở trang buổi chiều: đẩy sang giờ tròn kế tiếp (sau ít nhất 1 giờ).
+    (() => {
+        const form = page.querySelector('form'), val = (n) => form?.elements[n];
+        const pickDate = val('pickup_date'), pickTime = val('pickup_time'), backDate = val('return_date'), backTime = val('return_time');
+        if (!pickDate || !pickTime) return;
+        const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date()).map((x) => [x.type, x.value]));
+        const today = `${p.year}-${p.month}-${p.day}`;
+        const [h, m] = pickTime.value.split(':').map(Number), nowMin = Number(p.hour) * 60 + Number(p.minute);
+        if (pickDate.value !== today || h * 60 + m > nowMin + 30) return;
+        const hour = Number(p.hour) + (Number(p.minute) > 0 ? 2 : 1);
+        if (hour > 23) return;
+        const next = `${String(hour).padStart(2, '0')}:00`;
+        pickTime.value = next;
+        if (backDate && backTime && backDate.value === (new Date(Date.parse(today + 'T00:00:00Z') + 86400000)).toISOString().slice(0, 10)) backTime.value = next;
+        pickTime.dispatchEvent(new Event('input', {bubbles: true})); pickTime.dispatchEvent(new Event('change', {bubbles: true}));
+    })();
+
     // ---- Danh sách thành phố có xe -----------------------------------------------------------------------------------------
     const select = $('car-location');
     api('/cars/meta').then((m) => {
