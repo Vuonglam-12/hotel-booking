@@ -38,6 +38,8 @@
             'Mã giảm giá đặt phòng đang áp dụng trên Angel.': 'Booking discount codes currently available on Angel.',
             'Sao chép mã, chọn phòng rồi dán vào ô Mã giảm giá trước khi đặt.': 'Copy a code, choose a room, then paste it into the Discount code box before booking.',
             'Sao chép mã': 'Copy code',
+            'Xem chi tiết': 'View details',
+            'Điều kiện áp dụng': 'Terms and conditions',
             'Không yêu cầu đơn tối thiểu': 'No minimum spend',
             'Chỉ lần đặt phòng đầu tiên': 'First booking only',
             'Mỗi tài khoản dùng một lần': 'One use per account',

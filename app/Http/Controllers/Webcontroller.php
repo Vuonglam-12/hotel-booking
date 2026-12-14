@@ -23,13 +23,13 @@ class WebController extends Controller
                     ->where('location_id', $location->id)
                     ->withMin(['rooms' => fn($q) => $q->where('status', 'available')->offered()], 'price')
                     ->orderBy('avg_rating', 'desc')
-                    ->take(6)
+                    ->take(10)
                     ->get();
 
                 return [
                     'location' => $location,
                     'hotels' => $sectionHotels,
-                    'hasMore' => $sectionHotels->count() > 5,
+                    'hasMore' => $sectionHotels->count() > 9,
                 ];
             })->filter(fn($section) => $section['hotels']->isNotEmpty())->values();
 

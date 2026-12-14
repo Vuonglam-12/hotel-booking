@@ -615,3 +615,7 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 ## Bổ sung đã chốt ngày 14/12/2026 — ảnh xe thuê + test trình duyệt Cài đặt
 - Thêm 4 mẫu VinFast (VF 5 Plus, VF e34, VF 8, VF 9) vào `cars:seed-fleet`. `php artisan cars:fetch-images [--apply]` lấy ảnh Wikipedia/Commons theo tên mẫu xe vào `public/image/cars/`, gán `car_vehicle.image_url` cho mọi xe cùng mẫu, ghi tác giả/giấy phép vào `resources/content/cars/image-credits.json`. Kết quả xe ttìm tiếp được hiện ảnh; xe chưa có ảnh vẫn hiện biểu tượng cũ. Test: `phpunit.car-images.xml`.
 - `tests/Frontend/customer-account-phase2.cjs` đã cập nhật theo Cài đặt lưu trên tài khoản (stub `/api/me/settings`). Chưa chạy được trong môi trường cloud (cần Chrome + máy người dùng) — cần chạy lại trên máy local.
+
+## Bổ sung đã chốt ngày 14/12/2026 — voucher gọn + thêm khách sạn
+- Thẻ voucher (`partials/offers/promotion-cards`, dùng ở /offers và /deals) chỉ hiện tên, mức giảm, hạn dùng, mã + nút Sao chép; điều kiện đầy đủ nằm trong hộp "Xem chi tiết" (`<dialog id="promoDialog">`, có nút sao chép mã).
+- Mục "Những ngôi nhà ở …" trên trang chủ hiện tối đa 10 khách sạn/thành phố (trước là 6). `php artisan hotels:seed-more [--apply]` thêm ~3 khách sạn demo mỗi thành phố (phòng, tiện nghi, ảnh dùng lại bộ `img_hotel`/`img_room` như seeder gốc); chạy lại không tạo trùng. Test: `phpunit.seed-hotels.xml`.
