@@ -1,14 +1,13 @@
 {{-- Voucher mã giảm giá, dùng chung cho /offers và /deals. Dữ liệu từ PromotionService::available(). --}}
 <div class="promo-grid">
     @foreach($promotions as $promotion)
-    <article class="promo-card">
+    <article class="promo-card" data-tone="{{ $loop->index % 4 }}">
         <div class="promo-card-value">
             <span>Giảm</span>
             <strong data-no-translate>{{ $promotion['value'] }}</strong>
         </div>
         <div class="promo-card-body">
             <h3 class="promo-card-name">{{ $promotion['name'] }}</h3>
-            <p class="promo-card-headline">{{ $promotion['headline'] }}</p>
             <p class="promo-card-expiry">{{ $promotion['expires'] }}</p>
             <button type="button" class="promo-card-more" data-promo-detail="{{ json_encode(['name' => $promotion['name'], 'code' => $promotion['code'], 'value' => $promotion['value'], 'headline' => $promotion['headline'], 'conditions' => array_values($promotion['conditions']), 'expires' => $promotion['expires']], JSON_UNESCAPED_UNICODE) }}">Xem chi tiết</button>
             <div class="promo-card-redeem">
