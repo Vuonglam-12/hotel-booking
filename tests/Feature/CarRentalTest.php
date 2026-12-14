@@ -116,4 +116,20 @@ class CarRentalTest extends TestCase
         $this->assertSame('inactive',$this->deleteJson('http://localhost/api/admin/cars/'.$this->car)->json('result'));   // có đơn: ngừng cho thuê, không xóa
         $this->assertSame('deleted',$this->deleteJson('http://localhost/api/admin/cars/'.$new['id'])->json('result'));
     }
+
+    public function test_place_suggestions_use_google_when_keyed_and_fall_back_to_common_pickup_points(): void
+    {
+        $name=$this->db->table('location')->where('id',$this->loc)->value('name');
+        config(['services.google_places.api_key'=>'']);
+        $r=$this->getJson('http://localhost/api/cars/places?location_id='.$this->loc)->assertOk()->assertJsonPath('provider','local');
+        $this->assertStringContainsString($name,$r->json('suggestions.0.text'));
+        $this->getJson('http://localhost/api/cars/places')->assertStatus(422);
+        config(['services.google_places.api_key'=>'test-key','services.google_places.base_url'=>'https://places.googleapis.com/v1']);
+        \Illuminate\Support\Facades\Http::fake(['places.googleapis.com/*'=>\Illuminate\Support\Facades\Http::response(['suggestions'=>[['placePrediction'=>['text'=>['text'=>'Sân bay Liên Khương, Đà Lạt'],'structuredFormat'=>['mainText'=>['text'=>'Sân bay Liên Khương'],'secondaryText'=>['text'=>'Đức Trọng, Lâm Đồng']]]]]])]);
+        $this->getJson('http://localhost/api/cars/places?location_id='.$this->loc.'&q=san+bay')->assertOk()->assertJsonPath('provider','google')->assertJsonPath('suggestions.0.text','Sân bay Liên Khương, Đà Lạt')->assertJsonPath('suggestions.0.detail','Đức Trọng, Lâm Đồng');
+        \Illuminate\Support\Facades\Http::assertSent(fn($req)=>$req->hasHeader('X-Goog-Api-Key','test-key')&&str_contains($req->url(),'places:autocomplete'));
+        config(['services.google_places.base_url'=>'https://broken.googleapis.com/v1']);
+        \Illuminate\Support\Facades\Http::fake(['broken.googleapis.com/*'=>\Illuminate\Support\Facades\Http::response([],500)]);
+        $this->getJson('http://localhost/api/cars/places?location_id='.$this->loc.'&q=khac')->assertOk()->assertJsonPath('provider','local');
+    }
 }

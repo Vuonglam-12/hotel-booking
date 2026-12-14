@@ -44,9 +44,41 @@
         if (!(m.locations || []).length) select.innerHTML = '<option value="">Chưa có xe cho thuê</option>';
     }).catch(() => { select.innerHTML = '<option value="">Không tải được danh sách</option>'; });
 
+    // ---- Gợi ý địa điểm nhận/trả xe (Google Places qua server nếu có khóa, nếu không là điểm hẹn phổ biến) ------------------------
+    document.querySelectorAll('[data-place-suggest]').forEach((input) => {
+        const box = document.createElement('ul');
+        box.className = 'place-suggest'; box.setAttribute('role', 'listbox'); box.hidden = true;
+        input.parentElement.style.position = 'relative'; input.parentElement.appendChild(box);
+        input.setAttribute('role', 'combobox'); input.setAttribute('aria-expanded', 'false');
+        let timer = 0, seq = 0;
+        const close = () => { box.hidden = true; input.setAttribute('aria-expanded', 'false'); };
+        const open = async () => {
+            if (!select.value) { close(); return; }
+            const mine = ++seq;
+            try {
+                const r = await api('/cars/places?' + new URLSearchParams({location_id: select.value, q: input.value.trim()}));
+                if (mine !== seq || !r.suggestions.length) { if (mine === seq) close(); return; }
+                box.innerHTML = r.suggestions.map((s, i) => `<li role="option" tabindex="-1" data-i="${i}"><strong>${esc(s.text)}</strong>${s.detail ? `<small>${esc(s.detail)}</small>` : ''}</li>`).join('')
+                    + (r.provider === 'google' ? '<li class="place-suggest-credit" aria-hidden="true">Gợi ý bởi Google</li>' : '');
+                box._items = r.suggestions; box.hidden = false; input.setAttribute('aria-expanded', 'true');
+            } catch (e) { close(); }
+        };
+        input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(open, 250); });
+        input.addEventListener('focus', open);
+        input.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+        box.addEventListener('mousedown', (e) => {
+            const li = e.target.closest('[data-i]'); if (!li) return;
+            e.preventDefault(); input.value = box._items[Number(li.dataset.i)].text; input.dispatchEvent(new Event('input', {bubbles: false})); clearTimeout(timer); seq++; close();
+        });
+        input.addEventListener('blur', () => setTimeout(close, 120));
+        select.addEventListener('change', () => { close(); });
+    });
+
     // ---- Tìm xe ------------------------------------------------------------------------------------------------------------------
     page.addEventListener('angel:car-search', async (event) => {
         const f = event.detail, sameLocation = f.same_location === 'on';
+        const cityName = select.selectedOptions[0]?.textContent.replace(/ \(\d+ mẫu xe\)$/, '') || '';
+        f.pickup = (f.pickup || '').trim() || ('Trung tâm ' + cityName);   // bỏ trống = nhận xe ở trung tâm thành phố
         last = {query: {location_id: f.location_id, pickup_at: f.pickup_date + ' ' + f.pickup_time, dropoff_at: f.return_date + ' ' + f.return_time, journey_type: f.journey_type || 'self-drive', ...(f.seats ? {seats: f.seats} : {})},
             pickup: f.pickup, dropoff: sameLocation ? f.pickup : (f.dropoff || f.pickup), locationName: select.selectedOptions[0]?.textContent.replace(/ \(\d+ mẫu xe\)$/, '') || ''};
         const section = $('car-results'); section.hidden = false; $('car-empty').hidden = true; $('car-list').innerHTML = '<p class="car-loading">Đang tìm xe trống…</p>';

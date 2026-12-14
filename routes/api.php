@@ -43,6 +43,7 @@ Route::prefix('hotels')->group(function () {
 Route::get('/locations', [HotelController::class, 'locations']);
 Route::get('/cars/payment', [\App\Http\Controllers\CarRentalController::class, 'payEnabled']);
 Route::get('/cars/meta', [\App\Http\Controllers\CarRentalController::class, 'meta']);
+Route::get('/cars/places', [\App\Http\Controllers\CarRentalController::class, 'places'])->middleware('throttle:60,1');
 Route::get('/cars/search', [\App\Http\Controllers\CarRentalController::class, 'search'])->middleware('throttle:60,1');
 // Giới hạn tần suất để không dò mã hàng loạt.
 Route::post('/promotions/preview', [\App\Http\Controllers\PromotionController::class, 'preview'])->middleware('throttle:30,1');

@@ -626,3 +626,8 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Thuê xe: thư xác nhận kèm biên lai PDF khi thanh toán xong (`CarOrderConfirmed`), tải biên lai ở trang đơn (`GET /api/cars/orders/{id}/invoice`, chỉ đơn đã thanh toán). Trang thanh toán riêng = trang đơn hiện có (QR payOS). **Không làm hoàn tiền tự động.** Giờ nhận xe mặc định tự đẩy sang giờ tròn kế tiếp nếu 09:00 hôm nay đã qua.
 - Lịch trình AI: Hội An (bán kính 6 km) và Sa Pa (8 km) dùng khung tìm kiếm cố định theo danh mục (`search_radius_km` trong `destinations.json`, `evidence.method = curated_search_area`) khi Geoapify không trả đúng một thành phố; các điểm đến khác giữ nguyên quy tắc cũ (cần ranh giới xác minh).
 - Chatbot tư vấn: nếu khách nhắc một địa danh có trong danh mục du lịch nhưng chưa bật, tự thêm như nút "Thêm tỉnh/thành khác" thay vì từ chối.
+
+## Bổ sung đã chốt ngày 14/12/2026 — địa điểm nhận/trả xe có gợi ý (Google Places)
+- Ô "Địa điểm nhận xe" không còn bắt buộc: bỏ trống = "Trung tâm {thành phố}". Khi gõ/focus, hiện gợi ý từ `GET /api/cars/places?location_id=&q=` (`CarPlaceSuggest`).
+- Có `GOOGLE_PLACES_API_KEY`: dùng Google Places Autocomplete (New), thiên về vùng quanh thành phố đã chọn, giới hạn Việt Nam, cache 10 phút; khóa chỉ ở server. Không có khóa hoặc Google lỗi: gợi ý điểm hẹn phổ biến (sân bay, ga/bến xe, trung tâm, khách sạn). Địa điểm vẫn lưu dạng chữ (chưa lưu place_id/tọa độ).
+- Cần bật "Places API (New)" trong Google Cloud cho khóa này.

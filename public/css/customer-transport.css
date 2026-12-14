@@ -179,3 +179,8 @@
 .car-order-actions .transport-primary{min-height:44px;padding:8px 20px;border-radius:12px;background:#2563EB;color:#fff;font-weight:600}
 .car-copy{white-space:nowrap}
 .car-art.has-photo{position:relative;padding:0;overflow:hidden;background:#fff}.car-art.has-photo img{width:100%;height:100%;object-fit:cover;display:block}.car-art.has-photo em{position:absolute;left:8px;bottom:8px}
+.place-suggest{position:absolute;left:0;right:0;top:100%;z-index:30;margin:4px 0 0;padding:6px;list-style:none;background:#fff;border:1px solid #d9e6fc;border-radius:12px;box-shadow:0 12px 30px rgb(15 36 71 / 16%);max-height:280px;overflow:auto}
+.place-suggest li{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:14px;color:#142b49}
+.place-suggest li:hover,.place-suggest li:focus{background:#edf4ff}
+.place-suggest small{color:#64748b;font-size:12px}
+.place-suggest .place-suggest-credit{cursor:default;align-items:flex-end;font-size:11px;color:#94a3b8}.place-suggest .place-suggest-credit:hover{background:none}
