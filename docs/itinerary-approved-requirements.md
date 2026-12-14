@@ -632,3 +632,8 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Có `GOOGLE_PLACES_API_KEY`: dùng Google Places Autocomplete (New), thiên về vùng quanh thành phố đã chọn, giới hạn Việt Nam, cache 10 phút; khóa chỉ ở server. Không có khóa hoặc Google lỗi: gợi ý điểm hẹn phổ biến (sân bay, ga/bến xe, trung tâm, khách sạn). Địa điểm vẫn lưu dạng chữ (chưa lưu place_id/tọa độ).
 - Cần bật "Places API (New)" trong Google Cloud cho khóa này.
 - Cập nhật cùng ngày: gợi ý địa điểm xe ưu tiên **miễn phí**: Google Places (nếu có khóa) → Geoapify Autocomplete (dùng `GEOAPIFY_API_KEY` sẵn có, dữ liệu OpenStreetMap) → gợi ý có sẵn. Người dùng quyết định không bật billing Google.
+
+## Bổ sung đã chốt ngày 14/12/2026 — thanh toán thuê xe dùng chung giao diện với đặt phòng
+- Nút "Đặt xe" không còn mở hộp thoại; chuyển sang trang độc lập `/car-rentals/checkout` (bước 1 Thông tin → bước 2 Thanh toán QR), cùng CSS `angel-checkout.css` (+ `car-checkout.css`) và nền như đặt phòng. Đơn (giữ xe 15 phút) chỉ được tạo khi bấm "Tiếp tục" ở bước 1; sau đó URL đổi thành `/car-rentals/orders/{id}` (cũng dùng trang này: thanh toán, thành công, đã hủy/hết hạn).
+- **Họ tên và số điện thoại do khách tự nhập** (không lấy từ tên tài khoản); chỉ gợi ý sẵn email tài khoản. Địa điểm nhận/trả có gợi ý (Geoapify/Google/có sẵn).
+- Đã xóa view `transport/car-order.blade.php` và hộp thoại trong `car-results.blade.php` (thay bằng trang mới). Mẫu voucher kiểu Traveloka đang chờ người dùng chọn.

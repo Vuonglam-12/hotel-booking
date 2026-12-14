@@ -9,7 +9,7 @@
     const dmy = (s) => { const [d, t] = String(s).split(' '); const [y, m, day] = d.split('-'); return `${t} · ${day}/${m}/${y}`; };
     const ICONS = {economy: '🚗', sedan: '🚘', suv: '🚙', mpv: '🚐', van: '🚌'};
     const GEARS = {automatic: 'Số tự động', manual: 'Số sàn'}, FUELS = {petrol: 'Xăng', diesel: 'Dầu', hybrid: 'Hybrid', electric: 'Điện'};
-    let last = null, chosen = null, results = [];
+    let last = null, results = [];
 
     async function api(path, options = {}) {
         const token = localStorage.getItem('token');
@@ -108,34 +108,13 @@
     }
     $('car-list').addEventListener('click', (e) => { const b = e.target.closest('[data-book]'); if (b) openBooking(results.find((v) => String(v.id) === b.dataset.book)); });
 
-    // ---- Đặt xe ------------------------------------------------------------------------------------------------------------------
-    const dialog = $('car-book-dialog'), form = $('car-book-form');
+    // ---- Đặt xe: sang trang thanh toán độc lập (bước 1 Thông tin → bước 2 Thanh toán) ----------------------------------------------
     function openBooking(v) {
         if (!v) return;
-        if (!localStorage.getItem('token')) { location.assign('/login?next=' + encodeURIComponent(location.pathname + location.search)); return; }
-        chosen = v;
-        let user = {}; try { user = JSON.parse(localStorage.getItem('user') || '{}'); } catch {}
-        form.reset(); form.elements.contact_name.value = user.name || ''; form.elements.contact_phone.value = user.phone || ''; form.elements.contact_email.value = user.email || '';
-        form.elements.pickup_location.value = last.pickup || ''; form.elements.dropoff_location.value = last.dropoff && last.dropoff !== last.pickup ? last.dropoff : '';
-        $('car-book-summary').innerHTML = `<strong>${esc(v.name)}</strong> · ${esc(last.locationName)}<br>${dmy(last.period.pickup_at)} → ${dmy(last.period.dropoff_at)} (${v.quote.days} ngày) · ${last.query.journey_type === 'with-driver' ? 'Có tài xế' : 'Tự lái'}<br><b>Tổng ${money(v.quote.total_price)}</b>${v.quote.deposit ? ` · cọc khi nhận xe ${money(v.quote.deposit)}` : ''}`;
-        $('car-book-error').hidden = true; clearErrors(); dialog.showModal(); form.elements.contact_name.focus();
+        const q = new URLSearchParams({vehicle: v.id, location_id: last.query.location_id, pickup_at: last.query.pickup_at, dropoff_at: last.query.dropoff_at, journey_type: last.query.journey_type, pickup: last.pickup || ''});
+        if (last.dropoff && last.dropoff !== last.pickup) q.set('dropoff', last.dropoff);
+        const target = '/car-rentals/checkout?' + q;
+        if (!localStorage.getItem('token')) { location.assign('/login?next=' + encodeURIComponent(target)); return; }
+        location.assign(target);
     }
-    const clearErrors = () => form.querySelectorAll('[data-err]').forEach((n) => { n.hidden = true; n.textContent = ''; });
-    $('car-book-close').addEventListener('click', () => dialog.close()); $('car-book-cancel').addEventListener('click', () => dialog.close());
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault(); clearErrors(); $('car-book-error').hidden = true;
-        const btn = $('car-book-submit'); btn.disabled = true; btn.textContent = 'Đang đặt…';
-        try {
-            const body = Object.fromEntries(new FormData(form)); Object.keys(body).forEach((k) => { if (body[k] === '') delete body[k]; });
-            const r = await api('/cars/orders', {method: 'POST', body: JSON.stringify({...body, vehicle_id: chosen.id, journey_type: last.query.journey_type, pickup_at: last.query.pickup_at, dropoff_at: last.query.dropoff_at})});
-            location.assign('/car-rentals/orders/' + r.data.id);
-        } catch (err) {
-            if (err.status === 401) { location.assign('/login?next=' + encodeURIComponent(location.pathname)); return; }
-            let shown = false;
-            Object.entries(err.errors || {}).forEach(([k, m]) => { const n = form.querySelector(`[data-err="${k}"]`); if (n) { n.textContent = [].concat(m)[0]; n.hidden = false; shown = true; } });
-            if (!shown || err.status === 409) { $('car-book-error').textContent = err.message; $('car-book-error').hidden = false; }
-            if (err.status === 409) page.dispatchEvent(new CustomEvent('angel:car-search', {detail: lastFormDetail()}));
-        } finally { btn.disabled = false; btn.textContent = 'Đặt xe và giữ chỗ'; }
-    });
-    function lastFormDetail() { return Object.fromEntries(new FormData(document.querySelector('[data-transport-form]'))); }
 })();
