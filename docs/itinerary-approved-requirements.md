@@ -650,3 +650,7 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - **Không đụng vào DB**: các bảng `flight_*` đã tạo vẫn còn nguyên dữ liệu (chỉ không còn code dùng). Muốn dọn thì tự `DROP TABLE` sau khi sao lưu.
 - Trang `/my-orders` nay là "Đơn thuê xe của tôi" (`user/car-orders.blade.php`, `public/css/car-orders.css`); `transport/index` và các picker ngày chỉ còn phục vụ Thuê xe.
 - Các đoạn mô tả Chuyến bay ở phần trên của tài liệu này là lịch sử, **không còn hiệu lực**.
+
+## Rà soát logic ngày 15/12/2026 — Thuê xe và Lịch trình AI
+- Thuê xe: gửi lại cùng một yêu cầu đặt (bấm đúp, quay lại rồi gửi lại) dùng lại đơn đang giữ thay vì giữ thêm xe; hủy đơn **đã thanh toán** (khách hoặc admin) ghi cảnh báo `payment_issue` "cần hoàn tiền thủ công" để admin thấy; admin xác nhận tay cũng gửi thư + biên lai.
+- Lịch trình AI: không thấy lỗi mới ở phần đã sửa trong phiên này. Các bộ test itinerary cũ vẫn fail y hệt trước đó (lệch fixture so với thiết kế hiện tại, ví dụ kỳ vọng 503 khi AI trả sai nhưng hệ thống nay tự loại/bù và trả 201); chưa được viết lại.
