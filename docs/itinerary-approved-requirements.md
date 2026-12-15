@@ -669,3 +669,8 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 ## Bổ sung đã chốt ngày 15/12/2026 — tài nguyên giao diện chạy offline và sửa báo cáo tốt nghiệp
 - ApexCharts, Swiper và font Nunito Sans được phục vụ từ chính dự án (`public/vendor/apexcharts`, `public/vendor/swiper`, `public/fonts/nunito-sans`) thay cho CDN; biểu đồ Dashboard/Doanh thu hiển thị được khi mất mạng hoặc CDN bị chặn (nguyên nhân thầy góp ý "chưa hiển thị được biểu đồ").
 - Báo cáo đồ án (.docx, không nằm trong repo) đã được sửa theo góp ý của giảng viên: căn đều toàn bài, bỏ nội dung Chuyến bay, thêm nghiệp vụ thanh toán tự động payOS, cập nhật ảnh chương 4, thêm đặc tả Use Case (Đặt phòng, Thanh toán), 3 sơ đồ tuần tự, 12 hình kết quả kiểm thử và danh mục tài liệu tham khảo đánh số. Quyết định nội dung còn chờ người dùng: đánh giá hiện hiển thị ngay (không còn duyệt) nhưng báo cáo vẫn ghi "đã duyệt"; mẫu email hóa đơn dùng dấu phân cách hàng nghìn kiểu Anh ("1,400,000 VND").
+
+## Báo cáo đồ án – Hình 4.3 đến 4.11 (ảnh thật do người dùng chụp)
+
+- Hình 4.3–4.11 dùng ảnh người dùng chụp từ bản chạy thật (MEANDER Sai Gon, đơn #18, thanh toán payOS thật). Ảnh dài được cắt/ghép hai cột cho gọn; số tài khoản ngân hàng ở Hình 4.10 được che.
+- Hình 4.5 vẫn dùng ảnh báo giá đã chụp có hiển thị giá, vì ảnh người dùng gửi đang ở trạng thái "Đang kiểm tra giá" (chưa có số tiền). Khi có ảnh mới có giá thì thay.
