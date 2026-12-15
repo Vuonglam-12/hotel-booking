@@ -48,6 +48,8 @@
         </div>
     </section>
 
+    <section id="ck-paid-extra" class="ck-paid-extra" hidden></section>
+
     <div class="ck-grid" id="ck-grid" hidden>
         <div class="ck-col">
             {{-- ===== Bước 1: Thông tin ===== --}}
@@ -136,6 +138,8 @@
                 <dl class="ck-price">
                     <div><dt id="sum-rent-label">Thuê xe</dt><dd id="sum-rent"></dd></div>
                     <div id="sum-driver-row" hidden><dt>Tài xế</dt><dd id="sum-driver"></dd></div>
+                    <div id="sum-surcharge-row" hidden><dt id="sum-surcharge-label">Phụ thu</dt><dd id="sum-surcharge"></dd></div>
+                    <div id="sum-extras" hidden></div>
                     <div class="ck-price-total"><dt>Tổng cộng</dt><dd id="sum-total"></dd></div>
                 </dl>
                 <p class="ck-assure" id="sum-deposit" hidden></p>
@@ -148,6 +152,32 @@
     </div>
 </main>
 
+
+<template id="ck-docs-tpl">
+    <section class="ck-card ck-docs" id="ck-docs">
+        <h2>Giấy tờ người thuê</h2>
+        <p class="ck-sub">Tải trước ảnh giấy phép lái xe và CCCD/hộ chiếu để Angel kiểm tra, nhận xe nhanh hơn. Chỉ bạn và quản trị viên xem được.</p>
+        <ul class="ck-doclist" id="ck-doclist"></ul>
+        <div class="ck-upload">
+            <select id="ck-doc-kind" aria-label="Loại giấy tờ"><option value="license">Giấy phép lái xe</option><option value="id">CCCD / Hộ chiếu</option></select>
+            <input type="file" id="ck-doc-file" accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Chọn tệp giấy tờ">
+            <button type="button" class="ck-btn ck-btn--primary" id="ck-doc-upload">Tải lên</button>
+        </div>
+        <p id="ck-doc-msg" class="ck-note" role="status" hidden></p>
+    </section>
+</template>
+<template id="ck-review-tpl">
+    <section class="ck-card ck-review" id="ck-review">
+        <h2>Bạn thấy chuyến thuê xe này thế nào?</h2>
+        <div id="ck-review-form">
+            <div class="ck-stars-pick" role="radiogroup" aria-label="Số sao"><button type="button" data-r="1" aria-label="1 sao">★</button><button type="button" data-r="2" aria-label="2 sao">★</button><button type="button" data-r="3" aria-label="3 sao">★</button><button type="button" data-r="4" aria-label="4 sao">★</button><button type="button" data-r="5" aria-label="5 sao">★</button></div>
+            <textarea id="ck-review-text" maxlength="500" placeholder="Chia sẻ trải nghiệm của bạn (không bắt buộc)"></textarea>
+            <p id="ck-review-msg" class="ck-note ck-note--err" role="alert" hidden></p>
+            <button type="button" class="ck-btn ck-btn--primary" id="ck-review-send" style="margin-top:10px">Gửi đánh giá</button>
+        </div>
+        <p id="ck-review-done" class="ck-sub" hidden></p>
+    </section>
+</template>
 <script type="application/json" id="ck-config">@json(['orderId' => $orderId, 'next' => request()->fullUrl()])</script>
 <script src="{{ asset('vendor/qrcode-generator/qrcode.js') }}"></script>
 <script src="{{ asset('js/angel-sheet.js') }}?v={{ filemtime(public_path('js/angel-sheet.js')) }}"></script>

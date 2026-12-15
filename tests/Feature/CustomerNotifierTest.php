@@ -68,4 +68,18 @@ class CustomerNotifierTest extends TestCase
         $this->assertSame(1,$n->sendReminders(CarbonImmutable::parse('2026-12-14')));
         $this->assertSame(0,$n->sendReminders(CarbonImmutable::parse('2026-12-14')));
     }
+
+    public function test_car_pickup_and_return_reminders_go_out_once_for_confirmed_orders(): void
+    {
+        (require base_path('database/migrations/2026_12_13_000007_create_car_rental_tables.php'))->up();
+        $loc=$this->db->table('location')->value('id');
+        $v=$this->db->table('car_vehicle')->insertGetId(['location_id'=>$loc,'name'=>'Vios','category'=>'sedan','seats'=>5,'price_per_day'=>600000,'quantity'=>1,'status'=>'active']);
+        $row=fn($pick,$drop)=>['customer_id'=>2,'vehicle_id'=>$v,'journey_type'=>'self-drive','pickup_location'=>'Sân bay','dropoff_location'=>'Sân bay','pickup_at'=>$pick,'dropoff_at'=>$drop,'days'=>2,'unit_price'=>600000,'total_price'=>1200000,'status'=>'confirmed','contact_name'=>'A','contact_phone'=>'0912345678'];
+        $this->db->table('car_order')->insert($row('2026-12-15 09:00:00','2026-12-17 09:00:00'));   // nhận xe vào ngày mai (hôm nay 14/12)
+        $this->db->table('car_order')->insert($row('2026-12-12 09:00:00','2026-12-14 09:00:00'));   // trả xe hôm nay
+        $n=app(\App\Services\CustomerNotifier::class);
+        $this->assertSame(2,$n->sendReminders(CarbonImmutable::parse('2026-12-14')));
+        $this->assertSame(0,$n->sendReminders(CarbonImmutable::parse('2026-12-14')));
+        Mail::assertSent(CustomerNotice::class,fn($m)=>str_contains($m->mailSubject,'trả xe'));
+    }
 }

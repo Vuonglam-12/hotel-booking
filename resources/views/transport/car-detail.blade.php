@@ -2,7 +2,8 @@
 @section('title', 'Chi tiết xe thuê')
 @section('header-search', 'hidden')
 @section('body-class', 'transport-body')
-@push('styles')<link rel="stylesheet" href="{{ asset('css/car-detail.css') }}?v={{ filemtime(public_path('css/car-detail.css')) }}">@endpush
+@push('styles')<link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}">
+<link rel="stylesheet" href="{{ asset('css/car-detail.css') }}?v={{ filemtime(public_path('css/car-detail.css')) }}">@endpush
 @section('content')
 <div class="cd hv-ui" id="cd" data-state="loading">
     <p class="cd-crumb"><a href="/car-rentals">Thuê xe</a> <span aria-hidden="true">/</span> <span id="cd-type">Tự lái</span></p>
@@ -37,6 +38,18 @@
                 <p class="cd-hint">Bạn có thể sửa địa điểm nhận/trả ở bước điền thông tin tiếp theo.</p>
             </section>
 
+            <section class="cd-card" id="cd-extras-card" hidden>
+                <h2>Tùy chọn thêm</h2>
+                <p class="cd-hint" style="margin-top:0">Chọn thêm dịch vụ cho chuyến đi, giá được cộng vào tổng tiền.</p>
+                <div class="cd-extras" id="cd-extras"></div>
+            </section>
+
+            <section class="cd-card" id="cd-map-card">
+                <h2>Bản đồ điểm nhận / trả xe</h2>
+                <div class="cd-map" id="cd-map" role="img" aria-label="Bản đồ điểm nhận và trả xe"></div>
+                <p class="cd-hint" id="cd-map-note"></p>
+            </section>
+
             <section class="cd-card cd-info">
                 <h2>Thông tin quan trọng</h2>
                 <h3>Trước khi đặt</h3>
@@ -57,12 +70,17 @@
                     <li>Cùng nhân viên kiểm tra tình trạng xe, mức nhiên liệu/pin và chụp ảnh trước khi nhận; trả xe với mức nhiên liệu/pin tương đương lúc nhận.</li>
                 </ul>
             </section>
+
+            <section class="cd-card" id="cd-reviews-card" hidden>
+                <h2>Đánh giá từ khách đã thuê <span class="cd-rate" id="cd-rate"></span></h2>
+                <div id="cd-reviews"></div>
+            </section>
         </div>
 
         <aside class="cd-side" aria-label="Chi tiết giá">
             <section class="cd-card cd-price">
                 <h2>Chi tiết giá</h2>
-                <dl>
+                <dl id="cd-lines">
                     <div><dt id="cd-rent-label">Thuê xe</dt><dd id="cd-rent"></dd></div>
                     <div id="cd-driver-row" hidden><dt>Tài xế</dt><dd id="cd-driver"></dd></div>
                     <div class="cd-total"><dt>Tổng cộng</dt><dd id="cd-total"></dd></div>
@@ -76,4 +94,4 @@
     </div>
 </div>
 @endsection
-@push('scripts')<script src="{{ asset('js/car-detail.js') }}?v={{ filemtime(public_path('js/car-detail.js')) }}" defer></script>@endpush
+@push('scripts')<script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script><script src="{{ asset('js/car-detail.js') }}?v={{ filemtime(public_path('js/car-detail.js')) }}" defer></script>@endpush

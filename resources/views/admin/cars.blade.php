@@ -25,7 +25,7 @@
     <div><h1 class="car-admin-title">Quản lý thuê xe</h1><div class="car-admin-sub">Đội xe cho thuê theo thành phố và các đơn thuê xe của khách.</div></div>
     <button type="button" class="btn-action btn-approve" id="addCar">+ Thêm xe</button>
 </div>
-<div class="car-tabs" role="tablist"><button type="button" role="tab" id="tabFleet" aria-selected="true">Đội xe</button><button type="button" role="tab" id="tabOrders" aria-selected="false">Đơn thuê xe</button></div>
+<div class="car-tabs" role="tablist"><button type="button" role="tab" id="tabFleet" aria-selected="true">Đội xe</button><button type="button" role="tab" id="tabOrders" aria-selected="false">Đơn thuê xe</button><button type="button" role="tab" id="tabPricing" aria-selected="false">Giá &amp; tùy chọn</button></div>
 
 <div class="car-card" id="fleetPane"><table class="car-table"><thead><tr><th>Xe</th><th>Thành phố</th><th>Loại</th><th>Giá/ngày</th><th>Tài xế/ngày</th><th>Số xe</th><th>Trạng thái</th><th></th></tr></thead><tbody id="fleetBody"><tr><td colspan="8">Đang tải…</td></tr></tbody></table></div>
 <div class="car-card" id="ordersPane" hidden>
@@ -33,6 +33,17 @@
     <table class="car-table"><thead><tr><th>#</th><th>Khách</th><th>Xe</th><th>Nhận → Trả</th><th>Tổng</th><th>Trạng thái</th><th></th></tr></thead><tbody id="orderBody"><tr><td colspan="7">Đang tải…</td></tr></tbody></table>
 </div>
 
+
+<div id="pricingPane" hidden>
+    <div class="car-card" style="margin-bottom:16px"><div style="padding:12px 14px;font-weight:700">Tùy chọn thêm khi đặt xe</div>
+        <table class="car-table"><thead><tr><th>Tùy chọn</th><th>Giá (₫)</th><th>Tính theo</th><th>Tối đa</th><th>Đang bán</th><th></th></tr></thead><tbody id="extraBody"><tr><td colspan="6">Đang tải…</td></tr></tbody></table></div>
+    <div class="car-card"><div style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Phụ thu theo thời điểm (cuối tuần, lễ, Tết)</b><button type="button" class="btn-action btn-approve" id="addRule">+ Thêm quy tắc</button></div>
+        <table class="car-table"><thead><tr><th>Tên</th><th>Loại</th><th>Phụ thu</th><th>Khoảng ngày</th><th>Đang áp dụng</th><th></th></tr></thead><tbody id="ruleBody"></tbody></table>
+        <p style="padding:10px 14px;margin:0;font-size:12px;color:var(--gray)">Mỗi ngày thuê chỉ áp quy tắc có % cao nhất (không cộng dồn). Phụ thu tính trên giá thuê một ngày của xe.</p></div>
+</div>
+
+<dialog class="car-dlg" id="docDlg"><form method="dialog" style="padding:20px"><h2 id="docTitle">Giấy tờ người thuê</h2><div id="docBody"></div><div class="car-dlg-foot"><button type="button" class="btn-action" id="docClose">Đóng</button></div></form></dialog>
+<dialog class="car-dlg" id="ruleDlg"><form id="ruleForm" method="dialog"><h2>Quy tắc phụ thu</h2><div class="car-dlg-grid"><div><label for="r-name">Tên</label><input id="r-name" name="name" required maxlength="80"></div><div><label for="r-kind">Loại</label><select id="r-kind" name="kind"><option value="range">Theo khoảng ngày</option><option value="weekend">Cuối tuần (T7, CN)</option></select></div><div><label for="r-pct">Phụ thu (%)</label><input id="r-pct" name="percent" type="number" min="1" max="200" required></div><div></div><div><label for="r-from">Từ ngày</label><input id="r-from" name="starts_on" type="date"></div><div><label for="r-to">Đến ngày</label><input id="r-to" name="ends_on" type="date"></div></div><p class="car-dlg-err" id="ruleErr" role="alert" hidden></p><div class="car-dlg-foot"><button type="button" class="btn-action" id="ruleCancel">Hủy</button><button type="submit" class="btn-action btn-approve">Lưu</button></div></form></dialog>
 <dialog class="car-dlg" id="carDlg"><form id="carForm" method="dialog">
     <h2 id="carDlgTitle">Thêm xe</h2>
     <div class="car-dlg-grid">
@@ -76,14 +87,15 @@
     }
     async function loadOrders() {
         try {
-            const d = await call('/car-orders' + ($('orderStatus').value ? '?status=' + $('orderStatus').value : ''));
+            const d = await call('/car-orders' + ($('orderStatus').value ? '?status=' + $('orderStatus').value : '')); orderRows = d.data;
             $('orderBody').innerHTML = d.data.map((o) => `<tr><td>#${o.id}</td><td>${esc(o.contact_name)}<br><small>${esc(o.contact_phone)} · ${esc(o.customer_email)}</small></td><td>${esc(o.vehicle_name)}<br><small>${o.journey_type === 'with-driver' ? 'Có tài xế' : 'Tự lái'}</small></td>
                 <td>${esc(o.pickup_at.slice(0, 16))}<br>→ ${esc(o.dropoff_at.slice(0, 16))}<br><small>${esc(o.pickup_location)}</small></td><td>${money(o.total_price)}<br><small>${o.days} ngày</small></td><td>${pill(o.status)}${o.payment_issue ? `<br><small style="color:#B91C1C">${esc(o.payment_issue)}</small>` : ''}</td>
-                <td><div class="car-actions">${o.status === 'pending' ? `<button class="btn-action btn-approve" data-act="confirm" data-id="${o.id}">Đã nhận tiền</button>` : ''}${o.status === 'confirmed' ? `<button class="btn-action btn-approve" data-act="complete" data-id="${o.id}">Hoàn tất</button>` : ''}${['pending', 'confirmed'].includes(o.status) ? `<button class="btn-action btn-delete" data-act="cancel" data-id="${o.id}">Hủy</button>` : ''}</div></td></tr>`).join('') || '<tr><td colspan="7">Không có đơn nào.</td></tr>';
+                <td><div class="car-actions">${o.journey_type === 'self-drive' ? `<button class="btn-action" data-docs="${o.id}">Giấy tờ (${(o.documents || []).length})</button>` : ''}${o.status === 'pending' ? `<button class="btn-action btn-approve" data-act="confirm" data-id="${o.id}">Đã nhận tiền</button>` : ''}${o.status === 'confirmed' ? `<button class="btn-action btn-approve" data-act="complete" data-id="${o.id}">Hoàn tất</button>` : ''}${['pending', 'confirmed'].includes(o.status) ? `<button class="btn-action btn-delete" data-act="cancel" data-id="${o.id}">Hủy</button>` : ''}</div></td></tr>`).join('') || '<tr><td colspan="7">Không có đơn nào.</td></tr>';
         } catch (e) { $('orderBody').innerHTML = `<tr><td colspan="7">${esc(e.message)}</td></tr>`; }
     }
-    function tab(name) { const f = name === 'fleet'; $('fleetPane').hidden = !f; $('ordersPane').hidden = f; $('addCar').hidden = !f; $('tabFleet').setAttribute('aria-selected', f); $('tabOrders').setAttribute('aria-selected', !f); if (!f) loadOrders(); }
-    $('tabFleet').onclick = () => tab('fleet'); $('tabOrders').onclick = () => tab('orders'); $('orderStatus').onchange = loadOrders;
+    function tab(name) { const f = name === 'fleet', o = name === 'orders', pr = name === 'pricing'; $('fleetPane').hidden = !f; $('ordersPane').hidden = !o; $('pricingPane').hidden = !pr; $('addCar').hidden = !f;
+        $('tabFleet').setAttribute('aria-selected', f); $('tabOrders').setAttribute('aria-selected', o); $('tabPricing').setAttribute('aria-selected', pr); if (o) loadOrders(); if (pr) loadPricing(); }
+    $('tabPricing').onclick = () => tab('pricing'); $('tabFleet').onclick = () => tab('fleet'); $('tabOrders').onclick = () => tab('orders'); $('orderStatus').onchange = loadOrders;
     async function openForm(v) {
         if (!locations.length) { const r = await adminApi('/locations'); locations = await r.json(); }
         $('f-loc').innerHTML = locations.map((l) => `<option value="${l.id}">${esc(l.name)}</option>`).join('');
@@ -110,12 +122,60 @@
         catch (err) { $('carErr').textContent = err.message; $('carErr').hidden = false; }
     });
     $('orderBody').addEventListener('click', async (e) => {
+        const dd = e.target.closest('[data-docs]'); if (dd) { const o = orderRows.find((x) => String(x.id) === dd.dataset.docs); if (o) { drawDocs(o); $('docDlg').showModal(); } return; }
         const b = e.target.closest('[data-act]'); if (!b) return;
         const msg = {confirm: 'Xác nhận đơn này là đã nhận đủ tiền?', cancel: 'Hủy đơn này?', complete: 'Đánh dấu đơn đã hoàn tất (khách đã trả xe)?'}[b.dataset.act];
         if (!await adminConfirm({title: 'Xác nhận thao tác', message: msg, confirmText: 'Đồng ý'})) return;
         try { await call('/car-orders/' + b.dataset.id + '/status', {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: b.dataset.act})}); adminToast('Đã cập nhật đơn.'); loadOrders(); }
         catch (err) { adminToast(err.message); }
     });
+
+    // ---- Giá & tùy chọn ----
+    let pricing = {extras: [], rules: []};
+    async function loadPricing() {
+        try {
+            pricing = (await call('/car-pricing')).data;
+            $('extraBody').innerHTML = pricing.extras.map((e) => `<tr data-extra="${e.id}"><td><strong>${esc(e.name)}</strong><br><small>${esc(e.description || '')}</small></td><td><input type="number" min="0" value="${e.price}" data-f="price" style="width:110px;padding:6px 8px;border:1px solid var(--border);border-radius:8px"></td>
+                <td>${e.per === 'day' ? 'Mỗi ngày' : 'Mỗi đơn'}</td><td>${e.max_qty}</td><td><input type="checkbox" data-f="active" ${e.active ? 'checked' : ''} aria-label="Đang bán"></td><td><button class="btn-action btn-approve" data-save-extra="${e.id}">Lưu</button></td></tr>`).join('');
+            $('ruleBody').innerHTML = pricing.rules.map((r) => `<tr><td><strong>${esc(r.name)}</strong></td><td>${r.kind === 'weekend' ? 'Cuối tuần' : 'Theo ngày'}</td><td>+${r.percent}%</td><td>${r.kind === 'weekend' ? '—' : esc(r.starts_on) + ' → ' + esc(r.ends_on)}</td>
+                <td><input type="checkbox" data-rule-active="${r.id}" ${Number(r.active) ? 'checked' : ''} aria-label="Đang áp dụng"></td><td><button class="btn-action btn-delete" data-del-rule="${r.id}">Xóa</button></td></tr>`).join('') || '<tr><td colspan="6">Chưa có quy tắc nào.</td></tr>';
+        } catch (e) { $('extraBody').innerHTML = `<tr><td colspan="6">${esc(e.message)}</td></tr>`; }
+    }
+    $('extraBody').addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-save-extra]'); if (!b) return; const row = b.closest('tr');
+        try { await call('/car-extras/' + b.dataset.saveExtra, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({price: Number(row.querySelector('[data-f=price]').value), active: row.querySelector('[data-f=active]').checked})}); adminToast('Đã lưu tùy chọn.'); loadPricing(); }
+        catch (err) { adminToast(err.message); }
+    });
+    $('ruleBody').addEventListener('click', async (e) => {
+        const d = e.target.closest('[data-del-rule]'); if (d && await adminConfirm({title: 'Xóa quy tắc phụ thu?', message: 'Các đơn đã đặt giữ nguyên giá; chỉ ảnh hưởng báo giá mới.', confirmText: 'Xóa'})) { try { await call('/car-rules/' + d.dataset.delRule, {method: 'DELETE'}); loadPricing(); } catch (err) { adminToast(err.message); } }
+    });
+    $('ruleBody').addEventListener('change', async (e) => {
+        const c = e.target.closest('[data-rule-active]'); if (!c) return;
+        try { await call('/car-rules/' + c.dataset.ruleActive, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({active: c.checked})}); adminToast('Đã cập nhật.'); } catch (err) { adminToast(err.message); c.checked = !c.checked; }
+    });
+    $('addRule').onclick = () => { $('ruleForm').reset(); $('ruleErr').hidden = true; $('ruleDlg').showModal(); }; $('ruleCancel').onclick = () => $('ruleDlg').close();
+    $('ruleForm').addEventListener('submit', async (e) => {
+        e.preventDefault(); const f = Object.fromEntries(new FormData($('ruleForm'))); const body = {name: f.name, kind: f.kind, percent: Number(f.percent), starts_on: f.starts_on || null, ends_on: f.ends_on || null};
+        try { await call('/car-rules', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}); $('ruleDlg').close(); adminToast('Đã thêm quy tắc.'); loadPricing(); } catch (err) { $('ruleErr').textContent = err.message; $('ruleErr').hidden = false; }
+    });
+
+    // ---- Giấy tờ người thuê ----
+    let orderRows = [];
+    const DS = {pending: 'Chờ duyệt', approved: 'Đã duyệt', rejected: 'Bị từ chối'};
+    function drawDocs(o) {
+        $('docTitle').textContent = 'Giấy tờ đơn #' + o.id + ' · ' + o.contact_name;
+        $('docBody').innerHTML = (o.documents || []).length ? o.documents.map((d) => `<div class="car-doc" data-doc="${d.id}" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)"><div><strong>${esc(d.kind_label)}</strong> <span class="car-pill" data-s="${d.status === 'approved' ? 'confirmed' : d.status === 'rejected' ? 'cancelled' : 'pending'}">${esc(DS[d.status])}</span><br><small>${esc(d.original_name)}${d.note ? ' · ' + esc(d.note) : ''}</small></div>
+            <div class="car-actions"><button type="button" class="btn-action" data-view-doc>Xem</button><button type="button" class="btn-action btn-approve" data-doc-act="approve">Duyệt</button><button type="button" class="btn-action btn-delete" data-doc-act="reject">Từ chối</button></div></div>`).join('') : '<p>Khách chưa tải giấy tờ nào.</p>';
+        window.__docOrder = o;
+    }
+    $('docBody').addEventListener('click', async (e) => {
+        const row = e.target.closest('[data-doc]'); if (!row) return; const id = row.dataset.doc;
+        if (e.target.closest('[data-view-doc]')) { try { const r = await adminApi('/car-documents/' + id + '/file'); if (!r.ok) throw new Error('Không mở được tệp.'); window.open(URL.createObjectURL(await r.blob()), '_blank', 'noopener'); } catch (err) { adminToast(err.message); } return; }
+        const act = e.target.closest('[data-doc-act]')?.dataset.docAct; if (!act) return;
+        const note = act === 'reject' ? prompt('Lý do từ chối (khách sẽ thấy):', 'Ảnh mờ hoặc thiếu thông tin') : null; if (act === 'reject' && note === null) return;
+        try { const d = await call('/car-documents/' + id, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: act, note})}); window.__docOrder.documents = d.data; drawDocs(window.__docOrder); adminToast('Đã cập nhật giấy tờ.'); } catch (err) { adminToast(err.message); }
+    });
+    $('docClose').onclick = () => $('docDlg').close();
     loadFleet();
 })();
 </script>

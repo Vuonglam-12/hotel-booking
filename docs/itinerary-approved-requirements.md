@@ -654,3 +654,14 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 ## Rà soát logic ngày 15/12/2026 — Thuê xe và Lịch trình AI
 - Thuê xe: gửi lại cùng một yêu cầu đặt (bấm đúp, quay lại rồi gửi lại) dùng lại đơn đang giữ thay vì giữ thêm xe; hủy đơn **đã thanh toán** (khách hoặc admin) ghi cảnh báo `payment_issue` "cần hoàn tiền thủ công" để admin thấy; admin xác nhận tay cũng gửi thư + biên lai.
 - Lịch trình AI: không thấy lỗi mới ở phần đã sửa trong phiên này. Các bộ test itinerary cũ vẫn fail y hệt trước đó (lệch fixture so với thiết kế hiện tại, ví dụ kỳ vọng 503 khi AI trả sai nhưng hệ thống nay tự loại/bù và trả 201); chưa được viết lại.
+
+## Bổ sung đã chốt ngày 15/12/2026 — nâng cấp Thuê xe (+ thiết kế lại giao diện)
+- Migration `2026_12_15_000001`: `car_extra` (ghế trẻ em, bảo hiểm, giao xe tận nơi, WiFi), `car_price_rule` (cuối tuần +10%, Giáng sinh–Tết Dương +20%, Tết Nguyên đán 2027 +30%), `car_order_extra`, `car_order_document`, `car_review`, cột `car_order.surcharge_total/extras_total`. Cần `php artisan migrate`.
+- Giá: mỗi ngày thuê áp **một** quy tắc phụ thu có % cao nhất (không cộng dồn); tổng = giá ngày × số ngày + phụ thu + tài xế + tùy chọn thêm; payOS thu đúng tổng này (cọc vẫn trả trực tiếp khi nhận xe). Admin chỉnh ở tab "Giá & tùy chọn".
+- Kết quả tìm xe: lọc hộp số / nhiên liệu / giá, sắp xếp (giá, số chỗ, đánh giá), "chỉ xe còn trống", xe hết luôn xuống cuối kèm "Có xe từ ngày X" (trong 14 ngày) và "xem xe tương tự".
+- Trang chi tiết xe: chọn tùy chọn thêm, chi tiết giá (phụ thu + tùy chọn), bản đồ Leaflet/OpenStreetMap (toạ độ qua `/api/cars/geocode`, Geoapify hoặc trung tâm thành phố), đánh giá của khách. Leaflet 1.9.4 được đặt tại `public/vendor/leaflet`.
+- Tự lái: khách tải giấy phép lái xe/CCCD (JPG/PNG/WebP/PDF ≤ 5 MB, lưu riêng tư `storage/app/car-docs`, chỉ chủ đơn và admin xem), admin Duyệt/Từ chối trong trang Thuê xe → "Giấy tờ".
+- Đánh giá xe: chỉ sau khi đơn "hoàn tất", mỗi đơn một lần.
+- Thư nhắc: thêm nhắc trả xe trong ngày trả (theo tùy chọn "nhắc lịch" của khách).
+- Giao diện form tìm xe và danh sách xe được thiết kế lại (mẫu 2 + mẫu 1 người dùng đã xem).
+- **Chưa làm (cố ý):** quản lý từng xe vật lý/biển số/bảo dưỡng, và phụ phí giao xe theo km (cần đổi cấu trúc DB / lưu toạ độ điểm nhận).

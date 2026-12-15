@@ -33,3 +33,13 @@
 .cd .cd-bar h1{color:#fff}.cd .cd-bar p{color:#e6f0ff}
 .cd .cd-info ul{list-style:disc}
 .cd-price dl div dt{flex:1}
+.cd-extras{display:grid;gap:10px}
+.cd-extra{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border:1.5px solid #e2eaf7;border-radius:14px;transition:border-color .15s,background .15s}
+.cd-extra.is-on{border-color:#2563eb;background:#f4f8ff}
+.cd-extra b{display:block;font-size:14.5px}.cd-extra small{display:block;color:#64748b;font-size:12.5px;margin:2px 0}.cd-extra em{font-style:normal;color:#1d4ed8;font-size:13px;font-weight:700}
+.cd-step{display:flex;align-items:center;gap:6px;flex:none}.cd-step button{width:34px;height:34px;border-radius:50%;border:1.5px solid #c9dbf7;background:#fff;color:#1d4ed8;font-size:18px;line-height:1;cursor:pointer}
+.cd-step button:hover{background:#eaf2ff}.cd-step output{min-width:22px;text-align:center;font-weight:700}
+.cd-map{height:280px;border-radius:14px;overflow:hidden;z-index:0}
+.cd-rate{font-size:14px;font-weight:600;color:#b45309;margin-left:8px}
+.cd-review{padding:10px 0;border-top:1px solid #eef2f8}.cd-review:first-child{border-top:0}
+.cd-review b{color:#f59e0b;letter-spacing:1px}.cd-review b span{color:#d7dee9}.cd-review small{color:#64748b;margin-left:6px}.cd-review p{margin:4px 0 0;color:#475569;font-size:13.5px}
