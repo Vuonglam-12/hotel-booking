@@ -6,10 +6,6 @@
     const form = page.querySelector('[data-transport-form]');
     const field = name => form.elements.namedItem(name);
     const controls = [...form.querySelectorAll('input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]), select')].filter(control => !control.closest('[data-airport-panel]'));
-    const summary = page.querySelector('[data-summary]');
-    const placeholder = page.querySelector('[data-summary-placeholder]');
-    const result = page.querySelector('[data-summary-result]');
-    const details = page.querySelector('[data-summary-details]');
     const status = page.querySelector('[data-summary-status]');
     let datePicker = null;
 
@@ -51,11 +47,7 @@
     }
 
     function invalidateSummary() {
-        const hadResult = !result.hidden;
-        result.hidden = true;
-        placeholder.hidden = false;
-        details.replaceChildren();
-        if (hadResult) status.textContent = 'Thông tin đã thay đổi. Bấm Xem hành trình để cập nhật.';
+        if (status.textContent) status.textContent = '';
     }
 
     function validate() {

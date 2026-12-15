@@ -1,0 +1,71 @@
+/* Thuê xe — form tìm xe (thiết kế lại): thẻ có dải màu, khối ngày gọn, chip số chỗ. */
+.transport-cars .cf-workspace{display:block}
+.cf-card{padding:0!important;overflow:visible;border-radius:22px!important;box-shadow:0 14px 40px rgb(30 58 95 / 12%)!important;border:0!important}
+.cf-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 26px;border-radius:22px 22px 0 0;background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#fff}
+.cf-top h2{margin:0 0 2px;font-size:20px;color:#fff}.cf-top .transport-availability{margin:0;color:#dbeafe;font-size:13px}
+.cf-seg{margin:0!important;display:inline-flex!important;gap:0!important;padding:4px;border-radius:999px;background:rgb(255 255 255 / 18%)}
+.cf-seg span{min-height:38px!important;padding:8px 20px!important;border:0!important;color:#dbeafe!important;font-weight:600;background:transparent}
+.cf-seg input:checked + span{background:#fff!important;color:#1d4ed8!important;box-shadow:0 2px 8px rgb(0 0 0 / 18%)}
+.cf-body{padding:22px 26px 6px}
+.cf-row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:16px}
+.cf-same{margin:12px 0 4px!important}
+.cf-body [data-dropoff-field]{margin-top:8px}
+.cf-dates{position:relative;margin-top:14px;padding:14px;border-radius:16px;background:#f4f8ff}
+.cf-dates .transport-date-range{margin-top:0}
+.cf-dates .transport-field-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:0}
+.cf-dates .transport-field-error{font-size:12px}
+.cf-days{position:absolute;right:16px;top:-12px;padding:4px 14px;border-radius:999px;background:#2563eb;color:#fff;font-size:12px;font-weight:700;box-shadow:0 4px 12px rgb(37 99 235 / 35%)}
+.cf-seats{margin:16px 0 4px;padding:0;border:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cf-seats legend{float:left;margin:0 10px 0 0;padding:0;font-size:14px;color:#334a68;line-height:40px}
+.cf-seats label{position:relative;cursor:pointer}.cf-seats input{position:absolute;opacity:0;width:1px;height:1px}
+.cf-seats span{display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;border-radius:999px;border:1.5px solid #d7e3f6;background:#fff;font-size:14px;color:#475569}
+.cf-seats input:checked + span{border-color:#2563eb;background:#eaf2ff;color:#1d4ed8;font-weight:700}
+.cf-seats input:focus-visible + span{outline:2px solid #2563eb;outline-offset:2px}
+.cf-foot{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 26px 22px}
+.cf-foot p{margin:0;color:#64748b;font-size:12.5px;line-height:1.6}
+.cf-submit{min-width:190px;min-height:52px!important;font-size:16px!important;border-radius:14px!important;box-shadow:0 8px 20px rgb(37 99 235 / 30%)}
+.cf-perks{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cf-perks li{padding:16px 18px;border-radius:16px;background:#fff;border:1px solid #e2eaf7;display:flex;flex-direction:column;gap:4px}
+.cf-perks b{color:#1e3a5f;font-size:14.5px}.cf-perks span{color:#64748b;font-size:13px;line-height:1.55}
+@media(max-width:900px){.cf-dates .transport-field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-perks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.cf-row{grid-template-columns:1fr}.cf-top,.cf-body,.cf-foot{padding-left:16px;padding-right:16px}.cf-foot{flex-direction:column;align-items:stretch}.cf-perks{grid-template-columns:1fr}.cf-seg{width:100%}.cf-seg label{flex:1}.cf-seg span{width:100%;justify-content:center}}
+.cf-top .transport-availability{background:none!important;border:0!important;padding:0!important;margin:2px 0 0!important;color:#dbeafe!important}
+
+/* ---- Kết quả tìm xe ---- */
+.car-results{margin:34px 0 10px;scroll-margin-top:90px}
+.car-results-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.car-results h2{margin:0 0 4px;font-size:26px;color:#142b49}.car-results-head p{margin:0;color:#64748b;font-size:14px}
+.car-sort{display:flex;align-items:center;gap:8px;font-size:13px;color:#64748b}
+.car-sort select{min-height:40px;padding:6px 32px 6px 12px;border:1.5px solid #d7e3f6;border-radius:12px;background-color:#fff;font:inherit;color:#142b49}
+.car-filters{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:14px 16px;margin-bottom:16px;border-radius:16px;background:#fff;border:1px solid #e2eaf7}
+.car-chipset{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.car-chipset>span{font-size:12.5px;color:#64748b;margin-right:2px}
+.car-chipset button{min-height:34px;padding:4px 13px;border-radius:999px;border:1.5px solid #d7e3f6;background:#fff;font:inherit;font-size:13px;color:#475569;cursor:pointer}
+.car-chipset button[aria-pressed="true"]{border-color:#2563eb;background:#eaf2ff;color:#1d4ed8;font-weight:700}
+.car-avail-only{display:flex;align-items:center;gap:7px;font-size:13px;color:#475569;margin-left:auto;cursor:pointer}
+.car-list{display:flex;flex-direction:column;gap:16px}
+.car-loading,.car-empty{padding:22px;border:1px dashed #cbd8ee;border-radius:16px;color:#64748b;text-align:center;background:#fff}
+.car-card{display:grid;grid-template-columns:260px minmax(0,1fr) 230px;gap:22px;align-items:center;padding:16px;border-radius:22px;background:#fff;border:1px solid #e2eaf7;box-shadow:0 8px 28px rgb(30 58 95 / 8%);transition:box-shadow .2s,transform .2s}
+.car-card:hover{box-shadow:0 14px 36px rgb(30 58 95 / 15%);transform:translateY(-2px)}
+.car-card.is-out{opacity:.78;box-shadow:none}.car-card.is-out:hover{transform:none;box-shadow:none}
+.car-card.is-pulse{outline:3px solid #2563eb;outline-offset:3px}
+.car-art{position:relative;display:flex;align-items:center;justify-content:center;height:156px;border-radius:16px;background:linear-gradient(135deg,#eaf2ff,#c9dbf7);overflow:hidden}
+.car-art span{font-size:64px;line-height:1}.car-art img{width:100%;height:100%;object-fit:cover;display:block}
+.car-art em{position:absolute;left:10px;top:10px;font-style:normal;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:#fff;color:#1d4ed8;box-shadow:0 2px 6px rgb(0 0 0 / 10%)}
+.car-flag{position:absolute;right:10px;bottom:10px;padding:3px 10px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:11.5px;font-weight:700}.car-flag--out{background:#334155;color:#fff}
+.car-info h3{margin:0 0 4px;font-size:20px;color:#142b49;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.car-ev{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:#dcfce7;color:#166534}
+.car-rate{margin:0 0 6px;font-size:13px;color:#64748b}.car-rate span{color:#f59e0b;letter-spacing:1px}.car-rate b{color:#142b49}
+.car-specs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
+.car-specs li{padding:4px 11px;border-radius:999px;background:#f1f5fb;color:#334a68;font-size:13px}
+.car-specs li+li:before{content:none}
+.car-features{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.car-features span{padding:2px 9px;border-radius:8px;background:#fff;border:1px solid #e2eaf7;font-size:12px;color:#475569}
+.car-avail{margin:0;font-size:13px;color:#166534}.car-card.is-out .car-avail{color:#b91c1c}
+.car-alt{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0}
+.car-link{padding:0;border:0;background:none;color:#2563eb;font:inherit;font-size:13px;font-weight:600;text-decoration:underline;cursor:pointer}
+.car-price{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}
+.car-price small{color:#64748b;font-size:12px}.car-price strong{font-size:26px;color:#1e3a5f;line-height:1.15}
+.car-surcharge{color:#b45309!important}
+.car-price .transport-primary{margin-top:10px;width:100%;min-height:46px}
+.car-price .transport-primary:disabled{background:#cbd5e1;border-color:#cbd5e1;cursor:not-allowed}
+@media(max-width:900px){.car-card{grid-template-columns:200px minmax(0,1fr)}.car-price{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;text-align:left}.car-price .transport-primary{width:auto;margin:0;min-width:160px}}
+@media(max-width:600px){.car-card{grid-template-columns:1fr;padding:12px}.car-art{height:180px}.car-avail-only{margin-left:0}.car-price{align-items:flex-start}}

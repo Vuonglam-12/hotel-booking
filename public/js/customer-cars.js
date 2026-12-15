@@ -36,6 +36,18 @@
         pickTime.dispatchEvent(new Event('input', {bubbles: true})); pickTime.dispatchEvent(new Event('change', {bubbles: true}));
     })();
 
+    // Huy hiệu "N ngày" trên khối ngày: tính theo mỗi 24 giờ (làm tròn lên), giống cách tính giá ở server.
+    (() => {
+        const form = page.querySelector('form'), badge = $('car-days-badge');
+        if (!form || !badge) return;
+        const upd = () => {
+            const g = (n) => form.elements[n]?.value, a = g('pickup_date') && g('pickup_time') ? Date.parse(g('pickup_date') + 'T' + g('pickup_time')) : NaN, b = g('return_date') && g('return_time') ? Date.parse(g('return_date') + 'T' + g('return_time')) : NaN;
+            const ok = Number.isFinite(a) && Number.isFinite(b) && b > a;
+            badge.hidden = !ok; if (ok) badge.textContent = Math.max(1, Math.ceil((b - a) / 864e5)) + ' ngày thuê';
+        };
+        form.addEventListener('input', upd); form.addEventListener('change', upd); setTimeout(upd, 300);
+    })();
+
     // ---- Danh sách thành phố có xe -----------------------------------------------------------------------------------------
     const select = $('car-location');
     api('/cars/meta').then((m) => {
@@ -91,22 +103,58 @@
             render();
         } catch (e) { $('car-list').innerHTML = ''; $('car-empty').hidden = false; $('car-empty').textContent = e.message; }
     });
+    const filters = {transmission: '', fuel: '', price: ''};
     $('car-sort')?.addEventListener('change', render);
+    $('car-only-free')?.addEventListener('change', render);
+    $('car-filters')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-v]'); if (!btn) return;
+        const set = btn.closest('[data-filter]'); filters[set.dataset.filter] = btn.dataset.v;
+        set.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+        render();
+    });
+    const stars = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+    const SORTS = {
+        price: (a, b) => a.quote.total_price - b.quote.total_price, price_desc: (a, b) => b.quote.total_price - a.quote.total_price,
+        seats: (a, b) => b.seats - a.seats || a.quote.total_price - b.quote.total_price, rating: (a, b) => (b.rating_avg || 0) - (a.rating_avg || 0) || a.quote.total_price - b.quote.total_price,
+    };
 
     function render() {
-        const list = [...results].sort($('car-sort').value === 'seats' ? (a, b) => b.seats - a.seats || a.quote.total_price - b.quote.total_price : (a, b) => a.quote.total_price - b.quote.total_price);
+        const only = $('car-only-free')?.checked;
+        const list = results.filter((v) => (!filters.transmission || v.transmission === filters.transmission) && (!filters.fuel || v.fuel === filters.fuel)
+            && (!filters.price || v.price_per_day <= Number(filters.price)) && (!only || v.available > 0)).sort((a, b) => (b.available > 0) - (a.available > 0) || (SORTS[$('car-sort').value] || SORTS.price)(a, b));   // xe hết chỗ luôn xuống cuối
         $('car-empty').hidden = !!list.length;
-        if (!list.length) $('car-empty').textContent = 'Chưa có xe phù hợp ở thành phố này với lựa chọn của bạn. Hãy thử bỏ lọc số chỗ hoặc chọn thành phố khác.';
-        $('car-list').innerHTML = list.map((v) => `<article class="car-card${v.available < 1 ? ' is-out' : ''}">
-            <div class="car-art${v.image_url ? ' has-photo' : ''}">${v.image_url ? `<img src="${esc(v.image_url)}" alt="${esc(v.name)}" loading="lazy">` : `<span aria-hidden="true">${ICONS[v.category] || '🚗'}</span>`}<em>${esc(v.category_label)}</em></div>
-            <div class="car-info"><h3>${esc(v.name)}</h3>
+        if (!list.length) $('car-empty').textContent = results.length ? 'Không có xe khớp bộ lọc. Hãy bỏ bớt bộ lọc để xem thêm xe.' : 'Chưa có xe phù hợp ở thành phố này với lựa chọn của bạn. Hãy thử bỏ lọc số chỗ hoặc chọn thành phố khác.';
+        const free = results.filter((v) => v.available > 0);
+        $('car-list').innerHTML = list.map((v) => {
+            const q = v.quote, out = v.available < 1;
+            const similar = out ? free.filter((x) => x.seats >= v.seats - 1 && x.category === v.category).sort((a, b) => a.quote.total_price - b.quote.total_price)[0] || free.sort((a, b) => a.quote.total_price - b.quote.total_price)[0] : null;
+            return `<article class="car-card${out ? ' is-out' : ''}" data-car="${v.id}">
+            <div class="car-art${v.image_url ? ' has-photo' : ''}">${v.image_url ? `<img src="${esc(v.image_url)}" alt="${esc(v.name)}" loading="lazy">` : `<span aria-hidden="true">${ICONS[v.category] || '🚗'}</span>`}<em>${esc(v.category_label)}</em>${out ? '<b class="car-flag car-flag--out">Hết xe</b>' : (v.available <= 2 ? `<b class="car-flag">Còn ${v.available} xe</b>` : '')}</div>
+            <div class="car-info"><h3>${esc(v.name)}${v.fuel === 'electric' ? ' <span class="car-ev">Xe điện</span>' : ''}</h3>
+                ${v.rating_count ? `<p class="car-rate"><span aria-hidden="true">${stars(v.rating_avg)}</span> <b>${v.rating_avg}</b> · ${v.rating_count} đánh giá</p>` : ''}
                 <ul class="car-specs"><li>${v.seats} chỗ</li><li>${v.luggage} vali</li><li>${GEARS[v.transmission] || ''}</li><li>${FUELS[v.fuel] || ''}</li></ul>
                 ${v.features.length ? `<p class="car-features">${v.features.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}
-                <p class="car-avail">${v.available < 1 ? 'Đã hết xe trong thời gian này' : (v.available <= 2 ? `Chỉ còn ${v.available} xe` : 'Còn xe')}${v.quote.deposit ? ` · Cọc khi nhận xe ${money(v.quote.deposit)}` : ''}</p></div>
-            <div class="car-price"><small>${money(v.price_per_day)}/ngày${v.quote.driver_fee ? ' + tài xế' : ''}</small><strong>${money(v.quote.total_price)}</strong><small>${v.quote.days} ngày thuê</small>
-                <button type="button" class="transport-primary" data-book="${v.id}" ${v.available < 1 ? 'disabled' : ''}>${v.available < 1 ? 'Hết xe' : 'Chọn xe'}</button></div></article>`).join('');
+                <p class="car-avail">${out ? 'Đã hết xe trong thời gian này' : 'Còn xe trong thời gian bạn chọn'}${q.deposit ? ` · Cọc khi nhận xe ${money(q.deposit)}` : ''}</p>
+                ${out ? `<p class="car-alt">${v.next_free_pickup ? `<button type="button" class="car-link" data-shift="${esc(v.next_free_pickup)}">Có xe từ ${esc(dmy(v.next_free_pickup))}</button>` : ''}${similar ? `<button type="button" class="car-link" data-goto="${similar.id}">Xem xe tương tự: ${esc(similar.name)}</button>` : ''}</p>` : ''}
+            </div>
+            <div class="car-price"><small>${money(v.price_per_day)}/ngày${q.driver_fee ? ' + tài xế' : ''} × ${q.days} ngày</small><strong>${money(q.total_price)}</strong>${q.surcharge ? `<small class="car-surcharge">Gồm phụ thu cuối tuần/lễ ${money(q.surcharge)}</small>` : '<small>Chưa gồm tùy chọn thêm</small>'}
+                <button type="button" class="transport-primary" data-book="${v.id}" ${out ? 'disabled' : ''}>${out ? 'Hết xe' : 'Chọn xe'}</button></div></article>`;
+        }).join('');
     }
-    $('car-list').addEventListener('click', (e) => { const b = e.target.closest('[data-book]'); if (b) openBooking(results.find((v) => String(v.id) === b.dataset.book)); });
+    $('car-list').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-book]'); if (b) { openBooking(results.find((v) => String(v.id) === b.dataset.book)); return; }
+        const shift = e.target.closest('[data-shift]'); if (shift) { shiftTo(shift.dataset.shift); return; }
+        const go = e.target.closest('[data-goto]'); if (go) { const n = document.querySelector(`[data-car="${go.dataset.goto}"]`); n?.scrollIntoView({behavior: 'smooth', block: 'center'}); n?.classList.add('is-pulse'); setTimeout(() => n?.classList.remove('is-pulse'), 1600); }
+    });
+    // "Có xe từ ngày X": dời cả khoảng thuê theo ngày nhận mới (giữ nguyên độ dài) rồi tìm lại.
+    function shiftTo(pickupAt) {
+        const form = document.querySelector('[data-transport-form]');
+        const [newPick] = pickupAt.split(' '), oldPick = last.query.pickup_at.split(' ')[0], diff = Math.round((Date.parse(newPick) - Date.parse(oldPick)) / 864e5);
+        const add = (d) => new Date(Date.parse(d) + diff * 864e5).toISOString().slice(0, 10);
+        const set = (n, v) => { const el = form.elements[n]; if (el) { el.value = v; el.dispatchEvent(new Event('input', {bubbles: true})); } };
+        set('pickup_date', newPick); set('return_date', add(last.query.dropoff_at.split(' ')[0]));
+        page.dispatchEvent(new CustomEvent('angel:car-search', {detail: Object.fromEntries(new FormData(form))}));
+    }
 
     // ---- Chọn xe: sang trang chi tiết xe, rồi trang thanh toán độc lập (bước 1 Thông tin → bước 2 Thanh toán) ----------------------------------------------
     function openBooking(v) {

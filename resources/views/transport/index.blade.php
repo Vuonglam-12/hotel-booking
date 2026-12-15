@@ -12,6 +12,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/customer-transport.css') }}?v={{ filemtime(public_path('css/customer-transport.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/car-search.css') }}?v={{ filemtime(public_path('css/car-search.css')) }}">
 @endpush
 
 @section('content')
@@ -36,38 +37,56 @@
             </div>
         </section>
 
-        <div class="transport-workspace" id="transport-planner">
-            <section class="transport-planner" aria-labelledby="transport-form-title">
-                <div class="transport-section-heading"><span class="transport-heading-icon">@include('partials.layout.service-icon', ['serviceIcon' => $transportIcon])</span><div><h2 id="transport-form-title">Chuyến đi của bạn bắt đầu ở đâu?</h2><p>Chọn thông tin để xem trước hành trình.</p></div></div>
-                <p class="transport-availability" id="transport-availability">Chọn thành phố, thời gian và hình thức thuê để xem xe còn trống và báo giá theo ngày. Thanh toán bằng QR chuyển khoản.</p>
-                <noscript><p class="transport-availability">Bật JavaScript để chọn thông tin và xem trước hành trình.</p></noscript>
+        <div class="transport-workspace cf-workspace" id="transport-planner">
+            <section class="transport-planner cf-card" aria-labelledby="transport-form-title">
                 <form data-transport-form aria-describedby="transport-availability" novalidate hidden>
-                    <fieldset class="transport-options">
-                        <legend class="sr-only">Hình thức thuê xe</legend>
-                        <label><input type="radio" name="journey_type" value="self-drive" checked><span>Tự lái</span></label>
-                        <label><input type="radio" name="journey_type" value="with-driver"><span>Có tài xế</span></label>
-                    </fieldset>
+                    <div class="cf-top">
+                        <div><h2 id="transport-form-title">Chuyến đi của bạn bắt đầu ở đâu?</h2>
+                            <p class="transport-availability" id="transport-availability">Chọn thành phố, thời gian và hình thức thuê để xem xe còn trống và báo giá theo ngày.</p></div>
+                        <fieldset class="transport-options cf-seg">
+                            <legend class="sr-only">Hình thức thuê xe</legend>
+                            <label><input type="radio" name="journey_type" value="self-drive" checked><span>Tự lái</span></label>
+                            <label><input type="radio" name="journey_type" value="with-driver"><span>Có tài xế</span></label>
+                        </fieldset>
+                    </div>
+                    <noscript><p class="transport-availability">Bật JavaScript để chọn thông tin và tìm xe.</p></noscript>
+                    <div class="cf-body">
+                        <div class="cf-row">
+
 
                         <div class="transport-field"><label for="car-location">Thành phố nhận xe</label><select id="car-location" name="location_id" required data-required="Chọn thành phố nhận xe." aria-describedby="car-location-error"><option value="">Đang tải…</option></select><span class="transport-field-error" id="car-location-error" hidden></span></div>
+
                         <div class="transport-field"><label for="car-pickup">Địa điểm nhận xe</label><input id="car-pickup" name="pickup" type="text" maxlength="160" autocomplete="off" placeholder="Sân bay, khách sạn hoặc địa chỉ (bỏ trống = trung tâm thành phố)" aria-describedby="car-pickup-error car-pickup-hint" data-place-suggest><span class="transport-field-hint" id="car-pickup-hint">Gõ để xem gợi ý địa điểm trong thành phố đã chọn.</span><span class="transport-field-error" id="car-pickup-error" hidden></span></div>
-                        <label class="transport-checkbox"><input type="checkbox" name="same_location" checked><span>Trả xe tại địa điểm nhận</span></label>
+                        </div>
+                        <label class="transport-checkbox cf-same"><input type="checkbox" name="same_location" checked><span>Trả xe tại địa điểm nhận</span></label>
+
                         <div class="transport-field" data-dropoff-field hidden><label for="car-dropoff">Địa điểm trả xe</label><input id="car-dropoff" name="dropoff" type="text" maxlength="160" placeholder="Sân bay, khách sạn hoặc địa chỉ trả xe" autocomplete="off" data-place-suggest required disabled data-required="Nhập địa điểm muốn trả xe." aria-describedby="car-dropoff-error"><span class="transport-field-error" id="car-dropoff-error" hidden></span></div>
-                        @include('transport.date-picker')
-                        <div class="transport-field"><label for="car-seats">Số chỗ mong muốn</label><select id="car-seats" name="seats"><option value="">Tất cả</option><option value="4">Từ 4–5 chỗ</option><option value="7">Từ 7 chỗ</option><option value="16">16 chỗ</option></select><span class="transport-field-hint">Hiện các xe có từ số chỗ bạn chọn.</span></div>
-                    <div class="transport-form-actions"><p>Giá tính theo ngày (mỗi 24 giờ).<br>Xe được giữ cho bạn 15 phút sau khi đặt.</p><button type="submit" class="transport-primary">Tìm xe</button></div>
+                        <div class="cf-dates">
+                            @include('transport.date-picker')
+                            <span class="cf-days" id="car-days-badge" aria-live="polite" hidden></span>
+                        </div>
+                        <fieldset class="cf-seats">
+                            <legend>Số chỗ mong muốn</legend>
+                            <label><input type="radio" name="seats" value="" checked><span>Tất cả</span></label>
+                            <label><input type="radio" name="seats" value="4"><span>4–5 chỗ</span></label>
+                            <label><input type="radio" name="seats" value="7"><span>7 chỗ</span></label>
+                            <label><input type="radio" name="seats" value="16"><span>16 chỗ</span></label>
+                        </fieldset>
+                    </div>
+                    <div class="cf-foot">
+                        <p>Giá tính theo ngày (mỗi 24 giờ) · Xe được giữ 15 phút sau khi đặt · Thanh toán bằng QR</p>
+                        <button type="submit" class="transport-primary cf-submit">Tìm xe trống</button>
+                    </div>
+                    <p class="sr-only" role="status" data-summary-status></p>
                 </form>
             </section>
 
-            <aside class="transport-sidebar" aria-label="Thông tin hành trình">
-                <section class="transport-summary" data-summary tabindex="-1" aria-labelledby="transport-summary-title">
-                    <span class="transport-summary-icon">@include('partials.layout.service-icon', ['serviceIcon' => 'route'])</span>
-                    <h2 id="transport-summary-title">Hành trình của bạn</h2>
-                    <p data-summary-placeholder>Điền thông tin bên cạnh để xem lại chuyến đi bạn đang chuẩn bị.</p>
-                    <div data-summary-result hidden><p class="transport-summary-caption">Thông tin dự kiến</p><dl data-summary-details></dl><p class="transport-summary-note">Chưa phải xác nhận đặt xe. Giá và tình trạng xe hiển thị ở danh sách kết quả.</p></div>
-                    <p class="sr-only" role="status" data-summary-status></p>
-                </section>
-                <div class="transport-side-note"><h3>Chuẩn bị theo cách của bạn</h3><p>Chọn thời gian, điểm nhận xe và số chỗ phù hợp với nhóm của bạn.</p></div>
-            </aside>
+            <ul class="cf-perks" aria-label="Vì sao thuê xe cùng Angel">
+                <li><b>Giá rõ ràng</b><span>Báo giá theo ngày, phụ thu cuối tuần/lễ hiển thị trước khi đặt.</span></li>
+                <li><b>Giữ xe ngay</b><span>Xe được giữ 15 phút để bạn thanh toán bằng QR, không phải chờ duyệt.</span></li>
+                <li><b>Tùy chọn linh hoạt</b><span>Thêm ghế trẻ em, bảo hiểm, giao xe tận nơi chỉ vài cú chạm.</span></li>
+                <li><b>Hỗ trợ trước giờ nhận</b><span>Thư nhắc lịch và biên lai PDF gửi thẳng vào email của bạn.</span></li>
+            </ul>
         </div>
 
         @include('transport.car-results')
