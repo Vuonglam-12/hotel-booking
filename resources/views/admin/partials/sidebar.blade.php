@@ -10,7 +10,6 @@
             ['label' => 'Khách hàng', 'route' => 'admin.customers', 'icon' => 'users-round'],
             ['label' => 'Đánh giá', 'route' => 'admin.reviews', 'icon' => 'star', 'badge' => 'js-review-badge'],
             ['label' => 'Đặt phòng', 'route' => 'admin.bookings', 'icon' => 'calendar-days', 'badge' => 'js-booking-badge'],
-            ['label' => 'Chuyến bay', 'route' => 'admin.flights', 'icon' => 'calendar-days'],
             ['label' => 'Thuê xe', 'route' => 'admin.cars', 'icon' => 'calendar-days'],
         ]],
         ['label' => 'Marketing', 'items' => [

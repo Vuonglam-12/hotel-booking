@@ -14,7 +14,6 @@ use App\Http\Controllers\AuthAdminController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\NotificationController;
 
-require __DIR__.'/flights-api.php';
 
 // ==========================================
 // PUBLIC — không cần đăng nhập

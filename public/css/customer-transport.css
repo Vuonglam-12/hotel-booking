@@ -73,7 +73,6 @@
 .transport-date-picker .hv-calendar-selection { margin-top: 20px; }
 .transport-date-picker .hv-calendar-selection button { padding: 10px 12px; }
 .transport-date-picker .hv-calendar-selection strong { font-size: 14px; }
-.transport-date-picker[data-one-way="true"] .hv-calendar-selection { grid-template-columns: minmax(0, 1fr); }
 .transport-date-picker .hv-picker-actions { margin-top: 20px; }
 .transport-calendar-error { margin-top: 12px; color: #b91c1c; font-size: 14px; line-height: 1.6; }
 .transport-swap { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-top: 35px; border: 1px solid var(--hv-border); border-radius: 50%; background: #fff; color: var(--transport-accent); }

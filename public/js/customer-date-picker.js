@@ -2,7 +2,7 @@
     'use strict';
 
     // Reuse the hotel search calendar's month grid, range markers and picker controls.
-    window.createAngelTransportDatePicker = ({ page, start, end, isFlight, beforeOpen }) => {
+    window.createAngelTransportDatePicker = ({ page, start, end, beforeOpen }) => {
         const host = page.querySelector('[data-transport-date-range]');
         const panel = host.querySelector('.transport-date-picker');
         const months = host.querySelector('[data-transport-calendar-months]');
@@ -15,7 +15,6 @@
         const monthStart = date => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1));
         const shiftMonth = (date, amount) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + amount, 1));
         const format = value => value ? value.split('-').reverse().join('/') : 'Chọn ngày';
-        const oneWay = () => isFlight && end.disabled;
         const minimum = () => inputs[boundary].min || start.min;
         const monthCount = () => host.getBoundingClientRect().width >= 600 ? 2 : 1;
         let boundary = 'start';
@@ -24,20 +23,15 @@
         let changingDates = false;
 
         function syncLabels() {
-            if (oneWay()) boundary = 'start';
-            host.querySelector('[data-transport-calendar-title]').textContent = isFlight
-                ? (oneWay() ? 'Chọn ngày khởi hành' : 'Chọn ngày đi và về') : 'Chọn ngày nhận và trả xe';
-            host.querySelector('[data-transport-calendar-hint]').textContent = oneWay() ? 'Chọn ngày khởi hành cho chuyến một chiều.'
-                : boundary === 'start' ? (isFlight ? 'Chọn ngày đi, sau đó chọn ngày về.' : 'Chọn ngày nhận xe, sau đó chọn ngày trả xe.')
-                : (isFlight ? 'Chọn ngày về theo giờ sân bay. Chiều về phải khởi hành sau khi chiều đi hạ cánh.' : 'Chọn ngày trả xe cùng ngày hoặc sau ngày nhận xe.');
-            panel.dataset.oneWay = String(oneWay());
+            host.querySelector('[data-transport-calendar-title]').textContent = 'Chọn ngày nhận và trả xe';
+            host.querySelector('[data-transport-calendar-hint]').textContent = boundary === 'start' ? 'Chọn ngày nhận xe, sau đó chọn ngày trả xe.'
+                : 'Chọn ngày trả xe cùng ngày hoặc sau ngày nhận xe.';
             panel.dataset.months = String(monthCount());
             toggles.end.disabled = end.disabled;
             Object.entries(inputs).forEach(([name, input]) => {
                 host.querySelector(`[data-transport-date-label="${name}"]`).textContent = format(input.value);
                 host.querySelector(`[data-transport-calendar-value="${name}"]`).textContent = format(input.value);
                 const selection = host.querySelector(`[data-transport-calendar-boundary="${name}"]`);
-                selection.hidden = name === 'end' && oneWay();
                 selection.setAttribute('aria-pressed', String(name === boundary));
                 toggles[name].setAttribute('aria-expanded', String(!panel.hidden && name === boundary));
             });
@@ -78,12 +72,12 @@
                     button.disabled = value < minimum();
                     button.setAttribute('aria-label', new Intl.DateTimeFormat('vi-VN', { dateStyle: 'full', timeZone: 'UTC' }).format(parse(value)));
                     const selectedStart = value === start.value;
-                    const selectedEnd = !oneWay() && value === end.value;
+                    const selectedEnd = value === end.value;
                     button.setAttribute('aria-pressed', String(selectedStart || selectedEnd));
                     if (value === start.min) button.setAttribute('aria-current', 'date');
                     button.classList.toggle('is-start', selectedStart);
                     button.classList.toggle('is-end', selectedEnd);
-                    button.classList.toggle('is-in-range', Boolean(!oneWay() && start.value && end.value && value > start.value && value < end.value));
+                    button.classList.toggle('is-in-range', Boolean(start.value && end.value && value > start.value && value < end.value));
                     days.append(button);
                 }
                 section.append(days);
@@ -141,8 +135,8 @@
             const previous = { start: start.value, end: end.value };
             if (boundary === 'start' || !start.value) {
                 start.value = value;
-                if (!isFlight && end.value && end.value < value) end.value = '';
-                boundary = oneWay() ? 'start' : 'end';
+                if (end.value && end.value < value) end.value = '';
+                boundary = 'end';
             } else {
                 end.value = value;
                 boundary = 'start';
@@ -187,7 +181,7 @@
             boundary = invalid[0];
             const input = invalid[1];
             error.textContent = !input.value ? input.dataset.required : (boundary === 'end'
-                ? (isFlight ? 'Ngày về cần cùng ngày hoặc sau ngày đi.' : 'Ngày trả xe cần cùng ngày hoặc sau ngày nhận xe.')
+                ? 'Ngày trả xe cần cùng ngày hoặc sau ngày nhận xe.'
                 : 'Chọn ngày từ hôm nay trở đi.');
             error.hidden = false;
             visibleMonth = monthStart(parse(minimum()));

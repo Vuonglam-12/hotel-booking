@@ -30,7 +30,6 @@
 
     <div class="hv-header-experiences" id="header-experiences" role="group" aria-label="Dịch vụ du lịch">
         <a href="{{ route('home') }}" class="nav-link" @if(request()->routeIs('home', 'hotel.detail', 'booking')) aria-current="page" @endif>@include('partials.layout.service-icon', ['serviceIcon' => 'hotel']) Khách sạn</a>
-        <a href="{{ route('flights.index') }}" class="nav-link" @if(request()->routeIs('flights.*')) aria-current="page" @endif>@include('partials.layout.service-icon', ['serviceIcon' => 'plane']) Chuyến bay</a>
         <a href="{{ route('car-rentals.index') }}" class="nav-link" @if(request()->routeIs('car-rentals.*')) aria-current="page" @endif>@include('partials.layout.service-icon', ['serviceIcon' => 'car']) Thuê xe</a>
         <a href="{{ route('offers.index') }}" class="nav-link" @if(request()->routeIs('offers.*')) aria-current="page" @endif>@include('partials.layout.service-icon', ['serviceIcon' => 'tag']) Ưu đãi</a>
         <div class="nav-dropdown">
@@ -55,7 +54,6 @@
     <div id="mobile-menu">
         <div class="lang-switch-menu">@include('partials.language-switch')</div>
         <a href="{{ route('home') }}" class="mobile-nav-link">Khách sạn</a>
-        <a href="{{ route('flights.index') }}" class="mobile-nav-link" @if(request()->routeIs('flights.*')) aria-current="page" @endif>Chuyến bay</a>
         <a href="{{ route('car-rentals.index') }}" class="mobile-nav-link" @if(request()->routeIs('car-rentals.*')) aria-current="page" @endif>Thuê xe <span class="hv-nav-coming">Sắp ra mắt</span></a>
         <a href="{{ route('offers.index') }}" class="mobile-nav-link" @if(request()->routeIs('offers.*')) aria-current="page" @endif>Ưu đãi</a>
         <div class="hv-mobile-experience-row">

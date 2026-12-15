@@ -1,6 +1,0 @@
-{
-  "synthetic_only": true,
-  "checks": [],
-  "errors": [],
-  "failure": "spawn EPERM"
-}

@@ -643,3 +643,10 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - `AngelSheet` (`public/js/angel-sheet.js`, `public/css/angel-sheet.css`): bảng xác nhận trượt từ dưới lên, thiết kế riêng của Angel (biểu tượng + tiêu đề + ghi chú + 2 nút: nút xanh "ở lại/giữ", nút viền "thực hiện"). Dùng cho: hủy đơn thuê xe, thoát trang thanh toán xe/đặt phòng khi còn đang giữ chỗ, hủy giữ chỗ vé máy bay. Hộp xác nhận trong khu vực tài khoản (`#confirmModal`) cũng đổi sang kiểu trượt từ dưới lên bằng CSS.
 - Luồng thuê xe: Tìm xe → **Chọn xe** → trang chi tiết `/car-rentals/vehicle` (ảnh, thông số, thời gian + địa điểm có link bản đồ, "Thông tin quan trọng", chi tiết giá) → Tiếp tục → thanh toán 2 bước.
 - Đang chờ người dùng chọn mẫu: form tìm xe (3 mẫu) và danh sách xe (3 mẫu).
+
+## Quyết định ngày 15/12/2026 — BỎ HẲN tính năng Chuyến bay
+- Lý do: không có API chuyến bay của bên thứ ba nên dữ liệu chỉ là demo. Người dùng chọn **xóa hẳn code** (không chỉ ẩn).
+- Đã xóa: trang khách `/flights` + đặt/thanh toán vé, `/admin/flights`, `routes/flights-api.php`, `app/Services/Flights`, 2 controller, 3 lệnh `flights:*`, lịch Scheduler, cấu hình `config/flights.php`, CSS/JS/ảnh hãng bay, 2 migration tạo module (`2026_11_24_*`), tool/test/tài liệu dữ liệu chuyến bay, mục menu/footer/sidebar admin và bản dịch tiếng Anh liên quan.
+- **Không đụng vào DB**: các bảng `flight_*` đã tạo vẫn còn nguyên dữ liệu (chỉ không còn code dùng). Muốn dọn thì tự `DROP TABLE` sau khi sao lưu.
+- Trang `/my-orders` nay là "Đơn thuê xe của tôi" (`user/car-orders.blade.php`, `public/css/car-orders.css`); `transport/index` và các picker ngày chỉ còn phục vụ Thuê xe.
+- Các đoạn mô tả Chuyến bay ở phần trên của tài liệu này là lịch sử, **không còn hiệu lực**.

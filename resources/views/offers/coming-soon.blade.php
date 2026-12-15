@@ -27,15 +27,10 @@
         <section class="offers-explore" aria-labelledby="offers-explore-title">
             <h2 id="offers-explore-title">Tiếp tục chuẩn bị chuyến đi</h2>
             <div class="offers-explore-grid">
-                <a href="{{ route('flights.index') }}" class="offers-explore-card">
-                    <span class="offers-explore-icon">@include('partials.layout.service-icon', ['serviceIcon' => 'plane'])</span>
-                    <div><h3>Chuyến bay</h3><p>Tìm chuyến bay và đặt vé cùng Angel.</p></div>
-                    <span class="offers-service-status">Đặt vé</span>
-                </a>
                 <a href="{{ route('car-rentals.index') }}" class="offers-explore-card">
                     <span class="offers-explore-icon">@include('partials.layout.service-icon', ['serviceIcon' => 'car'])</span>
-                    <div><h3>Thuê xe</h3><p>Chọn điểm nhận xe và thời gian.</p></div>
-                    <span class="offers-service-status">Sắp ra mắt</span>
+                    <div><h3>Thuê xe</h3><p>Xem xe còn trống và thanh toán bằng QR.</p></div>
+                    <span class="offers-service-status">Đặt xe</span>
                 </a>
             </div>
         </section>
