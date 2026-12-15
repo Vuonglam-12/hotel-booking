@@ -2,7 +2,7 @@
 @section('title', 'Dashboard')
 
 @push('styles')
-<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script src="{{ asset('vendor/apexcharts/apexcharts.min.js') }}"></script>
 <style>
     .dashboard-page { max-width: 1440px; margin-inline: auto; }
     .dashboard-page p, .dashboard-page h1, .dashboard-page h2 { margin: 0; }
