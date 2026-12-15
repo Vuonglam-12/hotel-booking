@@ -71,22 +71,22 @@
         </div>
         <table>
           <tr><td>Số lượng</td><td>{{ $br->quantity }} phòng × {{ $br->nights }} đêm</td></tr>
-          <tr><td>Đơn giá</td><td>{{ number_format($br->price_at_booking, 0, '.', ',') }} VND / đêm</td></tr>
+          <tr><td>Đơn giá</td><td>{{ number_format($br->price_at_booking, 0, ',', '.') }} VND / đêm</td></tr>
           <tr>
             <td>Thành tiền</td>
-            <td><strong>{{ number_format($br->price_at_booking * $br->nights * $br->quantity, 0, '.', ',') }} VND</strong></td>
+            <td><strong>{{ number_format($br->price_at_booking * $br->nights * $br->quantity, 0, ',', '.') }} VND</strong></td>
           </tr>
         </table>
       </div>
       @endforeach
 
       @if($booking->invoice && $booking->invoice->discount > 0)
-      <p class="note">Đã giảm {{ number_format($booking->invoice->discount, 0, '.', ',') }} VND bằng mã giảm giá.</p>
+      <p class="note">Đã giảm {{ number_format($booking->invoice->discount, 0, ',', '.') }} VND bằng mã giảm giá.</p>
       @endif
 
       <div class="total">
         <div class="label">Tổng thanh toán</div>
-        <div class="amount">{{ number_format($booking->total_price, 0, '.', ',') }} VND</div>
+        <div class="amount">{{ number_format($booking->total_price, 0, ',', '.') }} VND</div>
       </div>
 
       <p class="note">
