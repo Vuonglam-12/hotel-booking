@@ -15,6 +15,7 @@ class CarRentalService
     public const HOLD_MINUTES = 15;
     public const MAX_DAYS = 30;
     public const MAX_PENDING = 3;
+    public const REFUND_NOTE = 'Đơn đã thanh toán nhưng bị hủy: cần hoàn tiền thủ công cho khách.';
     public const CATEGORIES = ['economy' => 'Phổ thông', 'sedan' => 'Sedan', 'suv' => 'SUV', 'mpv' => 'MPV (gia đình)', 'van' => 'Xe 16 chỗ'];
 
     public function ready(): bool { return Schema::hasTable('car_vehicle') && Schema::hasTable('car_order'); }
@@ -118,6 +119,15 @@ class CarRentalService
             if (!$vehicle) $this->fail('Mẫu xe này không còn cho thuê.', 404, 'vehicle_id');
             $pending = DB::table('car_order')->where('customer_id', $customer->id)->where('status', 'pending')->where('expires_at', '>', self::now()->format('Y-m-d H:i:s'))->count();
             if ($pending >= self::MAX_PENDING) $this->fail('Bạn đang giữ '.self::MAX_PENDING.' đơn thuê xe chờ thanh toán. Hãy hoàn tất hoặc hủy bớt rồi đặt tiếp.', 409);
+            // Bấm đúp / quay lại rồi gửi lại: dùng lại đơn đang giữ y hệt thay vì giữ thêm một xe nữa.
+            $same = DB::table('car_order')->where('customer_id', $customer->id)->where('vehicle_id', $vehicle->id)->where('status', 'pending')
+                ->where('expires_at', '>', self::now()->format('Y-m-d H:i:s'))->where('journey_type', $d['journey_type'])
+                ->where('pickup_at', $from->format('Y-m-d H:i:s'))->where('dropoff_at', $to->format('Y-m-d H:i:s'))->orderByDesc('id')->first();
+            if ($same) {
+                DB::table('car_order')->where('id', $same->id)->update(['pickup_location' => trim($d['pickup_location']), 'dropoff_location' => trim($d['dropoff_location'] ?? '') ?: trim($d['pickup_location']),
+                    'contact_name' => trim($d['contact_name']), 'contact_phone' => trim($d['contact_phone']), 'contact_email' => $d['contact_email'] ?? null, 'note' => $d['note'] ?? null]);
+                return $this->order((int) $same->id, $customer->id);
+            }
             if ($this->free($vehicle, $from, $to) < 1) $this->fail('Rất tiếc, xe này đã được đặt hết trong thời gian bạn chọn. Hãy đổi giờ hoặc chọn xe khác.', 409, 'vehicle_id');
             $q = $this->quote($vehicle, $from, $to, $d['journey_type']);
             $id = DB::table('car_order')->insertGetId([
@@ -213,7 +223,7 @@ class CarRentalService
             abort_unless($o, 404);
             if (!in_array($o->status, ['pending', 'confirmed'], true)) $this->fail('Đơn này không thể hủy ở trạng thái hiện tại.', 409);
             if ($o->status === 'confirmed' && CarbonImmutable::parse($o->pickup_at, self::TZ)->lte(self::now())) $this->fail('Xe đã đến giờ nhận, không thể hủy trên website. Vui lòng liên hệ Angel.', 409);
-            DB::table('car_order')->where('id', $id)->update(['status' => 'cancelled']);
+            DB::table('car_order')->where('id', $id)->update(['status' => 'cancelled'] + ($o->status === 'confirmed' ? ['payment_issue' => self::REFUND_NOTE] : []));
             return $this->order($id, $customer->id);
         });
     }
@@ -268,7 +278,7 @@ class CarRentalService
     /** confirm: ghi nhận đã nhận tiền (khi thanh toán chưa tự động); cancel; complete: sau khi khách trả xe. */
     public function adminStatus(int $id, string $action): array
     {
-        return DB::transaction(function () use ($id, $action) {
+        $row = DB::transaction(function () use ($id, $action) {
             $o = DB::table('car_order')->where('id', $id)->lockForUpdate()->first();
             abort_unless($o, 404);
             $now = self::now()->format('Y-m-d H:i:s');
@@ -279,8 +289,10 @@ class CarRentalService
                 $vehicle = DB::table('car_vehicle')->where('id', $o->vehicle_id)->lockForUpdate()->first();
                 if ($this->free($vehicle, CarbonImmutable::parse($o->pickup_at, self::TZ), CarbonImmutable::parse($o->dropoff_at, self::TZ), $id) < 1) $this->fail('Đơn đã hết hạn giữ xe và xe đã được đặt hết, không xác nhận được.', 409);
             }
-            DB::table('car_order')->where('id', $id)->update(['status' => $rule[1], ...$rule[2]]);
+            DB::table('car_order')->where('id', $id)->update(['status' => $rule[1], ...$rule[2]] + ($action === 'cancel' && $o->status === 'confirmed' ? ['payment_issue' => self::REFUND_NOTE] : []));
             return $this->order($id, null);
         });
+        if ($action === 'confirm') $this->sendConfirmation($id);   // xác nhận tay cũng gửi thư + biên lai như khi thanh toán tự động
+        return $row;
     }
 }

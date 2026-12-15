@@ -17,6 +17,7 @@ class CarRentalTest extends TestCase
     {
         parent::setUp();$this->db=HotelRoomTypeFixture::initialize();HotelRoomTypeFixture::migrate();
         (require base_path('database/migrations/2026_12_13_000007_create_car_rental_tables.php'))->up();
+        (require base_path('database/migrations/2026_12_13_000008_create_car_payment_link.php'))->up();
         $this->db->table('customer')->insert(['id'=>3,'name'=>'Other customer','email'=>'other@example.test','role'=>'user']);
         $this->db->table('customer')->insert(['id'=>9,'name'=>'Admin','email'=>'admin@example.test','role'=>'admin']);
         $this->loc=(int)$this->db->table('location')->value('id');
@@ -135,5 +136,25 @@ class CarRentalTest extends TestCase
         $this->getJson('http://localhost/api/cars/places?location_id='.$this->loc.'&q=khac')->assertOk()->assertJsonPath('provider','geoapify')->assertJsonPath('suggestions.0.text','Sân bay Liên Khương, Đức Trọng, Lâm Đồng, Việt Nam');
         config(['services.geoapify.api_key'=>'']);
         $this->getJson('http://localhost/api/cars/places?location_id='.$this->loc.'&q=khac2')->assertOk()->assertJsonPath('provider','local');
+    }
+
+    public function test_resubmitting_the_same_booking_reuses_the_hold_and_cancelling_a_paid_order_flags_a_refund(): void
+    {
+        $this->actor(2);
+        $a=$this->postJson('http://localhost/api/cars/orders',$this->order())->assertCreated()->json('data.id');
+        $b=$this->postJson('http://localhost/api/cars/orders',$this->order(['contact_name'=>'Tên khác']))->assertCreated()->json('data');
+        $this->assertSame($a,$b['id']);$this->assertSame('Tên khác',$b['contact_name']);$this->assertSame(1,$this->db->table('car_order')->count());
+        $this->db->table('car_order')->where('id',$a)->update(['status'=>'confirmed','paid_at'=>now(),'expires_at'=>null]);
+        $r=$this->postJson('http://localhost/api/cars/orders/'.$a.'/cancel')->assertOk()->json('data');
+        $this->assertSame('cancelled',$r['status']);$this->assertStringContainsString('hoàn tiền',(string)$r['payment_issue']);
+    }
+
+    public function test_admin_manual_confirmation_sends_the_confirmation_mail(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $this->actor(2);$id=$this->postJson('http://localhost/api/cars/orders',$this->order(['contact_email'=>'khach@example.test']))->assertCreated()->json('data.id');
+        $this->actor(9,'admin_token');
+        $this->patchJson('http://localhost/api/admin/car-orders/'.$id.'/status',['action'=>'confirm'])->assertOk();
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\CarOrderConfirmed::class,fn($m)=>$m->hasTo('khach@example.test'));
     }
 }
