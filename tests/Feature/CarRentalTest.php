@@ -18,6 +18,8 @@ class CarRentalTest extends TestCase
         parent::setUp();$this->db=HotelRoomTypeFixture::initialize();HotelRoomTypeFixture::migrate();
         (require base_path('database/migrations/2026_12_13_000007_create_car_rental_tables.php'))->up();
         (require base_path('database/migrations/2026_12_13_000008_create_car_payment_link.php'))->up();
+        (require base_path('database/migrations/2026_12_15_000001_car_rental_extras_pricing_docs_reviews.php'))->up();
+        $this->db->table('car_price_rule')->update(['active'=>0]);   // các test giá cơ bản không phụ thuộc ngày trong tuần/lễ
         $this->db->table('customer')->insert(['id'=>3,'name'=>'Other customer','email'=>'other@example.test','role'=>'user']);
         $this->db->table('customer')->insert(['id'=>9,'name'=>'Admin','email'=>'admin@example.test','role'=>'admin']);
         $this->loc=(int)$this->db->table('location')->value('id');
@@ -156,5 +158,69 @@ class CarRentalTest extends TestCase
         $this->actor(9,'admin_token');
         $this->patchJson('http://localhost/api/admin/car-orders/'.$id.'/status',['action'=>'confirm'])->assertOk();
         \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\CarOrderConfirmed::class,fn($m)=>$m->hasTo('khach@example.test'));
+    }
+
+    public function test_weekend_and_peak_surcharges_and_extras_are_priced_and_stored(): void
+    {
+        $this->actor(2);
+        // 3 ngày bắt đầu từ một thứ Sáu trong tương lai: T6 (không phụ thu) + T7 + CN (+10% mỗi ngày). Tắt các quy tắc cao điểm cho ổn định.
+        $this->db->table('car_price_rule')->where('kind','weekend')->update(['active'=>1]);
+        $d=now('Asia/Ho_Chi_Minh')->addDays(10);while($d->dayOfWeekIso!==5)$d=$d->addDay();
+        $when=['pickup_at'=>$d->format('Y-m-d').' 09:00','dropoff_at'=>$d->addDays(3)->format('Y-m-d').' 09:00'];
+        $q=$this->getJson('http://localhost/api/cars/search?location_id='.$this->loc.'&'.http_build_query($when))->assertOk()->json('data.0.quote');
+        $this->assertSame(3,$q['days']);$this->assertSame(2*60000,$q['surcharge']);$this->assertSame(3*600000+120000,$q['total_price']);
+        $r=$this->postJson('http://localhost/api/cars/orders',$this->order($when+['extras'=>['child_seat'=>2,'delivery'=>1]]))->assertCreated()->json('data');
+        $this->assertSame(2*30000*3+100000,$r['extras_total']);$this->assertSame(1800000+120000+280000,$r['total_price']);$this->assertCount(2,$r['extras']);
+        $this->postJson('http://localhost/api/cars/orders',$this->order($when+['extras'=>['child_seat'=>9]]))->assertStatus(422);
+        $this->postJson('http://localhost/api/cars/orders',$this->order($when+['extras'=>['nope'=>1]]))->assertStatus(422);
+    }
+
+    public function test_sold_out_cars_suggest_the_next_free_pickup_and_filters_work(): void
+    {
+        $this->actor(2);
+        $this->db->table('car_vehicle')->where('id',$this->car)->update(['quantity'=>1,'transmission'=>'automatic','fuel'=>'petrol']);
+        $this->vehicle(['name'=>'Xe điện','fuel'=>'electric','transmission'=>'automatic','price_per_day'=>900000]);
+        $w=$this->when(3,2);$this->postJson('http://localhost/api/cars/orders',$this->order($w))->assertCreated();
+        $rows=$this->getJson('http://localhost/api/cars/search?location_id='.$this->loc.'&'.http_build_query($w))->assertOk()->json('data');
+        $sold=collect($rows)->firstWhere('id',$this->car);$this->assertSame(0,$sold['available']);$this->assertNotNull($sold['next_free_pickup']);
+        $this->assertGreaterThan($w['pickup_at'],$sold['next_free_pickup']);
+        $ev=$this->getJson('http://localhost/api/cars/search?location_id='.$this->loc.'&fuel=electric&'.http_build_query($w))->assertOk()->json('data');
+        $this->assertCount(1,$ev);$this->assertSame('Xe điện',$ev[0]['name']);
+        $this->getJson('http://localhost/api/cars/search?location_id='.$this->loc.'&max_price=700000&'.http_build_query($w))->assertOk()->assertJsonCount(1,'data');
+    }
+
+    public function test_documents_are_private_validated_and_reviewed_by_admin_and_reviews_need_a_completed_order(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $this->actor(2);$id=$this->postJson('http://localhost/api/cars/orders',$this->order())->assertCreated()->json('data.id');
+        $up=fn($kind,$f)=>$this->post('http://localhost/api/cars/orders/'.$id.'/documents',['kind'=>$kind,'file'=>$f],['Accept'=>'application/json']);
+        $up('license',\Illuminate\Http\UploadedFile::fake()->create('gplx.jpg',200,'image/jpeg'))->assertCreated();
+        $up('license',\Illuminate\Http\UploadedFile::fake()->create('virus.exe',10,'application/x-msdownload'))->assertStatus(422);
+        $up('license',\Illuminate\Http\UploadedFile::fake()->create('big.jpg',6000,'image/jpeg'))->assertStatus(422);
+        $doc=$this->getJson('http://localhost/api/cars/orders/'.$id)->json('data.documents.0');$this->assertSame('pending',$doc['status']);
+        $this->get('http://localhost/api/cars/documents/'.$doc['id'].'/file')->assertOk();
+        $this->actor(3);$this->get('http://localhost/api/cars/documents/'.$doc['id'].'/file')->assertNotFound();
+        $this->actor(9,'admin_token');
+        $this->patchJson('http://localhost/api/admin/car-documents/'.$doc['id'],['action'=>'reject','note'=>'Ảnh mờ'])->assertOk()->assertJsonPath('data.0.status','rejected');
+        $this->actor(2);
+        $this->postJson('http://localhost/api/cars/orders/'.$id.'/review',['rating'=>5])->assertStatus(409);
+        $this->db->table('car_order')->where('id',$id)->update(['status'=>'completed']);
+        $this->postJson('http://localhost/api/cars/orders/'.$id.'/review',['rating'=>0])->assertStatus(422);
+        $this->postJson('http://localhost/api/cars/orders/'.$id.'/review',['rating'=>4,'comment'=>'Xe sạch'])->assertCreated();
+        $this->postJson('http://localhost/api/cars/orders/'.$id.'/review',['rating'=>5])->assertStatus(409);
+        $this->getJson('http://localhost/api/cars/vehicles/'.$this->car.'/reviews')->assertOk()->assertJsonPath('count',1)->assertJsonPath('avg',4);
+    }
+
+    public function test_admin_can_manage_extras_and_price_rules(): void
+    {
+        $this->actor(9,'admin_token');
+        $e=$this->postJson('http://localhost/api/admin/car-extras',['code'=>'gps','name'=>'Định vị GPS','price'=>20000,'per'=>'day'])->assertCreated()->json('data');
+        $this->putJson('http://localhost/api/admin/car-extras/'.$e['id'],['price'=>25000,'active'=>false])->assertOk();
+        $this->postJson('http://localhost/api/admin/car-extras',['code'=>'gps','name'=>'Trùng','price'=>1])->assertStatus(422);
+        $rule=$this->postJson('http://localhost/api/admin/car-rules',['name'=>'Lễ 30/4','kind'=>'range','percent'=>25,'starts_on'=>'2027-04-29','ends_on'=>'2027-05-03'])->assertCreated()->json('data');
+        $this->postJson('http://localhost/api/admin/car-rules',['name'=>'Thiếu ngày','kind'=>'range','percent'=>10])->assertStatus(422);
+        $this->deleteJson('http://localhost/api/admin/car-rules/'.$rule['id'])->assertOk();
+        $p=$this->getJson('http://localhost/api/admin/car-pricing')->assertOk()->json('data');
+        $this->assertGreaterThanOrEqual(5,count($p['extras']));$this->assertSame(0,(int)collect($p['extras'])->firstWhere('code','gps')['active']);
     }
 }

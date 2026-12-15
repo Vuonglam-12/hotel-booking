@@ -63,14 +63,74 @@ class CarRentalService
         return max(0, (int) $vehicle->quantity - $busy);
     }
 
-    public function quote(object $vehicle, CarbonImmutable $from, CarbonImmutable $to, string $journey): array
+    /** Quy tắc phụ thu đang bật (cuối tuần, cao điểm). */
+    private function rules(): array
+    {
+        return Schema::hasTable('car_price_rule') ? DB::table('car_price_rule')->where('active', 1)->get()->all() : [];
+    }
+
+    /** Danh mục tùy chọn thêm đang bật (hoặc tất cả cho Admin). */
+    public function extrasCatalog(bool $onlyActive = true): array
+    {
+        if (!Schema::hasTable('car_extra')) return [];
+        return DB::table('car_extra')->when($onlyActive, fn ($q) => $q->where('active', 1))->orderBy('sort')->orderBy('id')->get()
+            ->map(fn ($e) => ['id' => (int) $e->id, 'code' => $e->code, 'name' => $e->name, 'description' => $e->description, 'price' => (int) $e->price, 'per' => $e->per, 'max_qty' => (int) $e->max_qty, 'active' => (bool) $e->active, 'sort' => (int) $e->sort])->all();
+    }
+
+    /** Phụ thu theo từng ngày thuê: mỗi ngày áp quy tắc có % cao nhất (không cộng dồn). @return array{0:int,1:list<array>} */
+    private function surcharge(int $unit, CarbonImmutable $from, int $days): array
+    {
+        $rules = $this->rules();
+        if (!$rules) return [0, []];
+        $lines = []; $total = 0;
+        for ($i = 0; $i < $days; $i++) {
+            $day = $from->startOfDay()->addDays($i);
+            $best = null;
+            foreach ($rules as $r) {
+                $hit = $r->kind === 'weekend' ? $day->dayOfWeekIso >= 6 : ($r->starts_on && $r->ends_on && $day->toDateString() >= $r->starts_on && $day->toDateString() <= $r->ends_on);
+                if ($hit && (!$best || $r->percent > $best->percent)) $best = $r;
+            }
+            if (!$best) continue;
+            $amount = (int) round($unit * $best->percent / 100);
+            $key = $best->id;
+            $lines[$key] ??= ['label' => $best->name, 'percent' => (int) $best->percent, 'days' => 0, 'amount' => 0];
+            $lines[$key]['days']++; $lines[$key]['amount'] += $amount; $total += $amount;
+        }
+        return [$total, array_values($lines)];
+    }
+
+    /** Chuẩn hóa/kiểm tra tùy chọn thêm: nhận [code => số lượng] hoặc [['code'=>..,'quantity'=>..]]. */
+    private function normalizeExtras(array $extras, int $days): array
+    {
+        $want = [];
+        foreach ($extras as $k => $v) {
+            [$code, $qty] = is_array($v) ? [(string) ($v['code'] ?? ''), (int) ($v['quantity'] ?? 1)] : [(string) $k, (int) $v];
+            if ($code !== '' && $qty > 0) $want[$code] = ($want[$code] ?? 0) + $qty;
+        }
+        if (!$want) return [];
+        $catalog = collect($this->extrasCatalog())->keyBy('code');
+        $out = [];
+        foreach ($want as $code => $qty) {
+            $e = $catalog->get($code);
+            if (!$e) $this->fail('Tùy chọn thêm "'.$code.'" không còn được cung cấp.', 422, 'extras');
+            if ($qty > $e['max_qty']) $this->fail($e['name'].': tối đa '.$e['max_qty'].'.', 422, 'extras');
+            $out[] = ['code' => $code, 'name' => $e['name'], 'quantity' => $qty, 'unit_price' => $e['price'], 'per' => $e['per'], 'amount' => $e['price'] * $qty * ($e['per'] === 'day' ? $days : 1)];
+        }
+        return $out;
+    }
+
+    public function quote(object $vehicle, CarbonImmutable $from, CarbonImmutable $to, string $journey, array $extras = []): array
     {
         if (!in_array($journey, ['self-drive', 'with-driver'], true)) $this->fail('Chọn hình thức thuê xe.', 422, 'journey_type');
         if ($journey === 'with-driver' && $vehicle->driver_price_per_day === null) $this->fail('Mẫu xe này chưa có dịch vụ tài xế.', 422, 'journey_type');
         $days = $this->days($from, $to);
         $unit = (int) $vehicle->price_per_day;
         $driver = $journey === 'with-driver' ? (int) $vehicle->driver_price_per_day * $days : 0;
-        return ['days' => $days, 'unit_price' => $unit, 'driver_fee' => $driver, 'total_price' => $unit * $days + $driver,
+        [$surcharge, $surchargeLines] = $this->surcharge($unit, $from, $days);
+        $extraRows = $this->normalizeExtras($extras, $days);
+        $extrasTotal = array_sum(array_column($extraRows, 'amount'));
+        return ['days' => $days, 'unit_price' => $unit, 'driver_fee' => $driver, 'surcharge' => $surcharge, 'surcharge_lines' => $surchargeLines,
+            'extras' => $extraRows, 'extras_total' => $extrasTotal, 'total_price' => $unit * $days + $surcharge + $driver + $extrasTotal,
             'deposit' => $journey === 'self-drive' ? (int) $vehicle->deposit : 0];
     }
 
@@ -87,20 +147,36 @@ class CarRentalService
     {
         abort_unless($this->ready(), 503, 'Dịch vụ thuê xe chưa được cập nhật cơ sở dữ liệu (php artisan migrate).');
         $f = validator($input, ['location_id' => ['required', 'integer', 'min:1'], 'seats' => ['nullable', 'integer', 'min:2', 'max:60'],
-            'category' => ['nullable', 'in:'.implode(',', array_keys(self::CATEGORIES))], 'journey_type' => ['nullable', 'in:self-drive,with-driver']],
+            'category' => ['nullable', 'in:'.implode(',', array_keys(self::CATEGORIES))], 'journey_type' => ['nullable', 'in:self-drive,with-driver'],
+            'transmission' => ['nullable', 'in:manual,automatic'], 'fuel' => ['nullable', 'in:petrol,diesel,hybrid,electric'], 'max_price' => ['nullable', 'integer', 'min:1']],
             ['location_id.required' => 'Chọn thành phố nhận xe.'])->validate();
         [$from, $to] = $this->period($input);
         $journey = $f['journey_type'] ?? 'self-drive';
         $rows = DB::table('car_vehicle')->where('status', 'active')->where('location_id', $f['location_id'])
             ->when($f['seats'] ?? null, fn ($q, $s) => $q->where('seats', '>=', $s))->when($f['category'] ?? null, fn ($q, $c) => $q->where('category', $c))
-            ->orderBy('price_per_day')->get();
+            ->when($f['transmission'] ?? null, fn ($q, $t) => $q->where('transmission', $t))->when($f['fuel'] ?? null, fn ($q, $x) => $q->where('fuel', $x))
+            ->when($f['max_price'] ?? null, fn ($q, $m) => $q->where('price_per_day', '<=', $m))->orderBy('price_per_day')->get();
+        $ratings = Schema::hasTable('car_review') && $rows->isNotEmpty()
+            ? DB::table('car_review')->whereIn('vehicle_id', $rows->pluck('id'))->groupBy('vehicle_id')->get(['vehicle_id', DB::raw('AVG(rating) as avg'), DB::raw('COUNT(*) as n')])->keyBy('vehicle_id') : collect();
         $out = [];
         foreach ($rows as $v) {
             if ($journey === 'with-driver' && $v->driver_price_per_day === null) continue;
             $free = $this->free($v, $from, $to);
-            $out[] = [...$this->present($v), 'available' => $free, 'quote' => $this->quote($v, $from, $to, $journey)];
+            $r = $ratings->get($v->id);
+            $out[] = [...$this->present($v), 'available' => $free, 'quote' => $this->quote($v, $from, $to, $journey),
+                'rating_avg' => $r ? round((float) $r->avg, 1) : null, 'rating_count' => $r ? (int) $r->n : 0,
+                // Hết xe: gợi ý ngày nhận gần nhất (trong 14 ngày tới) còn xe cho cùng độ dài thuê.
+                'next_free_pickup' => $free < 1 ? $this->nextFree($v, $from, $to) : null];
         }
-        return ['data' => $out, 'period' => ['pickup_at' => $from->format('Y-m-d H:i'), 'dropoff_at' => $to->format('Y-m-d H:i'), 'days' => $this->days($from, $to)], 'journey_type' => $journey];
+        return ['data' => $out, 'extras' => $this->extrasCatalog(), 'period' => ['pickup_at' => $from->format('Y-m-d H:i'), 'dropoff_at' => $to->format('Y-m-d H:i'), 'days' => $this->days($from, $to)], 'journey_type' => $journey];
+    }
+
+    private function nextFree(object $v, CarbonImmutable $from, CarbonImmutable $to): ?string
+    {
+        for ($i = 1; $i <= 14; $i++) {
+            if ($this->free($v, $from->addDays($i), $to->addDays($i)) >= 1) return $from->addDays($i)->format('Y-m-d H:i');
+        }
+        return null;
     }
 
     public function create(Customer $customer, array $input): array
@@ -110,7 +186,7 @@ class CarRentalService
             'vehicle_id' => ['required', 'integer', 'min:1'], 'journey_type' => ['required', 'in:self-drive,with-driver'],
             'pickup_location' => ['required', 'string', 'min:2', 'max:160'], 'dropoff_location' => ['nullable', 'string', 'max:160'],
             'contact_name' => ['required', 'string', 'min:2', 'max:120'], 'contact_phone' => ['required', 'regex:/^\+?[0-9][0-9 .\-]{6,20}$/'],
-            'contact_email' => ['nullable', 'email:rfc', 'max:100'], 'note' => ['nullable', 'string', 'max:300'],
+            'contact_email' => ['nullable', 'email:rfc', 'max:100'], 'note' => ['nullable', 'string', 'max:300'], 'extras' => ['nullable', 'array', 'max:10'],
         ], ['pickup_location.required' => 'Nhập địa điểm nhận xe.', 'contact_name.required' => 'Nhập họ tên người thuê.', 'contact_phone.required' => 'Nhập số điện thoại.', 'contact_phone.regex' => 'Số điện thoại chưa hợp lệ.'])->validate();
         [$from, $to] = $this->period($input);
         return DB::transaction(function () use ($customer, $d, $from, $to) {
@@ -119,17 +195,18 @@ class CarRentalService
             if (!$vehicle) $this->fail('Mẫu xe này không còn cho thuê.', 404, 'vehicle_id');
             $pending = DB::table('car_order')->where('customer_id', $customer->id)->where('status', 'pending')->where('expires_at', '>', self::now()->format('Y-m-d H:i:s'))->count();
             if ($pending >= self::MAX_PENDING) $this->fail('Bạn đang giữ '.self::MAX_PENDING.' đơn thuê xe chờ thanh toán. Hãy hoàn tất hoặc hủy bớt rồi đặt tiếp.', 409);
+            $q = $this->quote($vehicle, $from, $to, $d['journey_type'], (array) ($d['extras'] ?? []));
             // Bấm đúp / quay lại rồi gửi lại: dùng lại đơn đang giữ y hệt thay vì giữ thêm một xe nữa.
             $same = DB::table('car_order')->where('customer_id', $customer->id)->where('vehicle_id', $vehicle->id)->where('status', 'pending')
                 ->where('expires_at', '>', self::now()->format('Y-m-d H:i:s'))->where('journey_type', $d['journey_type'])
                 ->where('pickup_at', $from->format('Y-m-d H:i:s'))->where('dropoff_at', $to->format('Y-m-d H:i:s'))->orderByDesc('id')->first();
-            if ($same) {
+            if ($same && (int) $same->total_price === $q['total_price']) {
                 DB::table('car_order')->where('id', $same->id)->update(['pickup_location' => trim($d['pickup_location']), 'dropoff_location' => trim($d['dropoff_location'] ?? '') ?: trim($d['pickup_location']),
                     'contact_name' => trim($d['contact_name']), 'contact_phone' => trim($d['contact_phone']), 'contact_email' => $d['contact_email'] ?? null, 'note' => $d['note'] ?? null]);
                 return $this->order((int) $same->id, $customer->id);
             }
+            if ($same) DB::table('car_order')->where('id', $same->id)->update(['status' => 'cancelled']);   // đổi tùy chọn thêm: thay đơn giữ cũ bằng đơn mới
             if ($this->free($vehicle, $from, $to) < 1) $this->fail('Rất tiếc, xe này đã được đặt hết trong thời gian bạn chọn. Hãy đổi giờ hoặc chọn xe khác.', 409, 'vehicle_id');
-            $q = $this->quote($vehicle, $from, $to, $d['journey_type']);
             $id = DB::table('car_order')->insertGetId([
                 'customer_id' => $customer->id, 'vehicle_id' => $vehicle->id, 'journey_type' => $d['journey_type'],
                 'pickup_location' => trim($d['pickup_location']), 'dropoff_location' => trim($d['dropoff_location'] ?? '') ?: trim($d['pickup_location']),
@@ -138,6 +215,8 @@ class CarRentalService
                 'expires_at' => self::now()->addMinutes(self::HOLD_MINUTES)->format('Y-m-d H:i:s'), 'contact_name' => trim($d['contact_name']),
                 'contact_phone' => trim($d['contact_phone']), 'contact_email' => $d['contact_email'] ?? null, 'note' => $d['note'] ?? null,
             ]);
+            if (Schema::hasColumn('car_order', 'surcharge_total')) DB::table('car_order')->where('id', $id)->update(['surcharge_total' => $q['surcharge'], 'extras_total' => $q['extras_total']]);
+            if (Schema::hasTable('car_order_extra')) foreach ($q['extras'] as $e) DB::table('car_order_extra')->insert(['car_order_id' => $id] + $e);
             return $this->order($id, $customer->id);
         });
     }
@@ -153,7 +232,11 @@ class CarRentalService
             DB::table('car_order')->where('id', $id)->where('status', 'pending')->update(['status' => 'expired']);
             $o->status = 'expired';
         }
-        return (array) $o;
+        $row = (array) $o;
+        $row['extras'] = Schema::hasTable('car_order_extra') ? DB::table('car_order_extra')->where('car_order_id', $id)->orderBy('id')->get(['code', 'name', 'quantity', 'unit_price', 'per', 'amount'])->map(fn ($e) => (array) $e)->all() : [];
+        $row['documents'] = $this->documents($id);
+        $row['review'] = Schema::hasTable('car_review') ? (($rv = DB::table('car_review')->where('car_order_id', $id)->first(['rating', 'comment'])) ? (array) $rv : null) : null;
+        return $row;
     }
 
     public function mine(Customer $customer): array
@@ -272,7 +355,7 @@ class CarRentalService
         $this->expireDue();
         return DB::table('car_order as o')->join('car_vehicle as v', 'v.id', '=', 'o.vehicle_id')->join('customer as c', 'c.id', '=', 'o.customer_id')
             ->when($status, fn ($q) => $q->where('o.status', $status))->orderByDesc('o.id')->limit(200)
-            ->get(['o.*', 'v.name as vehicle_name', 'c.name as customer_name', 'c.email as customer_email'])->map(fn ($r) => (array) $r)->all();
+            ->get(['o.*', 'v.name as vehicle_name', 'c.name as customer_name', 'c.email as customer_email'])->map(fn ($r) => (array) $r + ['documents' => $this->documents((int) $r->id)])->all();
     }
 
     /** confirm: ghi nhận đã nhận tiền (khi thanh toán chưa tự động); cancel; complete: sau khi khách trả xe. */
@@ -295,4 +378,110 @@ class CarRentalService
         if ($action === 'confirm') $this->sendConfirmation($id);   // xác nhận tay cũng gửi thư + biên lai như khi thanh toán tự động
         return $row;
     }
+
+    // ---------------------------------------------------------------- Giấy tờ người thuê (tự lái)
+    public const DOC_KINDS = ['license' => 'Giấy phép lái xe', 'id' => 'CCCD/Hộ chiếu'];
+
+    public function documents(int $orderId): array
+    {
+        if (!Schema::hasTable('car_order_document')) return [];
+        return DB::table('car_order_document')->where('car_order_id', $orderId)->orderBy('id')->get(['id', 'kind', 'original_name', 'status', 'note', 'created_at'])
+            ->map(fn ($d) => (array) $d + ['kind_label' => self::DOC_KINDS[$d->kind] ?? $d->kind])->all();
+    }
+
+    public function addDocument(Customer $customer, int $orderId, string $kind, \Illuminate\Http\UploadedFile $file): array
+    {
+        abort_unless(Schema::hasTable('car_order_document'), 503, 'Chưa cập nhật cơ sở dữ liệu (php artisan migrate).');
+        if (!isset(self::DOC_KINDS[$kind])) $this->fail('Chọn loại giấy tờ.', 422, 'kind');
+        $o = DB::table('car_order')->where('id', $orderId)->where('customer_id', $customer->id)->first();
+        abort_unless($o, 404);
+        if (!in_array($o->status, ['pending', 'confirmed'], true)) $this->fail('Đơn này không còn nhận giấy tờ.', 409);
+        if ($o->journey_type !== 'self-drive') $this->fail('Đơn có tài xế không cần nộp giấy phép lái xe.', 409);
+        if (!$file->isValid() || !in_array($file->getMimeType(), ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'], true) || $file->getSize() > 5 * 1024 * 1024) {
+            $this->fail('Chỉ nhận ảnh JPG/PNG/WebP hoặc PDF, tối đa 5 MB.', 422, 'file');
+        }
+        if (DB::table('car_order_document')->where('car_order_id', $orderId)->count() >= 6) $this->fail('Mỗi đơn tối đa 6 tệp giấy tờ.', 409);
+        $path = $file->store('car-docs/'.$orderId);
+        $id = DB::table('car_order_document')->insertGetId(['car_order_id' => $orderId, 'kind' => $kind, 'path' => $path, 'original_name' => mb_substr($file->getClientOriginalName(), 0, 150), 'mime' => (string) $file->getMimeType()]);
+        return ['data' => $this->documents($orderId), 'id' => $id];
+    }
+
+    /** Tệp giấy tờ: chủ đơn hoặc Admin ($customerId = null). */
+    public function documentFile(int $docId, ?int $customerId): array
+    {
+        $d = DB::table('car_order_document as d')->join('car_order as o', 'o.id', '=', 'd.car_order_id')->where('d.id', $docId)
+            ->when($customerId !== null, fn ($q) => $q->where('o.customer_id', $customerId))->first(['d.path', 'd.mime', 'd.original_name']);
+        abort_unless($d && \Illuminate\Support\Facades\Storage::exists($d->path), 404);
+        return [\Illuminate\Support\Facades\Storage::path($d->path), $d->mime, $d->original_name];
+    }
+
+    public function deleteDocument(Customer $customer, int $docId): void
+    {
+        $d = DB::table('car_order_document as d')->join('car_order as o', 'o.id', '=', 'd.car_order_id')->where('d.id', $docId)->where('o.customer_id', $customer->id)->first(['d.id', 'd.path', 'd.status']);
+        abort_unless($d, 404);
+        if ($d->status === 'approved') $this->fail('Giấy tờ đã được duyệt, không thể xóa.', 409);
+        \Illuminate\Support\Facades\Storage::delete($d->path);
+        DB::table('car_order_document')->where('id', $docId)->delete();
+    }
+
+    public function reviewDocument(int $docId, string $action, ?string $note): array
+    {
+        $d = DB::table('car_order_document')->where('id', $docId)->first();
+        abort_unless($d, 404);
+        DB::table('car_order_document')->where('id', $docId)->update(['status' => $action === 'approve' ? 'approved' : 'rejected', 'note' => $action === 'approve' ? null : mb_substr((string) $note, 0, 200)]);
+        return $this->documents((int) $d->car_order_id);
+    }
+
+    // ---------------------------------------------------------------- Đánh giá xe
+    public function review(Customer $customer, int $orderId, array $input): array
+    {
+        abort_unless(Schema::hasTable('car_review'), 503, 'Chưa cập nhật cơ sở dữ liệu (php artisan migrate).');
+        $d = validator($input, ['rating' => ['required', 'integer', 'between:1,5'], 'comment' => ['nullable', 'string', 'max:500']], ['rating.required' => 'Chọn số sao.', 'rating.between' => 'Chọn từ 1 đến 5 sao.'])->validate();
+        $o = DB::table('car_order')->where('id', $orderId)->where('customer_id', $customer->id)->first();
+        abort_unless($o, 404);
+        if ($o->status !== 'completed') $this->fail('Chỉ đánh giá được sau khi đơn thuê xe hoàn tất.', 409);
+        if (DB::table('car_review')->where('car_order_id', $orderId)->exists()) $this->fail('Bạn đã đánh giá đơn này.', 409);
+        DB::table('car_review')->insert(['car_order_id' => $orderId, 'customer_id' => $customer->id, 'vehicle_id' => $o->vehicle_id, 'rating' => $d['rating'], 'comment' => isset($d['comment']) ? trim($d['comment']) ?: null : null]);
+        return $this->order($orderId, $customer->id);
+    }
+
+    public function vehicleReviews(int $vehicleId): array
+    {
+        if (!Schema::hasTable('car_review')) return ['avg' => null, 'count' => 0, 'reviews' => []];
+        $agg = DB::table('car_review')->where('vehicle_id', $vehicleId)->first([DB::raw('AVG(rating) as avg'), DB::raw('COUNT(*) as n')]);
+        $rows = DB::table('car_review as r')->join('customer as c', 'c.id', '=', 'r.customer_id')->where('r.vehicle_id', $vehicleId)->orderByDesc('r.id')->limit(10)->get(['r.rating', 'r.comment', 'r.created_at', 'c.name']);
+        return ['avg' => $agg && $agg->n ? round((float) $agg->avg, 1) : null, 'count' => (int) ($agg->n ?? 0),
+            'reviews' => $rows->map(fn ($r) => ['rating' => (int) $r->rating, 'comment' => $r->comment, 'created_at' => $r->created_at, 'name' => mb_substr((string) $r->name, 0, 1).'***'])->all()];
+    }
+
+    // ---------------------------------------------------------------- Admin: tùy chọn thêm, phụ thu
+    public function adminPricing(): array
+    {
+        return ['extras' => $this->extrasCatalog(false), 'rules' => Schema::hasTable('car_price_rule') ? DB::table('car_price_rule')->orderBy('id')->get()->map(fn ($r) => (array) $r)->all() : []];
+    }
+
+    public function saveExtra(array $input, ?int $id = null): array
+    {
+        abort_unless(Schema::hasTable('car_extra'), 503, 'Chưa cập nhật cơ sở dữ liệu (php artisan migrate).');
+        $req = $id === null ? 'required' : 'sometimes';
+        $d = validator($input, ['code' => [$req, 'regex:/^[a-z0-9_]{2,30}$/'], 'name' => [$req, 'string', 'min:2', 'max:80'], 'description' => ['nullable', 'string', 'max:200'], 'price' => [$req, 'integer', 'between:0,10000000'],
+            'per' => ['sometimes', 'in:day,order'], 'max_qty' => ['sometimes', 'integer', 'between:1,10'], 'active' => ['sometimes', 'boolean'], 'sort' => ['sometimes', 'integer', 'between:0,1000']])->validate();
+        if ($id === null) { if (DB::table('car_extra')->where('code', $d['code'])->exists()) $this->fail('Mã tùy chọn đã tồn tại.', 422, 'code'); $id = DB::table('car_extra')->insertGetId($d); }
+        else { abort_unless(DB::table('car_extra')->where('id', $id)->exists(), 404); unset($d['code']); if ($d) DB::table('car_extra')->where('id', $id)->update($d); }
+        return (array) DB::table('car_extra')->find($id);
+    }
+
+    public function saveRule(array $input, ?int $id = null): array
+    {
+        abort_unless(Schema::hasTable('car_price_rule'), 503, 'Chưa cập nhật cơ sở dữ liệu (php artisan migrate).');
+        $req = $id === null ? 'required' : 'sometimes';
+        $d = validator($input, ['name' => [$req, 'string', 'min:2', 'max:80'], 'kind' => [$req, 'in:weekend,range'], 'percent' => [$req, 'integer', 'between:1,200'],
+            'starts_on' => ['nullable', 'date_format:Y-m-d'], 'ends_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:starts_on'], 'active' => ['sometimes', 'boolean']])->validate();
+        if (($d['kind'] ?? null) === 'range' && (empty($d['starts_on']) || empty($d['ends_on']))) $this->fail('Quy tắc theo khoảng ngày cần ngày bắt đầu và kết thúc.', 422, 'starts_on');
+        if ($id === null) $id = DB::table('car_price_rule')->insertGetId($d);
+        else { abort_unless(DB::table('car_price_rule')->where('id', $id)->exists(), 404); if ($d) DB::table('car_price_rule')->where('id', $id)->update($d); }
+        return (array) DB::table('car_price_rule')->find($id);
+    }
+
+    public function deleteRule(int $id): void { DB::table('car_price_rule')->where('id', $id)->delete(); }
 }

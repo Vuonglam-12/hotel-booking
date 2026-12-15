@@ -96,4 +96,36 @@ class CarPlaceSuggest
             }
         });
     }
+
+    /** Toạ độ để vẽ bản đồ: Geoapify (có khóa) → toạ độ trung tâm thành phố. approx=true khi chỉ là gần đúng. */
+    public function geocode(int $locationId, string $query): ?array
+    {
+        $city = DB::table('location')->where('id', $locationId)->first();
+        if (!$city) return null;
+        $query = trim(mb_substr($query, 0, 160));
+        $center = isset($city->latitude, $city->longitude) && $city->latitude !== null ? ['lat' => (float) $city->latitude, 'lon' => (float) $city->longitude, 'label' => $city->name, 'approx' => true] : null;
+        if ($query === '' || (string) config('services.geoapify.api_key') === '') return $center;
+        return Cache::remember('car-geocode:'.sha1($city->name.'|'.mb_strtolower($query)), 3600, function () use ($city, $query, $center) {
+            try {
+                $params = ['text' => $query.' '.$city->name, 'lang' => 'vi', 'limit' => 1, 'filter' => 'countrycode:vn', 'format' => 'json', 'apiKey' => (string) config('services.geoapify.api_key')];
+                if ($center) $params['bias'] = 'proximity:'.$center['lon'].','.$center['lat'];
+                $r = Http::timeout(6)->acceptJson()->withOptions(['allow_redirects' => false])->get('https://api.geoapify.com/v1/geocode/search', $params);
+                if (!$r->successful()) throw new \RuntimeException('HTTP '.$r->status());
+                $p = $r->json('results.0');
+                if (is_array($p) && isset($p['lat'], $p['lon'])) {
+                    // Chỉ nhận kết quả gần thành phố đã chọn (≤ 60 km) để tránh trùng tên ở nơi khác.
+                    if (!$center || $this->km($center['lat'], $center['lon'], (float) $p['lat'], (float) $p['lon']) <= 60) return ['lat' => (float) $p['lat'], 'lon' => (float) $p['lon'], 'label' => (string) ($p['formatted'] ?? $query), 'approx' => false];
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Geoapify geocode unavailable.', ['error' => preg_replace('/apiKey=[^&\s]+/', 'apiKey=***', $e->getMessage())]);
+            }
+            return $center;
+        });
+    }
+
+    private function km(float $la1, float $lo1, float $la2, float $lo2): float
+    {
+        $a = sin(deg2rad($la2 - $la1) / 2) ** 2 + cos(deg2rad($la1)) * cos(deg2rad($la2)) * sin(deg2rad($lo2 - $lo1) / 2) ** 2;
+        return 6371 * 2 * asin(min(1, sqrt($a)));
+    }
 }

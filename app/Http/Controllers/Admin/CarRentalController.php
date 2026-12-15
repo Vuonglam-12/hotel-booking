@@ -20,4 +20,18 @@ final class CarRentalController extends Controller
         $d = $r->validate(['action' => 'required|in:confirm,cancel,complete']);
         return response()->json(['data' => $this->cars->adminStatus($id, $d['action'])]);
     }
+    public function pricing() { return response()->json(['data' => $this->cars->adminPricing()]); }
+    public function saveExtra(Request $r, ?int $id = null) { return response()->json(['data' => $this->cars->saveExtra($r->all(), $id)], $id ? 200 : 201); }
+    public function saveRule(Request $r, ?int $id = null) { return response()->json(['data' => $this->cars->saveRule($r->all(), $id)], $id ? 200 : 201); }
+    public function deleteRule(int $id) { $this->cars->deleteRule($id); return response()->json(['ok' => true]); }
+    public function documentFile(int $id)
+    {
+        [$path, $mime, $name] = $this->cars->documentFile($id, null);
+        return response()->file($path, ['Content-Type' => $mime, 'Content-Disposition' => 'inline; filename="'.addslashes($name).'"', 'X-Content-Type-Options' => 'nosniff']);
+    }
+    public function reviewDocument(Request $r, int $id)
+    {
+        $d = $r->validate(['action' => 'required|in:approve,reject', 'note' => 'nullable|string|max:200']);
+        return response()->json(['data' => $this->cars->reviewDocument($id, $d['action'], $d['note'] ?? null)]);
+    }
 }

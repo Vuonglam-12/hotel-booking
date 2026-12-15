@@ -43,6 +43,8 @@ Route::get('/locations', [HotelController::class, 'locations']);
 Route::get('/cars/payment', [\App\Http\Controllers\CarRentalController::class, 'payEnabled']);
 Route::get('/cars/meta', [\App\Http\Controllers\CarRentalController::class, 'meta']);
 Route::get('/cars/places', [\App\Http\Controllers\CarRentalController::class, 'places'])->middleware('throttle:60,1');
+Route::get('/cars/geocode', [\App\Http\Controllers\CarRentalController::class, 'geocode'])->middleware('throttle:60,1');
+Route::get('/cars/vehicles/{id}/reviews', [\App\Http\Controllers\CarRentalController::class, 'vehicleReviews'])->whereNumber('id')->middleware('throttle:60,1');
 Route::get('/cars/search', [\App\Http\Controllers\CarRentalController::class, 'search'])->middleware('throttle:60,1');
 // Giới hạn tần suất để không dò mã hàng loạt.
 Route::post('/promotions/preview', [\App\Http\Controllers\PromotionController::class, 'preview'])->middleware('throttle:30,1');
@@ -140,6 +142,14 @@ Route::prefix('admin')->group(function () {
         Route::put('/cars/{id}', [\App\Http\Controllers\Admin\CarRentalController::class, 'update'])->whereNumber('id');
         Route::delete('/cars/{id}', [\App\Http\Controllers\Admin\CarRentalController::class, 'destroy'])->whereNumber('id');
         Route::get('/car-orders', [\App\Http\Controllers\Admin\CarRentalController::class, 'orders']);
+        Route::get('/car-pricing', [\App\Http\Controllers\Admin\CarRentalController::class, 'pricing']);
+        Route::post('/car-extras', [\App\Http\Controllers\Admin\CarRentalController::class, 'saveExtra']);
+        Route::put('/car-extras/{id}', [\App\Http\Controllers\Admin\CarRentalController::class, 'saveExtra'])->whereNumber('id');
+        Route::post('/car-rules', [\App\Http\Controllers\Admin\CarRentalController::class, 'saveRule']);
+        Route::put('/car-rules/{id}', [\App\Http\Controllers\Admin\CarRentalController::class, 'saveRule'])->whereNumber('id');
+        Route::delete('/car-rules/{id}', [\App\Http\Controllers\Admin\CarRentalController::class, 'deleteRule'])->whereNumber('id');
+        Route::get('/car-documents/{id}/file', [\App\Http\Controllers\Admin\CarRentalController::class, 'documentFile'])->whereNumber('id');
+        Route::patch('/car-documents/{id}', [\App\Http\Controllers\Admin\CarRentalController::class, 'reviewDocument'])->whereNumber('id');
         Route::patch('/car-orders/{id}/status', [\App\Http\Controllers\Admin\CarRentalController::class, 'status'])->whereNumber('id');
 
         // Quản lý locations (điểm đến)
@@ -220,6 +230,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/cars/orders/{id}/invoice', [\App\Http\Controllers\CarRentalController::class, 'invoice'])->whereNumber('id')->middleware('throttle:20,1');
     Route::post('/cars/orders/{id}/payos', [\App\Http\Controllers\CarRentalController::class, 'payCreate'])->whereNumber('id')->middleware('throttle:20,1');
     Route::get('/cars/orders/{id}/payos', [\App\Http\Controllers\CarRentalController::class, 'payStatus'])->whereNumber('id')->middleware('throttle:90,1');
+    Route::post('/cars/orders/{id}/review', [\App\Http\Controllers\CarRentalController::class, 'review'])->whereNumber('id')->middleware('throttle:10,1');
+    Route::post('/cars/orders/{id}/documents', [\App\Http\Controllers\CarRentalController::class, 'uploadDocument'])->whereNumber('id')->middleware('throttle:20,1');
+    Route::delete('/cars/documents/{id}', [\App\Http\Controllers\CarRentalController::class, 'deleteDocument'])->whereNumber('id');
+    Route::get('/cars/documents/{id}/file', [\App\Http\Controllers\CarRentalController::class, 'documentFile'])->whereNumber('id');
     Route::post('/cars/orders/{id}/cancel', [\App\Http\Controllers\CarRentalController::class, 'cancel'])->whereNumber('id')->middleware('throttle:20,1');
 
     // Booking

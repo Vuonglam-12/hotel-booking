@@ -71,6 +71,17 @@ class CustomerNotifier
                     'Xem đơn thuê xe', url('/car-rentals/orders/'.$o->id), 'trip_reminders')));
             }
         }
+        // Nhắc trả xe: đơn thuê xe đã xác nhận có ngày trả là hôm nay.
+        if (Schema::hasTable('car_order')) {
+            $todayDate = ($today ?? CarbonImmutable::now(self::TZ))->toDateString();
+            foreach (DB::table('car_order as o')->join('car_vehicle as v', 'v.id', '=', 'o.vehicle_id')->whereIn('o.customer_id', array_keys($users))->where('o.status', 'confirmed')
+                ->whereDate('o.dropoff_at', $todayDate)->get(['o.id', 'o.customer_id', 'o.dropoff_at', 'o.dropoff_location', 'v.name']) as $o) {
+                $sent += (int) $this->once((int) $o->customer_id, 'trip_reminders', 'car-return:'.$o->id, fn () => Mail::to($users[$o->customer_id]->email)->send(new CustomerNotice(
+                    'Nhắc: hôm nay bạn trả xe thuê — Angel', 'Hôm nay bạn trả xe', ['Xin chào '.$users[$o->customer_id]->name.', hãy trả xe đúng giờ, đủ nhiên liệu/pin như lúc nhận để được hoàn cọc nhanh.'],
+                    [['title' => $o->name, 'detail' => 'Trả xe lúc '.substr($o->dropoff_at, 11, 5).' tại '.$o->dropoff_location]],
+                    'Xem đơn thuê xe', url('/car-rentals/orders/'.$o->id), 'trip_reminders')));
+            }
+        }
         return $sent;
     }
 

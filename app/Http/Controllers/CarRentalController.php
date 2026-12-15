@@ -50,4 +50,22 @@ final class CarRentalController extends Controller
     public function payStatus(Request $r, int $id, \App\Services\Payments\CarPayOSService $pay) { return response()->json($pay->statusFor($id, $this->customer($r), $r->boolean('fresh'))); }
     public function payEnabled(\App\Services\Payments\CarPayOSService $pay) { return response()->json(['enabled' => $pay->enabled()]); }
     public function cancel(Request $r, int $id) { return response()->json(['data' => $this->cars->cancel($this->customer($r), $id)]); }
+    public function geocode(Request $r, \App\Services\CarPlaceSuggest $places)
+    {
+        $d = $r->validate(['location_id' => ['required', 'integer', 'min:1'], 'q' => ['nullable', 'string', 'max:160']]);
+        return response()->json(['data' => $places->geocode((int) $d['location_id'], (string) ($d['q'] ?? ''))]);
+    }
+    public function vehicleReviews(int $id) { return response()->json($this->cars->vehicleReviews($id)); }
+    public function review(Request $r, int $id) { return response()->json(['data' => $this->cars->review($this->customer($r), $id, $r->all())], 201); }
+    public function uploadDocument(Request $r, int $id)
+    {
+        $r->validate(['kind' => 'required|string', 'file' => 'required|file']);
+        return response()->json($this->cars->addDocument($this->customer($r), $id, (string) $r->input('kind'), $r->file('file')), 201);
+    }
+    public function deleteDocument(Request $r, int $id) { $this->cars->deleteDocument($this->customer($r), $id); return response()->json(['ok' => true]); }
+    public function documentFile(Request $r, int $id)
+    {
+        [$path, $mime, $name] = $this->cars->documentFile($id, $this->customer($r)->id);
+        return response()->file($path, ['Content-Type' => $mime, 'Content-Disposition' => 'inline; filename="'.addslashes($name).'"', 'X-Content-Type-Options' => 'nosniff']);
+    }
 }
