@@ -665,3 +665,7 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Thư nhắc: thêm nhắc trả xe trong ngày trả (theo tùy chọn "nhắc lịch" của khách).
 - Giao diện form tìm xe và danh sách xe được thiết kế lại (mẫu 2 + mẫu 1 người dùng đã xem).
 - **Chưa làm (cố ý):** quản lý từng xe vật lý/biển số/bảo dưỡng, và phụ phí giao xe theo km (cần đổi cấu trúc DB / lưu toạ độ điểm nhận).
+
+## Bổ sung đã chốt ngày 15/12/2026 — tài nguyên giao diện chạy offline và sửa báo cáo tốt nghiệp
+- ApexCharts, Swiper và font Nunito Sans được phục vụ từ chính dự án (`public/vendor/apexcharts`, `public/vendor/swiper`, `public/fonts/nunito-sans`) thay cho CDN; biểu đồ Dashboard/Doanh thu hiển thị được khi mất mạng hoặc CDN bị chặn (nguyên nhân thầy góp ý "chưa hiển thị được biểu đồ").
+- Báo cáo đồ án (.docx, không nằm trong repo) đã được sửa theo góp ý của giảng viên: căn đều toàn bài, bỏ nội dung Chuyến bay, thêm nghiệp vụ thanh toán tự động payOS, cập nhật ảnh chương 4, thêm đặc tả Use Case (Đặt phòng, Thanh toán), 3 sơ đồ tuần tự, 12 hình kết quả kiểm thử và danh mục tài liệu tham khảo đánh số. Quyết định nội dung còn chờ người dùng: đánh giá hiện hiển thị ngay (không còn duyệt) nhưng báo cáo vẫn ghi "đã duyệt"; mẫu email hóa đơn dùng dấu phân cách hàng nghìn kiểu Anh ("1,400,000 VND").
