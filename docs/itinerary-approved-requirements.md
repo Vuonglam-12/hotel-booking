@@ -674,3 +674,10 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 
 - Hình 4.3–4.11 dùng ảnh người dùng chụp từ bản chạy thật (MEANDER Sai Gon, đơn #18, thanh toán payOS thật). Ảnh dài được cắt/ghép hai cột cho gọn; số tài khoản ngân hàng ở Hình 4.10 được che.
 - Hình 4.5 vẫn dùng ảnh báo giá đã chụp có hiển thị giá, vì ảnh người dùng gửi đang ở trạng thái "Đang kiểm tra giá" (chưa có số tiền). Khi có ảnh mới có giá thì thay.
+
+## Báo cáo đồ án – tài liệu tham khảo (góp ý của thầy)
+
+- Danh sách tham khảo có 26 mục, đánh số [1]–[26], mỗi mục đều được trích dẫn trong bài. Mục A là tiếng Việt, mục B là tiếng Anh; mỗi nhóm dùng một khuôn thống nhất (Tác giả/Cơ quan, năm, tên tài liệu, nơi xuất bản, đường dẫn, ngày truy cập 15/12/2026). Bản tiếng Anh dùng "Available at / Accessed", không trộn từ tiếng Việt.
+- Đã bổ sung tài liệu chuyên ngành CNTT: Elmasri & Navathe (cơ sở dữ liệu), Fowler (UML Distilled), Fielding (REST), RFC 2104 (HMAC), OWASP Top 10.
+- Với tài liệu trực tuyến không ghi năm đăng, năm trong ngoặc là năm truy cập (2026). Báo cáo của Booking.com chỉ có bản tiếng Anh nên đưa sang mục B; mục [5] là bài báo tiếng Việt dẫn lại số liệu của Booking.com.
+- Khổ giấy A4 (21 × 29,7 cm), lề trái 3 cm, các lề còn lại 2 cm, Times New Roman 13, giãn dòng 1,5.
