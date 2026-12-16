@@ -714,3 +714,7 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 
 ## Báo cáo đồ án – vẽ lại Hình 3.1 (16/12/2026)
 - Hình 3.1 vẽ lại cho khớp Bảng 3.1: thêm tác nhân Khách vãng lai (Khách hàng kế thừa) và Hệ thống; thêm use case Quản lý tài khoản cá nhân, Nhận thông báo, Quản lý mã giảm giá (route admin/promotions), áp dụng mã giảm giá trong Đặt phòng, đăng nhập Google; nhóm "Chức năng hệ thống (tự động)" gồm tự hủy đơn quá hạn, webhook payOS, đồng bộ định kỳ, gửi email/hóa đơn. Người dùng tự paste vào báo cáo.
+
+## Báo cáo đồ án – vẽ lại Hình 3.2 và Hình 3.3 (16/12/2026)
+- Hình 3.2 (use case nhóm đặt phòng): thêm use case "Áp dụng mã giảm giá" (extend của Đặt phòng); Khách hàng đặt trong sơ đồ, nối với Đặt phòng và Hủy đơn; nhãn include/extend không đè lên mũi tên.
+- Hình 3.3 (activity đặt phòng): thêm bước "Nhập mã giảm giá (nếu có)" của khách sau khi xem báo giá; điều kiện rẽ nhánh đặt trong hình thoi; giữ nguyên nhánh "Hết hạn" của Bộ lập lịch (chưa đổi sang "Đã hủy/hết hạn thanh toán" vì cần người dùng chốt cùng các mục 2.2, 3.2.3, 3.2.6, 4.4.3, UC-06, Test 7).
