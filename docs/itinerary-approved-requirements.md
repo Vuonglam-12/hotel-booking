@@ -681,3 +681,10 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Đã bổ sung tài liệu chuyên ngành CNTT: Elmasri & Navathe (cơ sở dữ liệu), Fowler (UML Distilled), Fielding (REST), RFC 2104 (HMAC), OWASP Top 10.
 - Với tài liệu trực tuyến không ghi năm đăng, năm trong ngoặc là năm truy cập (2026). Báo cáo của Booking.com chỉ có bản tiếng Anh nên đưa sang mục B; mục [5] là bài báo tiếng Việt dẫn lại số liệu của Booking.com.
 - Khổ giấy A4 (21 × 29,7 cm), lề trái 3 cm, các lề còn lại 2 cm, Times New Roman 13, giãn dòng 1,5.
+
+## Báo cáo đồ án – góp ý vòng 3 của thầy
+
+- Mục lục được dựng lại theo đúng các heading trong bài (có 3.5 "Sơ đồ Use Case, Activity và Sequence", 3.5.1–3.5.3 và 4.4.5 payOS). Mỗi heading có bookmark `_Toc…`.
+- Câu truy vấn khóa dòng ghi đầy đủ `SELECT ... FROM ... FOR UPDATE`. Số hóa đơn hiển thị là `ANGEL-HD-NNNNNN` (NNNNNN = mã đơn, đủ 6 chữ số), đúng với code đang chạy.
+- Mọi bảng: căn giữa theo chiều dọc; tiêu đề căn giữa; cột chỉ chứa số (STT, phiên bản) căn giữa; cột chữ căn trái.
+- Còn mở: thầy yêu cầu dữ liệu demo đúng giá thực tế (không dùng 2.000đ). Người dùng sẽ tự làm lại demo thanh toán và gửi ảnh mới; sau đó cập nhật Hình 4.5–4.11 cho cùng một phòng, cùng ngày, cùng giá.
