@@ -711,3 +711,6 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 ## Báo cáo đồ án – rà soát định dạng bản v11 của người dùng (16/12/2026)
 - Chỉ sửa định dạng, không đổi nội dung: thu nhỏ Hình 4.11 còn 86% để không để trống nửa trang 29; thêm khoảng cách trước tiêu đề 5.2 (sát Bảng 5.1); cập nhật số trang mục lục (báo cáo còn 53 trang; 4.3.6 → 30, 4.4 → 33, 4.4.2–4.4.4 → 34, 4.4.5 → 35, 4.4.6 và 4.5 → 36, Chương 5 và 5.1 → 40, 5.2 → 41, 5.3 → 42, Tài liệu tham khảo → 43).
 - Bản người dùng upload vẫn giữ 5.1/Bảng 5.1/5.2 cũ (chưa có nội dung v12); khi hợp nhất cần áp dụng lại nội dung 5.1 của v12 và bản 5.2 rút gọn.
+
+## Báo cáo đồ án – vẽ lại Hình 3.1 (16/12/2026)
+- Hình 3.1 vẽ lại cho khớp Bảng 3.1: thêm tác nhân Khách vãng lai (Khách hàng kế thừa) và Hệ thống; thêm use case Quản lý tài khoản cá nhân, Nhận thông báo, Quản lý mã giảm giá (route admin/promotions), áp dụng mã giảm giá trong Đặt phòng, đăng nhập Google; nhóm "Chức năng hệ thống (tự động)" gồm tự hủy đơn quá hạn, webhook payOS, đồng bộ định kỳ, gửi email/hóa đơn. Người dùng tự paste vào báo cáo.
