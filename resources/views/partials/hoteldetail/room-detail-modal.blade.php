@@ -16,13 +16,13 @@
         <div class="hv-room-modal-info">
             <p id="room-modal-description"></p>
             <dl class="hv-room-modal-facts" id="room-modal-facts"></dl>
-            <div class="hv-room-modal-note"><h3>Tiện nghi riêng</h3><p id="room-modal-amenities">Chưa có thông tin tiện nghi riêng theo loại phòng.</p></div>
             <div class="hv-room-modal-note"><h3>Chính sách</h3><p>Chính sách trẻ em và các yêu cầu đặc biệt cần được khách sạn xác nhận.</p></div>
             <p class="hv-room-availability" id="room-modal-availability" role="status"></p>
         </div>
+        <div class="hv-room-modal-note hv-room-modal-wide"><h3>Tiện nghi riêng</h3><div id="room-modal-amenities" class="hv-amenities">Chưa có thông tin tiện nghi riêng theo loại phòng.</div></div>
     </div>
     <div class="hv-room-modal-footer">
-        <div><p class="hv-room-price"><strong id="room-modal-price"></strong> <span id="room-modal-price-label">/ đêm</span></p><p class="hv-booking-help" id="room-modal-stay-total" hidden></p></div>
+        <div><p class="hv-room-price"><strong id="room-modal-price"></strong><span id="room-modal-price-label">/đêm</span></p></div>
         <button type="button" class="hv-button hv-button--primary" id="room-modal-select">Chọn phòng này</button>
     </div>
 </dialog>

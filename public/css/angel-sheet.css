@@ -1,0 +1,25 @@
+/* Angel — bảng xác nhận trượt từ dưới lên (dùng chung cho trang thanh toán, đơn hàng…). */
+.as-root{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.as-backdrop{position:absolute;inset:0;background:rgb(15 28 48 / 48%);opacity:0;transition:opacity .25s ease;pointer-events:auto}
+.as-sheet{position:relative;width:min(520px,100%);margin:0 12px 12px;padding:10px 22px 22px;background:#fff;border-radius:24px;box-shadow:0 -12px 50px rgb(15 28 48 / 28%);
+    transform:translateY(calc(100% + 24px));transition:transform .32s cubic-bezier(.2,.9,.25,1);pointer-events:auto;font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;color:#142B49;max-height:88vh;overflow:auto}
+.as-root.is-open .as-backdrop{opacity:1}.as-root.is-open .as-sheet{transform:none}
+.as-grip{width:42px;height:5px;border-radius:5px;background:#D5DEEC;margin:0 auto 14px}
+.as-head{display:flex;gap:14px;align-items:flex-start}
+.as-icon{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:#EAF2FF}
+.as-sheet[data-tone="danger"] .as-icon{background:#FEE9E9}.as-sheet[data-tone="warn"] .as-icon{background:#FFF1D6}
+.as-title{margin:2px 0 4px;font-size:18px;line-height:1.35;font-weight:700}
+.as-text{margin:0;color:#4B5D78;font-size:14.5px;line-height:1.6}
+.as-list{margin:12px 0 0;padding:12px 14px;list-style:none;border-radius:14px;background:#F4F8FF;display:grid;gap:7px;font-size:13.5px;color:#334A68}
+.as-list li{display:flex;gap:9px;align-items:flex-start}.as-list li:before{content:'';flex:none;width:7px;height:7px;margin-top:7px;border-radius:50%;background:#2563EB}
+.as-sheet[data-tone="danger"] .as-list{background:#FFF5F5}.as-sheet[data-tone="danger"] .as-list li:before{background:#DC2626}
+.as-actions{display:grid;gap:10px;margin-top:18px}
+.as-btn{appearance:none;border:0;border-radius:14px;padding:14px 16px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:filter .15s,transform .1s}
+.as-btn:active{transform:scale(.99)}.as-btn[disabled]{opacity:.65;cursor:progress}
+.as-btn--keep{background:#2563EB;color:#fff}.as-btn--keep:hover{filter:brightness(.94)}
+.as-btn--go{background:#fff;color:#2563EB;box-shadow:inset 0 0 0 1.5px #C9DBF7}
+.as-sheet[data-tone="danger"] .as-btn--go{color:#B91C1C;box-shadow:inset 0 0 0 1.5px #F5C2C2}
+.as-btn--go:hover{filter:brightness(.97)}
+@media (min-width:560px){.as-actions{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){.as-sheet,.as-backdrop{transition:none}}
+body.as-lock{overflow:hidden}

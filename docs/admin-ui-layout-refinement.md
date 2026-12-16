@@ -27,7 +27,7 @@ Artifacts kiểm tra riêng tại `storage/app/private/admin-ui-refine/`: helper
 
 ## Layout đã thực hiện
 
-- Toàn bộ UI Admin sử dụng Be Vietnam Pro, gồm tiêu đề, menu, card, bảng, form và Login. Logo thương hiệu giữ artwork gốc và khai báo font thương hiệu riêng.
+- Toàn bộ UI Admin sử dụng Be Vietnam Pro, gồm tiêu đề, menu, card, bảng, form và Login. Logo thương hiệu lấy từ `config/brand.php` (logo “Gối đôi” từ 13/12/2026) và khai báo font thương hiệu riêng; sidebar thu gọn dùng icon `brand.mark_url`.
 - Logo đầy đủ giảm từ 128px xuống 108px. Collapsed dùng crop biểu tượng chim 32px từ đúng `public/image/logothuonghieu.png`; không sửa ảnh gốc hoặc vẽ lại logo. Vùng logo giữ #F8F8F8.
 - Toggle desktop là icon tròn 28px, đặt tại mép phải Sidebar; không còn thanh button có chữ. Sidebar vẫn rộng 248px/80px, transition 200ms; main co giãn tương ứng.
 - Topbar, chuông, avatar/dropdown và tên Admin ở hàng ngang trên cùng đã bỏ hoàn toàn. Breadcrumb ở content; title/subtitle/action nằm trong header của từng trang. Tên Admin, role và Logout nằm ở footer Sidebar.

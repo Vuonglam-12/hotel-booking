@@ -1,4 +1,4 @@
-@extends('Layout')
+@extends('layout')
 @section('title','Angel — Đặt phòng')
 @section('content')
 <section style="max-width:800px;margin:60px auto;padding:28px;background:white;border:1px solid #E2E8F0;border-radius:16px;color:#142B49">

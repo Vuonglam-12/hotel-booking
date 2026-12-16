@@ -112,7 +112,7 @@ class CustomerNotification extends Model
             'type'        => 'review_submitted',
             'data'        => [
                 'title'     => '⭐ Cảm ơn bạn đã đánh giá!',
-                'message'   => "Đánh giá {$starDisplay} của bạn cho {$hotelName} đang chờ Admin duyệt.",
+                'message'   => "Đánh giá {$starDisplay} của bạn cho {$hotelName} đã được đăng trên trang khách sạn.",
                 'link'      => '/bookings',
                 'review_id' => $reviewId,
                 'hotel_name'=> $hotelName,

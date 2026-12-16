@@ -16,7 +16,7 @@ final class FixedSlotPlanner
     {
         $dates=$data['selected_dates'];sort($dates);$location=Location::findOrFail($data['location_id']);
         $excluded=array_map('strval',[...($data['_exclude_ids'] ?? []),...($data['excluded_ids'] ?? [])]);
-        $places=array_values(array_filter(app(PlaceAvailability::class)->filter($pool['places'],$location->name),fn($p)=>!array_intersect($excluded,array_map('strval',[$p['id'],$p['provider_place_id'],$p['source_place_id'] ?? '']))));
+        $places=array_values(array_filter(app(PlaceAvailability::class)->filter($pool['places'],$location->name),fn($p)=>!array_intersect($excluded,array_map('strval',[$p['id'] ?? '',$p['provider_place_id'] ?? '',$p['source_place_id'] ?? '']))));
         $places=app(PlanningPolicy::class)->unique($places,$data['_exclude_places'] ?? []);
         foreach($places as &$place)$place['opening_schedule']=$this->policy->schedule($place);unset($place);
         $places=array_values(array_filter($places,fn($p)=>!empty($p['opening_schedule'])));
@@ -31,7 +31,6 @@ final class FixedSlotPlanner
             if($part['title'])$result['title']=$part['title'];
         }
         $result['warnings']=array_values(array_unique([...$result['warnings'],...app(PlanningPolicy::class)->warnings($result['activities'],$data['estimated_budget'])]));
-        if(($pool['region']['provider'] ?? '')==='google_sheet')$result['warnings'][]=PlanningPolicy::UNVERIFIED_TRANSFER_NOTICE;
         $result['planning_metadata']['warnings']=$result['warnings'];
         return $result;
     }
@@ -57,7 +56,7 @@ final class FixedSlotPlanner
         foreach($eligible as $index=>$p){if(count($selected)>=$limit)break;$selected[$index]=$p;}
         ksort($selected);$candidates=array_values($selected);$plan=null;
         if($candidates){
-            $model=config('services.groq.model');if(!is_string($model)||$model==='')app(GeoapifyClient::class)->unavailable('Mô hình AI hiện chưa khả dụng.','groq_model_unavailable');
+            $model=AiGateway::model();if($model===null)app(GeoapifyClient::class)->unavailable('Mô hình AI hiện chưa khả dụng.','groq_model_unavailable');
             $facts=[];
             foreach($candidates as $id=>$p)$facts[]=['candidate_id'=>$id,'name'=>$p['name'],'category'=>$this->policy->category($p),
                 'description'=>mb_substr($p['description'] ?? '',0,200),'interests'=>array_slice($p['categories'] ?? [],0,6),'area'=>$p['area'] ?? null,

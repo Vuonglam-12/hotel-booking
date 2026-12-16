@@ -23,7 +23,7 @@ Ngày: **25/10/2026**. Đã chuẩn bị **21 bản nháp và 7 ảnh JPEG**. Kh
 
 ## 2. Đối chiếu 21 bản nháp
 
-**PASS:** 21 ID duy nhất, tên khớp database và kế hoạch; địa phương đề xuất đều tồn tại, đúng mapping Phase 5C.1. JSON và CSV trong gói khớp từng trường. Không có ID thiếu/thừa hoặc địa phương tự tạo. [CSV đủ 21 tên/ID](validation/experience-content-review.csv) ghi rõ địa phương hiện tại, đích, danh mục gốc/đề xuất và tình trạng ảnh.
+**PASS:** 21 ID duy nhất, tên khớp database và kế hoạch; địa phương đề xuất đều tồn tại, đúng mapping Phase 5C.1. JSON và CSV trong gói khớp từng trường. Không có ID thiếu/thừa hoặc địa phương tự tạo. [CSV đủ 21 tên/ID](validation/experiences/experience-content-review.csv) ghi rõ địa phương hiện tại, đích, danh mục gốc/đề xuất và tình trạng ảnh.
 
 **Khác biệt với database đang dùng:** 21 liên kết cũ vẫn chưa được sửa. Đây là thay đổi đã nằm trong kế hoạch, không phải lỗi ID/tên của gói mới.
 
@@ -74,7 +74,7 @@ Các bản ảnh đi kèm tên ảnh, tác giả, URL nguồn, URL giấy phép 
 - **PASS — 14 nhóm Chrome:** đủ 21 bản nháp và UTF-8; 7 JPEG đọc được; link nguồn/giấy phép từng ảnh; 3 địa phương mỗi nhóm 7 bản nháp; tình trạng ảnh 7/13/1; tìm tiếng Việt không dấu; empty/reset; đối chiếu nội dung; toàn ảnh/ghi công/Escape/focus; responsive 1440/768/390/320 px không tràn ngang; không lỗi JavaScript/CSP hoặc request ứng dụng/ra mạng từ preview.
 - **PASS:** gói duyệt đọc được, CRC ZIP hợp lệ, đúng 20 file gồm 6 tài liệu + 7 JPEG + 7 file ghi công; SHA-256 đủ 7 ảnh khớp manifest. Không chứa script nguồn, credential hoặc ảnh ID 20.
 - Gói duyệt: **1.331.441 byte**; SHA-256 `1a079d52d4e244786a687b0022bc7302a402a56b48afbfb53dd134447000c736`.
-- Bằng chứng gọn: [JSON kiểm tra](validation/experience-content-review.json), [CSV đối chiếu](validation/experience-content-review.csv). Snapshot catalog, trang nguồn, ảnh gốc và 5 ảnh chụp màn hình chỉ nằm trong thư mục riêng.
+- Bằng chứng gọn: [JSON kiểm tra](validation/experiences/experience-content-review.json), [CSV đối chiếu](validation/experiences/experience-content-review.csv). Snapshot catalog, trang nguồn, ảnh gốc và 5 ảnh chụp màn hình chỉ nằm trong thư mục riêng.
 - Công cụ mới: `tools/prepare-experience-review-images.php`, `tools/build-experience-content-review.py`, `tools/check-experience-content-preview.cjs`. Các công cụ này chỉ làm việc trên bộ duyệt riêng; không bootstrap Laravel, không có API/SQL cập nhật. Không sửa code ứng dụng hoặc chạy lại các test module đã PASS; không chạy full suite.
 
 ## 5. Trạng thái và bước tiếp theo

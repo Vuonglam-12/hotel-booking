@@ -153,6 +153,9 @@
             <a href="{{ route('home') }}" class="aurel-login-close" aria-label="Đóng trang đăng nhập">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke-width="1.8" stroke-linecap="round"/></svg>
             </a>
+            @unless(request()->boolean('popup'))
+                <div class="lang-switch--login">@include('partials.language-switch')</div>
+            @endunless
             <div class="aurel-login-logo">
             <a href="{{ route('home') }}" class="inline-flex items-center gap-2">
                 @include('partials.brand-logo')
@@ -396,7 +399,14 @@
 @endsection
 
 @push('scripts')
-<script src="https://accounts.google.com/gsi/client?hl=vi" async defer></script>
+<script>
+// Nút Google tự vẽ chữ theo tham số hl: dùng đúng ngôn ngữ khách đang chọn.
+document.head.appendChild(Object.assign(document.createElement('script'), {
+    src: 'https://accounts.google.com/gsi/client?hl=' + (window.AngelI18n?.lang === 'en' ? 'en' : 'vi'),
+    async: true,
+    defer: true
+}));
+</script>
 <script>
 // ========================
 // TAB SWITCH

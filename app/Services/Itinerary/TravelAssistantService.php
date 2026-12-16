@@ -60,6 +60,15 @@ final class TravelAssistantService
                 && preg_match('/\b(?:khu vui choi|cong vien (?:giai tri|nuoc)|theme park|water park)\b/',\Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($message)))) $decision['patch']['place_focus']='entertainment';
             elseif(in_array($decision['intent'],['explore','travel_question'],true)
                 && preg_match('/\b(?:an uong|quan an|nha hang|am thuc|ca phe|cafe)\b/',\Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($message))))$decision['patch']['place_focus']='food';
+            // Địa danh có trong danh mục du lịch nhưng chưa được bật: tự thêm như nút "Thêm tỉnh/thành khác" để chatbot không từ chối oan.
+            if(!empty($decision['patch']['destination_name']) && is_string($decision['patch']['destination_name'])){
+                $wanted=$decision['patch']['destination_name'];
+                $known=collect($locations)->contains(fn($l)=>\Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($l['name']))===\Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($wanted)));
+                if(!$known){
+                    try{app(DestinationService::class)->resolve($wanted);$locations=$this->catalog->locations();}
+                    catch(\Illuminate\Http\Exceptions\HttpResponseException){/* không có trong danh mục: giữ lời từ chối cũ */}
+                }
+            }
             $state=$this->memory->merge($context['state'] ?? [],$decision['patch'],$locations);
             // This editor only requests proposals; it never supplies confirmed calendar dates to commit().
             if ($plannerContext !== null) {

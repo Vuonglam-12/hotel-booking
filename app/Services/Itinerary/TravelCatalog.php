@@ -72,7 +72,10 @@ final class TravelCatalog
             if (isset($used[$index])) continue;
             $places[] = [...$place, 'id' => 'geo:'.substr(hash('sha256',$place['provider_place_id']),0,20), 'provider' => 'geoapify', 'region_verified' => $regionVerified];
         }
-        if (!$places && $focus === 'general') $this->geo->unavailable('Chưa đủ địa điểm được xác minh trong ranh giới này để lập lịch.', 'insufficient_places', 422);
+        if (!$places && $focus === 'general') {
+            DestinationService::markUpdating($locationId);
+            $this->geo->unavailable(DestinationService::updatingMessage(Location::findOrFail($locationId)->name), 'insufficient_places', 422);
+        }
         $locationName=Location::findOrFail($locationId)->name;
         $hours=app(\App\Services\Places\ItineraryHours::class);$withHours=[];
         foreach($places as $place){
@@ -84,6 +87,7 @@ final class TravelCatalog
         $places=$withHours;
         $places=array_map(fn($place)=>app(VisitInformation::class)->enrich($place,$locationName),$places);
         $places=app(PlaceAvailability::class)->filter($places,$locationName);
+        DestinationService::clearUpdating($locationId);
         return ['region' => $region, 'places' => $places];
     }
 
@@ -114,7 +118,7 @@ final class TravelCatalog
             $facts['lookup']['online_attempted']=!app(\App\Services\Places\SheetPlaceCatalog::class)->isPrimary($id);
             try {
                 $pool = $this->pool($id,false,$focus,$progress);$facts['lookup']['status']='complete';
-                if ($area=$this->geo->planningArea($pool['region'])) $facts['warnings'][]=$area['notice'];
+                if (($area=$this->geo->planningArea($pool['region'])) && !empty($area['notice'])) $facts['warnings'][]=$area['notice'];
                 $seen=[];$combined=[];
                 foreach([...$facts['places'],...$pool['places']] as $place) {
                     $key=$this->name($place['name']);if(isset($seen[$key]))continue;

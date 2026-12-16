@@ -2,25 +2,55 @@
 (() => {
     const $ = id => document.getElementById(id);
     const dashboard = $('revenueDashboard');
+    const accentColor = () => getComputedStyle(document.body).getPropertyValue('--admin-primary').trim() || '#2563EB';
     if (!dashboard) return;
     const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     const money = value => new Intl.NumberFormat('vi-VN', {maximumFractionDigits:2}).format(Number(value || 0)) + ' ₫';
     const integer = value => Number(value || 0).toLocaleString('vi-VN');
-    const methods = {demo:'Thanh toán DEMO',cash:'Tiền mặt',card:'Thẻ',banking:'Chuyển khoản ngân hàng',bank_transfer:'Chuyển khoản ngân hàng',
+    const methods = {demo:'Chuyển khoản QR',cash:'Tiền mặt',card:'Thẻ',banking:'Chuyển khoản ngân hàng',bank_transfer:'Chuyển khoản ngân hàng',
         manual_banking:'Chuyển khoản ngân hàng',sepay:'Chuyển khoản SePay',vnpay:'VNPay',momo:'MoMo',zalopay:'ZaloPay',unknown:'Chưa rõ phương thức'};
     const methodName = value => methods[value] || 'Phương thức khác';
     const empty = message => '<div class="empty-state">' + escape(message) + '</div>';
     const params = new URLSearchParams(location.search);
     const allowedPeriods = ['today','7days','30days','month','year','custom'];
-    let filters = {period:allowedPeriods.includes(params.get('period')) ? params.get('period') : 'today',
-        payment_scope:params.get('payment_scope') === 'demo' ? 'demo' : 'real'};
+    let filters = {period:allowedPeriods.includes(params.get('period')) ? params.get('period') : 'today'};
     if (filters.period === 'custom') {
         filters.date_from = params.get('date_from') || '';filters.date_to = params.get('date_to') || '';
         $('reportDateFrom').value = filters.date_from;$('reportDateTo').value = filters.date_to;
         $('reportDateForm').hidden = false;$('reportCustomToggle').setAttribute('aria-expanded','true');
     }
-    $('revenueScope').value = filters.payment_scope;
-    let serial = 0, controller, page = 1, lastPage = 1, busy = false, lineChart, donutChart;
+    let serial = 0, controller, page = 1, lastPage = 1, busy = false, lineChart, donutChart, reportData = null;
+
+    function renderReport() {
+        const group = $('reportGroup').value, rows = reportData ? reportData.report[group] : [];
+        $('reportGroupLabel').textContent = group === 'by_hotel' ? 'Khách sạn' : reportData?.group_by === 'month' ? 'Tháng' : 'Ngày';
+        const line = row => '<tr><td>' + escape(row.label) + '</td><td>' + integer(row.count) + '</td><td>' + escape(money(row.gross))
+            + '</td><td>' + escape(money(row.discount)) + '</td><td><strong>' + escape(money(row.total)) + '</strong></td></tr>';
+        $('reportTbody').innerHTML = rows.length ? rows.map(line).join('') : '<tr><td colspan="5" class="empty-state">Chưa có doanh thu trong kỳ đã chọn.</td></tr>';
+        $('reportTfoot').innerHTML = rows.length ? line(reportData.report.totals) : '';
+        $('reportExport').disabled = !rows.length;
+    }
+
+    function exportReport() {
+        if (!reportData) return;
+        const group = $('reportGroup').value, rows = reportData.report[group];
+        // Không để tên chứa tab/xuống dòng hoặc bị Excel hiểu thành công thức.
+        const text = value => String(value).replace(/[\t\r\n]+/g,' ').replace(/^(?=[=+\-@])/,"'");
+        // Ngày xuất dạng năm-tháng-ngày để Excel không đảo ngày với tháng.
+        const label = row => group === 'by_hotel' ? text(row.label) : reportData.group_by === 'day' ? row.key : 'Tháng ' + row.label;
+        const line = (row, name) => [name, row.count, Number(row.gross), Number(row.discount), Number(row.total)];
+        const table = [['BÁO CÁO DOANH THU'], ['Kỳ báo cáo: ' + reportData.period.label], [],
+            [$('reportGroupLabel').textContent, 'Số giao dịch', 'Tiền trước giảm (VND)', 'Giảm giá (VND)', 'Thực thu (VND)'],
+            ...rows.map(row => line(row, label(row))), line(reportData.report.totals, 'Tổng cộng')];
+        const content = '﻿' + table.map(row => row.join('\t')).join('\r\n');
+        // UTF-16 + tab: Excel mở đúng tiếng Việt và đúng cột mà không cần chọn gì thêm.
+        const units = Uint16Array.from({length:content.length},(_,index) => content.charCodeAt(index));
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([units],{type:'text/csv;charset=utf-16le'}));
+        link.download = 'bao-cao-doanh-thu_' + reportData.period.date_from + '_' + reportData.period.date_to + '.csv';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href),1000);
+    }
 
     function clearCharts() {
         for (const chart of [lineChart,donutChart]) {try {chart?.destroy();} catch {}}
@@ -34,6 +64,8 @@
 
     function placeholders(text) {
         clearCharts();
+        reportData = null;$('reportTbody').innerHTML = '<tr><td colspan="5" class="empty-state">' + escape(text) + '</td></tr>';
+        $('reportTfoot').innerHTML = '';$('reportExport').disabled = true;
         for (const id of ['kpi-total','kpi-monthly','kpi-tx','kpi-hotels']) $(id).textContent = '—';
         for (const id of ['revenueLineChart','topHotelsList','roomTypeList','upsellList','paymentMethodsList','monthSummaryGrid']) $(id).innerHTML = empty(text);
         $('transactionsTbody').innerHTML = '<tr><td colspan="6" class="empty-state">' + escape(text) + '</td></tr>';
@@ -62,7 +94,7 @@
                 series:[{name:'Doanh thu',data:rows.map(row => Number(row.total))}],
                 chart:{type:'area',height:224,fontFamily:'Be Vietnam Pro, sans-serif',toolbar:{show:false},animations:{enabled:false}},
                 stroke:{curve:'straight',width:2.5},fill:{type:'gradient',gradient:{opacityFrom:.25,opacityTo:.02}},
-                dataLabels:{enabled:false},colors:['#2563EB'],
+                dataLabels:{enabled:false},colors:[accentColor()],
                 xaxis:{categories:rows.map(row => row.label),tickAmount:Math.min(rows.length,8),labels:{style:{fontSize:'11px'},hideOverlappingLabels:true}},
                 yaxis:{min:0,labels:{formatter:value => new Intl.NumberFormat('vi-VN',{notation:'compact',maximumFractionDigits:1}).format(value)}},
                 tooltip:{y:{formatter:value => money(value)}},grid:{borderColor:'#e2e8f0',strokeDashArray:4},
@@ -100,7 +132,7 @@
         try {
             const chart = new ApexCharts($('paymentDonutChart'),{chart:{type:'donut',height:190,animations:{enabled:false}},
                 series:rows.map(row => Number(row.total)),labels:rows.map(row => methodName(row.method)),
-                legend:{show:false},dataLabels:{enabled:false},colors:['#2563eb','#0d9488','#f59e0b','#8b5cf6','#64748b'],
+                legend:{show:false},dataLabels:{enabled:false},colors:[accentColor(),'#0d9488','#f59e0b','#8b5cf6','#64748b'],
                 tooltip:{y:{formatter:value => money(value)}},plotOptions:{pie:{donut:{size:'68%'}}}});
             donutChart = chart;Promise.resolve(chart.render()).catch(()=>{});
         } catch {}
@@ -141,11 +173,13 @@
                 throw new Error(response.status === 401 || response.status === 403 ? 'Phiên Admin không còn hợp lệ. Vui lòng đăng nhập lại.' : 'Chưa tải được báo cáo. Bấm Cập nhật báo cáo để thử lại.');
             }
             if (!data?.period || !Array.isArray(data.series) || !Array.isArray(data.top_hotels) || !Array.isArray(data.transactions?.data)
-                || !Array.isArray(data.room_types) || !Array.isArray(data.payment_methods) || !Array.isArray(data.monthly_revenue) || !Array.isArray(data.services?.items)) throw new Error('Dữ liệu báo cáo chưa đầy đủ. Vui lòng tải lại.');
+                || !Array.isArray(data.room_types) || !Array.isArray(data.payment_methods) || !Array.isArray(data.monthly_revenue) || !Array.isArray(data.services?.items)
+                || !Array.isArray(data.report?.by_period) || !Array.isArray(data.report?.by_hotel)) throw new Error('Dữ liệu báo cáo chưa đầy đủ. Vui lòng tải lại.');
+            reportData = data;renderReport();
             $('kpi-total').textContent = money(data.total_revenue);$('kpi-monthly').textContent = money(data.last_month_revenue);
             $('kpi-month-label').textContent = 'Doanh thu tháng ' + data.last_month_label;
             $('kpi-tx').textContent = integer(data.total_transactions);$('kpi-hotels').textContent = integer(data.hotel_count);
-            $('revenueRange').textContent = data.period.scope_label + ' · ' + data.period.label;
+            $('revenueRange').textContent = 'Kỳ báo cáo: ' + data.period.label;
             $('topHotelsPeriod').textContent = 'Top 5 trong kỳ ' + data.period.label;
             $('revenueChartUnit').textContent = 'VND · Theo ' + (data.group_by === 'day' ? 'ngày' : 'tháng');
             renderChart(data.series,version);renderHotels(data.top_hotels);renderRoomTypes(data.room_types);
@@ -154,9 +188,17 @@
                 + '</div><div class="month-revenue">' + escape(money(row.total)) + '</div><div class="report-note">' + integer(row.count) + ' giao dịch</div></div>').join('');
             if (!$('reportDateFrom').value) $('reportDateFrom').value = data.period.date_from;
             if (!$('reportDateTo').value) $('reportDateTo').value = data.period.date_to;
-            if (!data.total_transactions) message('Chưa có ' + (filters.payment_scope === 'demo' ? 'thanh toán DEMO' : 'thanh toán thực tế')
-                + ' đủ điều kiện trong kỳ này. Hãy đổi khoảng ngày' + (filters.payment_scope === 'real' ? ' hoặc chọn Thanh toán DEMO để xem dữ liệu giả lập.' : '.'));
-            else if (filters.payment_scope === 'demo') message('Đang xem thanh toán DEMO. Số liệu này được theo dõi riêng với doanh thu thanh toán thực tế.');
+            if (!data.total_transactions) message('Chưa có doanh thu trong kỳ này. Hãy đổi khoảng ngày.');
+            if (!data.total_transactions && filters.period !== 'year') {
+                const button = document.createElement('button');
+                button.type = 'button';button.className = 'report-button';button.id = 'revenueShowYear';
+                button.style.marginLeft = '10px';button.textContent = 'Xem cả năm';
+                button.addEventListener('click',() => {
+                    $('reportDateForm').hidden = true;$('reportCustomToggle').setAttribute('aria-expanded','false');
+                    load({period:'year'});
+                });
+                $('revenueStatus').append(button);
+            }
             const url = new URL(location.href);for(const key of ['period','payment_scope','date_from','date_to','page'])url.searchParams.delete(key);
             for(const [key,value]of Object.entries({...filters,page:data.transactions.current_page}))url.searchParams.set(key,value);
             history.replaceState(null,'',url);
@@ -172,7 +214,7 @@
 
     dashboard.querySelectorAll('[data-period]').forEach(button=>button.addEventListener('click',()=>{
         $('reportDateForm').hidden = true;$('reportCustomToggle').setAttribute('aria-expanded','false');$('reportDateError').hidden = true;
-        load({period:button.dataset.period,payment_scope:$('revenueScope').value});
+        load({period:button.dataset.period});
     }));
     $('reportCustomToggle').addEventListener('click',()=>{
         const open = $('reportDateForm').hidden;$('reportDateForm').hidden = !open;$('reportCustomToggle').setAttribute('aria-expanded',String(open));if(open)$('reportDateFrom').focus();
@@ -187,10 +229,11 @@
         if (!error && (Date.parse(to.value+'T00:00:00Z')-Date.parse(from.value+'T00:00:00Z'))/86400000 > 365) {error = 'Mỗi báo cáo tối đa 366 ngày.';to.setAttribute('aria-invalid','true');}
         $('reportDateError').textContent = error;$('reportDateError').hidden = !error;
         if(error){(from.getAttribute('aria-invalid') === 'true' ? from : to).focus();return;}
-        load({period:'custom',date_from:from.value,date_to:to.value,payment_scope:$('revenueScope').value});
+        load({period:'custom',date_from:from.value,date_to:to.value});
     });
-    $('revenueScope').addEventListener('change',()=>load({...filters,payment_scope:$('revenueScope').value}));
     $('revenueReload').addEventListener('click',()=>load(filters,page));
+    $('reportGroup').addEventListener('change',renderReport);
+    $('reportExport').addEventListener('click',exportReport);
     $('transactionsPrev').addEventListener('click',()=>{if(!busy&&page>1)load(filters,page-1);});
     $('transactionsNext').addEventListener('click',()=>{if(!busy&&page<lastPage)load(filters,page+1);});
     const initialPage = Number(params.get('page'));

@@ -37,7 +37,7 @@ async function login(admin){await evaluate(`(async()=>{const r=await fetch(${JSO
   }
   if(mode.startsWith('legacy-renderer')) {
     await go('/profile');
-    const source=fs.readFileSync(path.join(root,'resources/views/Dashboard.blade.php'),'utf8');
+    const source=fs.readFileSync(path.join(root,'resources/views/dashboard.blade.php'),'utf8');
     const start=source.indexOf('function dashboardText(')>=0?source.indexOf('function dashboardText('):source.indexOf('async function loadItineraries()');
     const renderer=source.slice(start,source.indexOf('function closeItineraryModal(e)',start));
     const printStart=source.indexOf('function printItinerary()');

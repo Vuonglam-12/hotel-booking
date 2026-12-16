@@ -45,3 +45,31 @@
 .trip-field .trip-overnight-label{display:flex;align-items:center;gap:8px}.trip-field #tripActivityOvernight{width:18px;height:18px;min-height:18px;padding:0;margin:0;accent-color:#2563eb}.trip-opening-hours{margin-top:8px}.ai-visit-date{max-width:100%;min-width:0;border:1px solid #dfe5ee;border-radius:8px;padding:7px 9px;background:#fff;color:#142b49;font:inherit}
 .trip-assistant .ai-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.trip-assistant .ai-card-actions .ai-add-place{min-height:36px;border:1px solid #bfd4fa;background:#fff;color:#2563eb!important}.trip-map-link{margin-right:12px}
 @media(max-width:767px){.trip-progress{gap:10px;margin-bottom:24px;flex-wrap:wrap}.trip-progress .trip-steps{gap:14px}.trip-progress-actions{margin-left:auto;gap:6px}.trip-progress #tripSavedButton,.trip-progress #tripNewButton{font-size:0!important;gap:0;min-width:36px;padding:8px}.trip-progress-actions .account-icon{width:18px;height:18px}}
+/* Khu cảm hứng ở bước 1: chip điểm đến + cẩm nang gợi ý */
+.trip-planner:not([data-step="1"]) .trip-inspire{display:none}
+.trip-inspire{max-width:1080px;margin:34px auto 10px}.trip-inspire[hidden],.trip-inspire-block[hidden]{display:none}
+.trip-inspire-block{margin-bottom:34px}.trip-inspire h2{font-size:22px;letter-spacing:-.4px;margin:0 0 6px;color:#142B49}
+.trip-inspire-sub{margin:0 0 14px;color:#64748B;font-size:14px}.trip-inspire-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.trip-inspire-more{font-size:14px;font-weight:600;color:#2563EB;text-decoration:none}.trip-inspire-more:hover{text-decoration:underline}
+.trip-chips{display:flex;flex-wrap:wrap;gap:10px}
+.trip-chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 16px;border:1px solid #D7E0EC;border-radius:999px;background:#F1F5F9;color:#334155;font:inherit;font-weight:600;font-size:14px;cursor:pointer;transition:background .15s,border-color .15s}
+.trip-chip small{font-weight:500;font-size:12px;color:#64748B}.trip-chip:hover{background:#E6EEF9;border-color:#B9CFEC}
+.trip-chip[aria-pressed="true"]{background:#2563EB;border-color:#2563EB;color:#fff}.trip-chip[aria-pressed="true"] small{color:#DBEAFE}
+.trip-guide-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.trip-guide-card{display:flex;flex-direction:column;gap:6px;color:inherit;text-decoration:none;min-width:0}
+.trip-guide-cover{position:relative;display:block;aspect-ratio:3/2;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#CFE0F5,#9DBEE8)}
+.trip-guide-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}.trip-guide-card:hover .trip-guide-cover img{transform:scale(1.04)}
+.trip-guide-cover em{position:absolute;left:10px;top:10px;padding:3px 10px;border-radius:999px;background:rgb(255 255 255 / 92%);color:#1E3A8A;font-size:11px;font-style:normal;font-weight:700}
+.trip-guide-card strong{font-size:16px;line-height:1.35;color:#142B49;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.trip-guide-card:hover strong{color:#2563EB}
+.trip-guide-excerpt{font-size:13px;line-height:1.55;color:#64748B;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.trip-guide-card small{font-size:12px;color:#94A3B8}.trip-inspire-empty{margin:0;padding:14px 16px;border-radius:12px;background:#F8FAFC;border:1px dashed #CBD5E1;color:#64748B;font-size:14px}
+@media(max-width:1000px){.trip-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.trip-guide-grid{grid-template-columns:1fr}.trip-inspire h2{font-size:19px}}
+
+/* Thêm tỉnh/thành khác vào điểm đến */
+.trip-other{margin-top:8px}.trip-other-box{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.trip-other-box input{flex:1 1 240px;min-height:42px;padding:8px 12px;border:1px solid #CBD5E1;border-radius:10px;font:inherit}
+.trip-other-box input:focus{outline:2px solid #93C5FD;border-color:#2563EB}.trip-other-box span{flex:1 0 100%;font-size:13px;color:#64748B}
+
+.trip-field-hint{display:block;margin-top:5px;font-size:12px;line-height:1.5;color:#64748B}

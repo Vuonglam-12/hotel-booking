@@ -55,7 +55,7 @@ Không lấy giá thấp nhất của khách sạn gán cho mọi loại, không
 | InterContinental Phu Quoc Long Beach Resort (ID 60) | 10 | 3 → 24 | 4 / 3 | [Nguồn 1](https://www.google.com/travel/hotels/entity/ChoI9avPoJ-BloaZARoNL2cvMTFmeDc2Y2dubRAB/prices?hl=en&gl=vn&curr=VND&ap=MAA&ts=CAEaIAoCGgASGhIUCgcI6g8QCxgPEgcI6g8QCxgRGAIyAhAAKgkKBToDVk5EGgA&un=1&utm_campaign=sharing&utm_medium=link&utm_source=htls&ved=0CAAQ5JsGahcKEwi4t5rMiu6XAxUAAAAAHQAAAAAQAg) |
 | Regent Phu Quoc (ID 61) | 10 | 4 → 28 | 6 / 2 | [Nguồn 1](https://www.google.com/travel/hotels/entity/ChoI8O_B79fT5piSARoNL2cvMTFnbWhucXlndBAB/prices?hl=en&gl=vn&curr=VND&ap=MAA&ts=CAEaIAoCGgASGhIUCgcI6g8QDBgHEgcI6g8QDBgLGAQyAhAAKgkKBToDVk5EGgA&un=1&utm_campaign=sharing&utm_medium=link&utm_source=htls&ved=0CAAQ5JsGahcKEwiIm73hiu6XAxUAAAAAHQAAAAAQAg); [Nguồn 2](https://www.google.com/travel/hotels/entity/ChoI8O_B79fT5piSARoNL2cvMTFnbWhucXlndBAB/prices?hl=en&gl=vn&curr=VND&ap=MAA&ts=CAEaIAoCGgASGhIUCgcI6g8QCxgPEgcI6g8QCxgRGAIyAhAAKgkKBToDVk5EGgA&un=1&utm_campaign=sharing&utm_medium=link&utm_source=htls&ved=0CAAQ5JsGahcKEwi4utStgemXAxUAAAAAHQAAAAAQAw) |
 
-[Bảng chi tiết 362 loại: giá, tổng phòng, nguồn và mục còn thiếu](validation/room-admin-prices-inventory-2026-11-04.csv). [Manifest giá và bằng chứng](../database/data/reference-base-prices-2026-11-04.json). [Cấu hình tồn phòng](../database/data/room-inventory-configuration-2026-11-02.json).
+[Bảng chi tiết 362 loại: giá, tổng phòng, nguồn và mục còn thiếu](validation/rooms/room-admin-prices-inventory-2026-11-04.csv). [Manifest giá và bằng chứng](../database/data/reference-base-prices-2026-11-04.json). [Cấu hình tồn phòng](../database/data/room-inventory-configuration-2026-11-02.json).
 
 ## Thông báo Admin
 

@@ -19,7 +19,7 @@ class HotelRoomTypeService
     public static function enabled(): bool
     {
         if (config('roomtype-v2.production_manifest') !== null || config('roomtype-v2.prepared_routes',false)) return false;
-        return Schema::hasTable('hotel_room_type') && Schema::hasTable('hotel_room_type_image') && Schema::hasColumn('room', 'catalog_retired');
+        return \App\Support\SchemaMemo::hasTable('hotel_room_type') && \App\Support\SchemaMemo::hasTable('hotel_room_type_image') && \App\Support\SchemaMemo::hasColumn('room', 'catalog_retired');
     }
 
     public function record(int $hotel, int $type): HotelRoomType
@@ -39,6 +39,27 @@ class HotelRoomTypeService
         $effective = clone $legacy;
         foreach (['name','description','base_price','capacity','bed_type','status','amenities'] as $key) $effective->setAttribute($key, $record->$key);
         return $effective;
+    }
+
+    /** Same result as effective() for several types of one hotel in two queries instead of two per type. Unknown types are omitted. */
+    public function effectiveMany(int $hotel, array $typeIds): array
+    {
+        $typeIds = array_values(array_unique(array_map('intval', $typeIds)));
+        if (!$typeIds) return [];
+        $legacy = RoomType::whereIn('id', $typeIds)->get()->keyBy('id');
+        $records = self::enabled() ? HotelRoomType::where('hotel_id', $hotel)->whereIn('room_type_id', $typeIds)->get()->keyBy('room_type_id') : collect();
+        $out = [];
+        foreach ($typeIds as $id) {
+            $type = $legacy->get($id);
+            if (!$type) continue;
+            if ($record = $records->get($id)) {
+                $effective = clone $type;
+                foreach (['name','description','base_price','capacity','bed_type','status','amenities'] as $key) $effective->setAttribute($key, $record->$key);
+                $type = $effective;
+            }
+            $out[$id] = $type;
+        }
+        return $out;
     }
 
     public function index(int $hotel): array

@@ -96,6 +96,7 @@ final class ItineraryFixture
         if (!Schema::hasTable('itinerary_place_exclusion')) (require base_path('database/migrations/2026_10_30_000001_create_itinerary_place_exclusions.php'))->up();
         if(Schema::hasTable('travel_source_place') && !Schema::hasColumn('travel_source_place','opening_schedule'))(require base_path('database/migrations/2026_10_31_000002_add_source_place_opening_schedule.php'))->up();
         if (Schema::hasTable('itinerary_write_request')) {
+            if (Schema::hasTable('itinerary') && ! Schema::hasColumn('itinerary', 'planning_metadata')) (require base_path('database/migrations/2026_11_04_000001_add_itinerary_planning_metadata.php'))->up();
             return;
         }
         // Baseline matches the inspected signed INT / unsigned BIGINT production
@@ -160,5 +161,6 @@ final class ItineraryFixture
         DB::table('itinerary')->insert(['id' => 1, 'customer_id' => 41, 'location_id' => 901, 'title' => 'Legacy preserved', 'status' => 'draft']);
         DB::table('itinerary_item')->insert(['id' => 1, 'itinerary_id' => 1, 'day_number' => 1, 'order_in_day' => 1, 'title' => 'Legacy item preserved']);
         (require base_path('database/migrations/2026_10_23_000002_add_itinerary_trip_management.php'))->up();
+        if (! Schema::hasColumn('itinerary', 'planning_metadata')) (require base_path('database/migrations/2026_11_04_000001_add_itinerary_planning_metadata.php'))->up();
     }
 }

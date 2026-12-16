@@ -2748,3 +2748,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #bookingDetailHeading:focus {
     outline: none;
 }
+
+/* Hộp xác nhận trong khu vực tài khoản: trượt từ dưới lên (cùng kiểu với AngelSheet ở trang thanh toán). */
+#confirmModal { align-items: flex-end; padding: 0; background: rgb(15 28 48 / 48%); }
+#confirmModal .modal-box { max-width: 520px; margin: 0 12px 12px; padding: 22px 22px 20px; border-radius: 24px 24px 20px 20px; box-shadow: 0 -12px 50px rgb(15 28 48 / 28%); }
+#confirmModal.open .modal-box { animation: account-sheet-up .32s cubic-bezier(.2, .9, .25, 1); }
+#confirmModal .modal-box::before { content: ''; display: block; width: 42px; height: 5px; margin: -8px auto 14px; border-radius: 5px; background: #d5deec; }
+@keyframes account-sheet-up { from { transform: translateY(110%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { #confirmModal.open .modal-box { animation: none; } }

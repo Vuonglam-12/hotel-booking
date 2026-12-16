@@ -48,6 +48,12 @@ const synthetic = `
       if(__logoutMode==='deferred')return new Promise(resolve=>window.__releaseLogout=()=>resolve(response({revoked:true})));
       return response({revoked:true});
     }
+    if(url.pathname==='/api/me/settings') {
+      const defaults={motion:'system',language:'vi',notifications:{trip_reminders:true,offers:false,product_news:false},defaults:{guests:2,pace:'moderate',food_restrictions:[]}};
+      const stored=JSON.parse(localStorage.getItem('__syntheticSettings')||'null')||defaults;
+      if(opts.method==='PUT'){const patch=JSON.parse(opts.body);Object.assign(stored,patch,patch.notifications?{notifications:{...stored.notifications,...patch.notifications}}:{});localStorage.setItem('__syntheticSettings',JSON.stringify(stored));}
+      return response({data:stored,deletion_request:null});
+    }
     if(url.pathname==='/api/me/avatar') {
       if(__avatarFails==='deferred')return new Promise(resolve=>window.__releaseAvatar=()=>resolve(response({message:'Synthetic avatar rejected'},422)));
       return response(__avatarFails?{message:'Synthetic avatar rejected'}:{avatar_url:'/image/placeholders/accommodation.svg'},__avatarFails?422:200);
@@ -138,15 +144,15 @@ async function check(name, expression) {
     await go('settings');await wait('document.getElementById("settingsContent").hidden===false');
     await check('Settings route and sidebar state are correct','location.pathname==="/settings" && document.querySelector(".sidebar-nav-item.active")?.dataset.nav==="settings"');
     await check('Settings loading resolves into content','document.getElementById("settingsLoadState").hidden && !document.getElementById("settingsContent").hidden');
-    await check('Transactional notifications remain mandatory','document.querySelector(".settings-required-badge").textContent.includes("Luôn bật") && document.body.textContent.includes("Booking, Payment, Invoice")');
-    await check('Missing optional channel uses an honest empty state without a fake toggle','document.querySelector(".settings-empty-preference").textContent.includes("Chưa có tùy chọn") && !document.querySelector("input[type=checkbox]") && !__requests.some(r=>r.path.includes("preference"))');
-    await check('Language currency and theme are readonly system information','document.querySelector(".settings-system-list").textContent.includes("Tiếng Việt") && document.querySelector(".settings-system-list").textContent.includes("VND") && document.querySelector(".settings-system-list").textContent.includes("Sáng") && document.querySelectorAll(".settings-system-list select").length===0');
+    await check('Optional notification toggles come from the account settings (reminders on, offers and news off)','document.querySelector("[data-notify=trip_reminders]").checked && !document.querySelector("[data-notify=offers]").checked && !document.querySelector("[data-notify=product_news]").checked');
     await evaluate('document.getElementById("accountMotion").value="reduced";document.getElementById("accountMotion").dispatchEvent(new Event("change"))');
-    await check('Browser motion preference reports confirmed persistence','localStorage.getItem("aurel_account_motion")==="reduced" && document.documentElement.dataset.accountMotion==="reduced" && document.getElementById("motionStatus").classList.contains("success")');
+    await wait('JSON.parse(localStorage.getItem("__syntheticSettings")||"{}").motion==="reduced"');
+    await check('Motion preference is saved to the account via PUT /api/me/settings and applied','document.documentElement.dataset.accountMotion==="reduced" && __requests.some(r=>r.path==="/api/me/settings" && r.method==="PUT" && JSON.parse(r.body).motion==="reduced")');
     await go('settings');await wait('document.getElementById("settingsContent").hidden===false');
-    await check('Browser motion preference survives reload','document.getElementById("accountMotion").value==="reduced" && document.documentElement.dataset.accountMotion==="reduced"');
-    await evaluate('window.__originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new Error("Synthetic storage denied")};document.getElementById("accountMotion").value="system";document.getElementById("accountMotion").dispatchEvent(new Event("change"));Storage.prototype.setItem=__originalSet');
-    await check('Storage failure is reported without claiming persistence','document.getElementById("motionStatus").classList.contains("error") && document.getElementById("motionStatus").textContent.includes("không cho phép lưu") && localStorage.getItem("aurel_account_motion")==="reduced"');
+    await check('Account motion preference survives reload (read back from the account)','document.getElementById("accountMotion").value==="reduced" && document.documentElement.dataset.accountMotion==="reduced"');
+    await evaluate('document.querySelector("[data-notify=offers]").click()');
+    await wait('JSON.parse(localStorage.getItem("__syntheticSettings")||"{}").notifications?.offers===true');
+    await check('Toggling offers notifications saves only that option','JSON.parse(localStorage.getItem("__syntheticSettings")).notifications.trip_reminders===true');
     for(const width of [320,375,768,1024,1440]) {
       await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<768});await new Promise(resolve=>setTimeout(resolve,100));
       await check('Settings fits '+width+'px','document.documentElement.scrollWidth<=document.documentElement.clientWidth && document.querySelector(".settings-grid").scrollWidth<=document.querySelector(".settings-grid").clientWidth');
@@ -310,13 +316,11 @@ async function check(name, expression) {
   await check('Password inputs remain masked without eye controls','!document.querySelector("#passwordForm .password-toggle") && ["pwCurrent","pwNew"].every(id=>document.getElementById(id).type==="password")');
   await go('profile#password');await wait('location.pathname==="/password"');
   await check('Legacy profile password hash redirects to the security page','document.querySelector(".sidebar-nav-item.active").dataset.nav==="password"');
-  await go('settings');await evaluate('document.getElementById("accountMotion").value="reduced";document.getElementById("accountMotion").dispatchEvent(new Event("change"))');
-  await check('Settings reduced motion is applied and stored only in this browser','localStorage.getItem("aurel_account_motion")==="reduced" && document.documentElement.dataset.accountMotion==="reduced" && !__requests.length && document.getElementById("motionStatus").textContent.includes("Đã lưu")');
+  await go('settings');await wait('document.getElementById("settingsContent").hidden===false');await evaluate('document.getElementById("accountMotion").value="reduced";document.getElementById("accountMotion").dispatchEvent(new Event("change"))');
+  await wait('JSON.parse(localStorage.getItem("__syntheticSettings")||"{}").motion==="reduced"');
+  await check('Settings reduced motion is applied and stored on the account','document.documentElement.dataset.accountMotion==="reduced" && __requests.some(r=>r.path==="/api/me/settings" && r.method==="PUT")');
   await go('profile');await check('Reduced motion survives navigation','document.documentElement.dataset.accountMotion==="reduced"');
-  await go('settings');await check('Settings reload restores selected preference','document.getElementById("accountMotion").value==="reduced"');
-  await evaluate('window.__originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new Error("Synthetic storage denied")};document.getElementById("accountMotion").value="system";document.getElementById("accountMotion").dispatchEvent(new Event("change"));Storage.prototype.setItem=__originalSet');
-  await check('Settings storage failure does not claim persistence','document.getElementById("motionStatus").textContent.includes("không cho phép lưu") && document.documentElement.dataset.accountMotion==="system" && localStorage.getItem("aurel_account_motion")==="reduced"');
-  await evaluate('document.getElementById("accountMotion").dispatchEvent(new Event("change"))');
+  await go('settings');await wait('document.getElementById("settingsContent").hidden===false');await check('Settings reload restores selected preference','document.getElementById("accountMotion").value==="reduced"');
   await go('bookings');await wait('!!document.querySelector(".booking-card")');
 
   await evaluate('__deferBookingStatus="pending";document.querySelector("[data-tab=pending]").click();document.querySelector("[data-tab=confirmed]").click()');await wait('!!document.querySelector(".booking-card")');

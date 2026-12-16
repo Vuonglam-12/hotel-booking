@@ -56,10 +56,10 @@ class AdminController extends Controller
             : null;
 
         // ── Doanh thu tháng này vs tháng trước ──
-        $revenueThisMonth = Payment::withoutDemo()->where('payment_status', 'success')
+        $revenueThisMonth = Payment::where('payment_status', 'success')
             ->whereMonth('paid_at', $thisMonth)->whereYear('paid_at', $thisYear)
             ->sum('amount');
-        $revenueLastMonth = Payment::withoutDemo()->where('payment_status', 'success')
+        $revenueLastMonth = Payment::where('payment_status', 'success')
             ->whereMonth('paid_at', $lastMonth->month)->whereYear('paid_at', $lastMonth->year)
             ->sum('amount');
         $revenueChange = $revenueLastMonth > 0
@@ -105,7 +105,7 @@ class AdminController extends Controller
         // ── Doanh thu 7 ngày gần nhất ──
         $revenue7days = collect(range(6, 0))->map(function ($daysAgo) {
             $date   = now()->subDays($daysAgo);
-            $amount = Payment::withoutDemo()->where('payment_status', 'success')
+            $amount = Payment::where('payment_status', 'success')
                 ->whereDate('paid_at', $date->toDateString())
                 ->sum('amount');
             $dayNames = ['CN','T2','T3','T4','T5','T6','T7'];
@@ -126,6 +126,9 @@ class AdminController extends Controller
             'pending_bookings'     => Booking::where('status', 'pending')->count(),
             'recent_bookings'      => $recentBookings,
             'pending_reviews_list' => $pendingReviewsList,
+            'new_reviews'          => Review::where('status', 'approved')->where('created_at', '>=', now()->subDays(7))->count(),
+            'latest_reviews_list'  => Review::with(['customer:id,name', 'hotel:id,name'])->where('status', 'approved')->orderByDesc('created_at')->orderByDesc('id')->take(5)->get()
+                ->map(fn($r) => ['id'=>$r->id,'rating'=>$r->rating,'comment'=>$r->comment,'created_at'=>$r->created_at,'user'=>$r->customer ? ['name'=>$r->customer->name] : null,'hotel'=>$r->hotel ? ['name'=>$r->hotel->name] : null]),
             'revenue_7days'        => $revenue7days,
         ]);
     }
@@ -186,7 +189,7 @@ class AdminController extends Controller
         ]);
         if (\App\Support\LocalBookingDemo::isDemo((int)$id)) {
             \App\Support\LocalBookingDemo::assertRequest($request);
-            abort_unless($request->status==='completed',422,'Hãy mở “Xử lý thanh toán” để cập nhật kết quả thanh toán.');
+            abort_unless($request->status==='completed',422,'Đơn thanh toán được payOS tự xác nhận; mở “Chi tiết thanh toán” để xem hoặc bấm “Kiểm tra lại với payOS”.');
             return response()->json(app(\App\Services\LocalBookingDemoService::class)->completeStay((int)$id,(int)$request->user('admin')->id));
         }
 
@@ -617,7 +620,7 @@ class AdminController extends Controller
 
         $query = Customer::withCount(['bookings', 'reviews', 'wishlist'])
             ->withSum(['payments as total_spent' => function($q) {
-                $q->withoutDemo()->where('payment_status', 'success');
+                $q->where('payment_status', 'success');
             }], 'amount')
             ->orderBy('created_at', 'desc');
 
@@ -633,7 +636,7 @@ class AdminController extends Controller
             'total'       => Customer::count(),
             'new_month'   => Customer::whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count(),
             'total_booking' => \App\Models\Booking::count(),
-            'total_revenue' => \App\Models\Payment::withoutDemo()->where('payment_status','success')->sum('amount'),
+            'total_revenue' => \App\Models\Payment::where('payment_status','success')->sum('amount'),
         ];
 
         $customers = $query->paginate($request->per_page ?? 20);
@@ -658,7 +661,7 @@ class AdminController extends Controller
 
         $customer = Customer::withCount(['bookings', 'reviews'])
             ->withSum(['payments as total_spent' => function($q) {
-                $q->withoutDemo()->where('payment_status', 'success');
+                $q->where('payment_status', 'success');
             }], 'amount')
             ->findOrFail($id);
             $customer->avatar_url = $customer->avatar_url
@@ -694,15 +697,9 @@ class AdminController extends Controller
     {
         $this->checkAdmin($request);
 
-        $data=$request->validate(['search'=>'nullable|string|max:120','status'=>'nullable|in:pending,approved,hidden','rating'=>'nullable|integer|between:1,5','max_rating'=>'nullable|integer|between:1,5','per_page'=>'sometimes|integer|between:1,100','page'=>'sometimes|integer|min:1']);
+        $data=$request->validate(['search'=>'nullable|string|max:120','status'=>'nullable|in:approved,hidden','rating'=>'nullable|integer|between:1,5','max_rating'=>'nullable|integer|between:1,5','per_page'=>'sometimes|integer|between:1,100','page'=>'sometimes|integer|min:1']);
         $service=app(\App\Services\Admin\ReviewService::class);
         return response()->json(array_merge($service->getList($data)->toArray(),['stats'=>$service->stats()]));
-    }
-
-    public function updateReviewStatus(Request $request,int $id)
-    {
-        $this->checkAdmin($request);$data=$request->validate(['status'=>'required|in:pending,approved,hidden']);
-        return response()->json(['message'=>'Đã cập nhật trạng thái đánh giá.','review'=>app(\App\Services\ReviewService::class)->moderate($id,$data['status'])]);
     }
 
     public function deleteReview(Request $request, $id)
@@ -722,7 +719,7 @@ class AdminController extends Controller
     {
         $this->checkAdmin($request);
         return response()->json(app(\App\Services\Admin\RevenueService::class)->getSummary($request->only([
-            'period', 'date_from', 'date_to', 'payment_scope', 'page',
+            'period', 'date_from', 'date_to', 'page',
         ])))->header('Cache-Control', 'no-store');
     }
     

@@ -1,0 +1,11 @@
+/* Trang "Đơn thuê xe của tôi". */
+.car-orders{max-width:900px}
+.co-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.co-head h1{margin:0;font-size:24px}
+.co-actions{display:flex;gap:10px;flex-wrap:wrap}
+.co-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 18px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#111827;font:600 14px inherit;text-decoration:none}
+.co-btn:hover{border-color:#2563eb;color:#2563eb}.co-btn--primary{border-color:#2563eb;background:#2563eb;color:#fff}.co-btn--primary:hover{background:#1d4ed8;color:#fff}
+.co-state{margin:0 0 12px;color:#64748b;font-size:14px}.co-state:empty{display:none}
+.co-card{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;margin-bottom:10px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;color:inherit;text-decoration:none}
+.co-card:hover{border-color:#2563eb;box-shadow:0 4px 14px rgb(37 99 235 / 10%)}
+.co-card small{color:#64748b}.co-card span:last-child{text-align:right}

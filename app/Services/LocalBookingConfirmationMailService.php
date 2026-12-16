@@ -54,6 +54,13 @@ final class LocalBookingConfirmationMailService
         } finally { if (is_file($temporary)) unlink($temporary); }
     }
 
+    /** Explicit operator action only: forget the delivery journal so the email can be attempted again. */
+    public function resetJournal(int $bookingId): bool
+    {
+        $path = $this->path($bookingId);
+        return is_file($path) && unlink($path);
+    }
+
     public function status(int $bookingId): array
     {
         if (config('booking-demo.confirmation_mail_enabled') !== true) return ['status'=>'disabled'];
@@ -99,13 +106,13 @@ final class LocalBookingConfirmationMailService
                 || (int)$payment->booking_id!==$bookingId || (int)$invoice->customer_id!==(int)$booking->customer_id
                 || (string)$payment->getRawOriginal('amount')!==(string)$booking->getRawOriginal('total_price')
                 || (string)$invoice->getRawOriginal('total')!==(string)$booking->getRawOriginal('total_price')
-                || !filter_var($booking->customer?->email, FILTER_VALIDATE_EMAIL)) {
+                || !($to = app(\App\Services\BookingGuestService::class)->recipient($db, $bookingId, $booking->customer?->email))) {
                 throw new \RuntimeException('A paid booking and matching invoice are required.');
             }
             $record = ['status'=>'preparation_failed','booking_id'=>$bookingId,'payment_id'=>(int)$payment->id,
-                'recipient_sha256'=>hash('sha256', mb_strtolower($booking->customer->email)),
+                'recipient_sha256'=>hash('sha256', mb_strtolower($to)),
                 'attempts'=>($record['attempts'] ?? 0)+1,'updated_at'=>now()->toIso8601String()];
-            $mail = (new BookingConfirmed($booking, $marker->room_name))->to($booking->customer->email);
+            $mail = (new BookingConfirmed($booking, $marker->room_name))->to($to);
             $mail->withSymfonyMessage(static function ($message) use ($path) {
                 $message->getHeaders()->addIdHeader('Message-ID', basename($path, '.json').'@aurel.local');
             });

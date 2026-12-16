@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4EEFB"/><stop offset="1" stop-color="#C6DAF3"/></linearGradient>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F3B69"/><stop offset="1" stop-color="#4A78B8"/></linearGradient>
+    <linearGradient id="head" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FA8DB"/><stop offset="1" stop-color="#5C8CC8"/></linearGradient>
+    <linearGradient id="quilt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8DB6E6"/><stop offset="1" stop-color="#6A9AD6"/></linearGradient>
+    <linearGradient id="pillow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E3ECF8"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE7B0" stop-opacity=".85"/><stop offset="1" stop-color="#FFE7B0" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#wall)"/>
+  <!-- cửa sổ trời đêm, hai bên -->
+  <g opacity=".9" transform="translate(0 40)">
+    <rect x="70" y="70" width="250" height="400" rx="125" fill="#fff"/><rect x="84" y="84" width="222" height="372" rx="111" fill="url(#night)"/>
+    <circle cx="232" cy="190" r="34" fill="#FFF3D1"/><circle cx="246" cy="180" r="30" fill="#2A4B7E"/>
+    <g fill="#fff" opacity=".9"><circle cx="140" cy="150" r="3"/><circle cx="190" cy="270" r="2.4"/><circle cx="130" cy="330" r="2"/><circle cx="250" cy="320" r="2.6"/><circle cx="170" cy="210" r="1.8"/></g>
+    <path d="M195 84V456M84 270H306" stroke="#fff" stroke-width="8" opacity=".9"/>
+    <rect x="1280" y="70" width="250" height="400" rx="125" fill="#fff"/><rect x="1294" y="84" width="222" height="372" rx="111" fill="url(#night)"/>
+    <circle cx="1400" cy="200" r="34" fill="#FFF3D1"/><circle cx="1414" cy="190" r="30" fill="#2A4B7E"/>
+    <g fill="#fff" opacity=".9"><circle cx="1350" cy="150" r="3"/><circle cx="1470" cy="280" r="2.4"/><circle cx="1330" cy="340" r="2"/><circle cx="1440" cy="120" r="2.6"/><circle cx="1380" cy="260" r="1.8"/></g>
+    <path d="M1405 84V456M1294 270H1516" stroke="#fff" stroke-width="8" opacity=".9"/>
+  </g>
+  <!-- đèn ngủ + tab đầu giường -->
+  <circle cx="120" cy="690" r="170" fill="url(#glow)"/><circle cx="1480" cy="690" r="170" fill="url(#glow)"/>
+  <g><rect x="40" y="760" width="170" height="140" rx="10" fill="#9DBEE8"/><rect x="1390" y="760" width="170" height="140" rx="10" fill="#9DBEE8"/>
+    <rect x="112" y="705" width="16" height="55" fill="#2F5E9E"/><path d="M80 705 L96 640 H144 L160 705Z" fill="#FFF3D1"/>
+    <rect x="1472" y="705" width="16" height="55" fill="#2F5E9E"/><path d="M1440 705 L1456 640 H1504 L1520 705Z" fill="#FFF3D1"/></g>
+  <!-- giường: đầu giường, 2 gối, chăn -->
+  <g opacity=".88"><rect x="250" y="520" width="1100" height="380" rx="60" fill="url(#head)"/>
+  <g fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="3"><rect x="290" y="560" width="1020" height="300" rx="40"/></g>
+  <rect x="270" y="760" width="1060" height="140" rx="26" fill="#EAF2FC"/>
+  <g>
+    <rect x="470" y="660" width="320" height="150" rx="56" fill="url(#pillow)"/><path d="M500 690 Q630 710 760 690" stroke="#C9D9EE" stroke-width="3" fill="none"/>
+    <rect x="810" y="660" width="320" height="150" rx="56" fill="url(#pillow)"/><path d="M840 690 Q970 710 1100 690" stroke="#C9D9EE" stroke-width="3" fill="none"/>
+  </g>
+  <path d="M250 800 Q800 760 1350 800 V900 H250Z" fill="url(#quilt)"/>
+  <path d="M250 800 Q800 760 1350 800" stroke="#fff" stroke-opacity=".7" stroke-width="10" fill="none"/>
+  <path d="M250 840 Q800 804 1350 840" stroke="#fff" stroke-opacity=".25" stroke-width="4" fill="none"/>
+</g>
+</svg>

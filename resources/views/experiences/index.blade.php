@@ -1,4 +1,4 @@
-@extends('Layout')
+@extends('layout')
 @section('title', 'Trải nghiệm — Mỗi điểm đến, một góc nhìn mới')
 @section('description', 'Khám phá địa điểm tham quan, ẩm thực, vui chơi và hoạt động địa phương trên Angel.')
 @section('content')

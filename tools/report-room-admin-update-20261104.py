@@ -25,7 +25,7 @@ for hotel in dict.fromkeys(r['hotel_id'] for r in types):
     for room in current:
         reference=by_type.get(room['id'])
         details.append({'hotel_id':hotel,'hotel':room['hotel'],'hotel_room_type_id':room['id'],'room_type_id':room['room_type_id'],'room_type':room['name'],'base_price_vnd':room['base_price'],'managed_rooms':room['total_rooms'],'price_state':'Vừa điền từ nguồn' if reference else 'Giữ giá đã có' if room['base_price'] is not None else 'Chưa có giá xác minh khớp hạng','source_url':reference['source_url'] if reference else '', 'checked_on':reference['checked_on'] if reference else '', 'reference_check_in':reference['check_in'] if reference else '', 'reference_check_out':reference['check_out'] if reference else '', 'source_room':reference['source_room_name'] if reference else '', 'source_conditions':reference['source_offer_text'] if reference else ''})
-lines+=['','[Bảng chi tiết 362 loại: giá, tổng phòng, nguồn và mục còn thiếu](validation/room-admin-prices-inventory-2026-11-04.csv). [Manifest giá và bằng chứng](../database/data/reference-base-prices-2026-11-04.json). [Cấu hình tồn phòng](../database/data/room-inventory-configuration-2026-11-02.json).','',
+lines+=['','[Bảng chi tiết 362 loại: giá, tổng phòng, nguồn và mục còn thiếu](validation/rooms/room-admin-prices-inventory-2026-11-04.csv). [Manifest giá và bằng chứng](../database/data/reference-base-prices-2026-11-04.json). [Cấu hình tồn phòng](../database/data/room-inventory-configuration-2026-11-02.json).','',
 '## Thông báo Admin','',
 '- Hiện đồng thời từng lỗi: tên/giá/sức chứa/tổng phòng chưa nhập; giá sai định dạng hoặc âm; số lượng/sức chứa không nguyên, dưới hoặc vượt giới hạn; tầng/giường/mô tả/tiện nghi/trạng thái không hợp lệ.',
 '- Có danh sách lỗi bấm để tới đúng ô, viền đỏ và hướng dẫn dưới từng ô. Lỗi của ô được cập nhật khi nhập lại; đặt con trỏ vào ô đầu tiên cần sửa. Áp dụng trang chi tiết khách sạn và modal loại phòng.',
@@ -41,7 +41,7 @@ lines+=['','[Bảng chi tiết 362 loại: giá, tổng phòng, nguồn và mụ
 'Phần giá chưa hoàn tất: 130 loại chưa có báo giá khớp đủ rõ hoặc nguồn không cung cấp giá phòng theo hạng. Một số nguồn trả yêu cầu xác minh người dùng; không vượt qua CAPTCHA, không tự chế giá để lấp đủ bảng.','']
 (root/'docs/room-admin-update-2026-11-04.md').write_text('\n'.join(lines),encoding='utf8')
 for file,data in [('room-admin-prices-inventory-2026-11-04.csv',details),('room-admin-hotels-2026-11-04.csv',rows)]:
-    with (root/'docs/validation'/file).open('w',encoding='utf-8-sig',newline='') as f:
+    with (root/'docs/validation/rooms'/file).open('w',encoding='utf-8-sig',newline='') as f:
         writer=csv.DictWriter(f,fieldnames=list(data[0]));writer.writeheader();writer.writerows(data)
 summary={'updated_on':'2026-11-04','hotels':len(rows),'types':len(types),'physical_rooms':inventory['physical'],'managed_rooms':inventory['managed'],'new_rooms':stock['rooms_added'],'new_base_prices':prices['result']['base_prices_filled'],'priced_types':sum(r['base_price'] is not None for r in types),'missing_base_prices':sum(r['base_price'] is None for r in types),'pending_rooms':inventory['pending_without_price'],'new_rooms_ready':prices['result']['new_rooms_ready'],'zero_inventory_types':sum(r['total_rooms']==0 for r in types),'price_preservation':prices['old_rooms_bookings_images_rates_and_other_fields_preserved']}
 (work/'final-summary-20261104.json').write_text(json.dumps(summary,indent=2),encoding='utf8');print(json.dumps(summary))

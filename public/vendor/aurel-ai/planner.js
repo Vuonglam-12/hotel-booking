@@ -91,7 +91,8 @@
     }
     function formData() {
         return {location_id:Number($('tripDestination').value), duration_days:Number($('tripDays').value), people:Number($('tripPeople').value),
-            estimated_budget:$('tripBudget').value === '' ? null : Number($('tripBudget').value), stay_mode:document.querySelector('[name=tripStay]:checked').value};
+            estimated_budget:$('tripBudget').value === '' ? null : Number($('tripBudget').value), stay_mode:document.querySelector('[name=tripStay]:checked').value,
+            pace:$('tripPace').value, ...(accountDefaults?.food_restrictions?.length ? {food_restrictions:accountDefaults.food_restrictions} : {}), ...($('tripStartDate').value ? {visit_start_date:$('tripStartDate').value} : {})};
     }
     function itemData(item) {
         return {id:item.id || null, item_type:item.item_type || 'activity', title:item.title, place_name:item.place_name || null,
@@ -158,19 +159,49 @@
     function fillForm() {
         if (!trip) return;
         $('tripDestination').value = trip.location_id; $('tripDays').value = trip.duration_days; $('tripPeople').value = trip.people;
-        $('tripBudget').value = trip.estimated_budget ?? ''; const option = document.querySelector('[name=tripStay][value="' + trip.stay_mode + '"]'); if (option) option.checked = true;
+        $('tripBudget').value = trip.estimated_budget ?? ''; $('tripStartDate').value = trip.visit_start_date || ''; $('tripPace').value = ({relaxed:'relaxed',packed:'packed'})[trip.pace] || 'moderate'; const option = document.querySelector('[name=tripStay][value="' + trip.stay_mode + '"]'); if (option) option.checked = true;
         $('tripGenerate').querySelector('span').textContent = 'Cập nhật thông tin'; syncStay();
     }
     async function loadDestinations() {
         $('tripRetryDestinations').hidden = true; $('tripDestinationStatus').textContent = 'Đang tải…';
         try {
-            const result = await api('/v2/itineraries/destinations'); destinations = result.data || []; restrictions = result.place_restrictions || [];
+            const result = await api('/v2/itineraries/destinations'); destinations = result.data || []; restrictions = result.place_restrictions || []; fillSuggestions(result.suggestions || []);
             document.dispatchEvent(new Event('aurel:place-restrictions'));
-            $('tripDestination').replaceChildren(new Option('Chọn điểm đến của bạn', ''), ...destinations.map(d => new Option(d.name, d.id)));
+            $('tripDestination').replaceChildren(new Option('Chọn điểm đến của bạn', ''), ...destinations.map(destinationOption));
             $('tripDestination').disabled = !destinations.length; $('tripGenerate').disabled = !destinations.length;
             $('tripDestinationStatus').textContent = destinations.length ? '' : 'Chưa có điểm đến được hỗ trợ.';
-            if (trip) fillForm();
+            if (trip) fillForm(); else applyAccountDefaults();
         } catch (e) { $('tripDestinationStatus').textContent = e.message; $('tripRetryDestinations').hidden = false; notice(e.message, true, e.login); }
+    }
+    // Mặc định lưu trong Cài đặt tài khoản (số khách, nhịp độ, kiêng ăn): chỉ điền khi người dùng chưa sửa gì.
+    let accountDefaults = null, defaultsApplied = false;
+    async function applyAccountDefaults() {
+        if (defaultsApplied) return; defaultsApplied = true;
+        try { accountDefaults = (await api('/me/settings')).data?.defaults || null; } catch { return; }
+        if (!accountDefaults || trip || $('tripPeople').dataset.touched) return;
+        $('tripPeople').value = accountDefaults.guests || 2; $('tripPace').value = accountDefaults.pace || 'moderate';
+    }
+    // Điểm đến chưa đủ dữ liệu để lập lịch tự động (máy chủ đánh dấu updating): báo "đang cập nhật" ngay khi khách chọn.
+    function destinationOption(d) { const o = new Option(d.name + (d.updating ? ' (đang cập nhật)' : ''), d.id); if (d.updating) o.dataset.updating = '1'; return o; }
+    function destinationNotice() {
+        const d = destinations.find(x => String(x.id) === $('tripDestination').value);
+        if (d?.updating) $('tripDestinationStatus').textContent = 'Dữ liệu địa điểm của ' + d.name + ' đang được cập nhật nên chưa thể tạo lịch tự động. Bạn vui lòng quay lại sau hoặc chọn điểm đến khác nhé.';
+        else if ($('tripDestinationStatus').dataset.updating) $('tripDestinationStatus').textContent = '';
+        $('tripDestinationStatus').dataset.updating = d?.updating ? '1' : '';
+    }
+    // Thêm tỉnh/thành khác: chỉ nhận tên trong danh mục du lịch (máy chủ kiểm tra), rồi chọn luôn điểm đến đó.
+    function fillSuggestions(list) { $('tripOtherList').replaceChildren(...list.map(name => { const o = document.createElement('option'); o.value = name; return o; })); }
+    async function addOtherDestination() {
+        const input = $('tripOtherInput'), status = $('tripOtherStatus'), name = input.value.trim();
+        if (!name) { status.textContent = 'Nhập tên tỉnh/thành bạn muốn đến.'; input.focus(); return; }
+        $('tripOtherAdd').disabled = true; status.textContent = 'Đang kiểm tra…';
+        try {
+            const d = (await api('/v2/itineraries/destinations', 'POST', {destination: name})).data;
+            if (!destinations.some(x => x.id === d.id)) { destinations = [...destinations, d].sort((a, b) => a.name.localeCompare(b.name, 'vi')); $('tripDestination').replaceChildren(new Option('Chọn điểm đến của bạn', ''), ...destinations.map(destinationOption)); }
+            $('tripDestination').value = d.id; $('tripDestination').dispatchEvent(new Event('change', {bubbles:true}));
+            input.value = ''; status.textContent = 'Đã chọn ' + d.name + '.'; $('tripOtherBox').hidden = true; $('tripOtherToggle').setAttribute('aria-expanded', 'false');
+        } catch (e) { status.textContent = e.message; }
+        finally { $('tripOtherAdd').disabled = false; }
     }
     function dayWarnings(items) {
         const warnings = [];
@@ -233,7 +264,7 @@
         };
         const show=image=>{
             const figure=window.AurelPlacePhotos?.render(body,image,item.title,{onError:()=>unavailable('Chưa tải được ảnh địa điểm.',()=>show(image))});
-            if(figure){status.remove();body.prepend(figure);}else unavailable();
+            if(figure){status.remove();body.prepend(figure);}else status.remove();
         };
         const load=async()=>{
             if(!body.isConnected)return;
@@ -242,11 +273,11 @@
                 const result=await requestPhoto({...data,title:item.title,place_name:item.place_name || null});
                 if(identity!==JSON.stringify([item.title,item.place_name]))return;
                 if(result.image && trip?.days.some(day=>day.items.includes(item)))item.image=result.image;
-                if(body.isConnected){if(result.image)show(result.image);else unavailable();}
+                if(body.isConnected){if(result.image)show(result.image);else status.remove();}
             }catch(e){if(body.isConnected)unavailable('Chưa tải được ảnh địa điểm.',load);}
         };
         if(item.image){show(item.image);return;}
-        if(!data){unavailable();return;}
+        if(!data){return;} // không có dữ liệu để tìm ảnh: không hiện khung xám
         status.textContent='Đang tải ảnh địa điểm…';body.prepend(status);status.loadPhoto=load;
         if(photoObserver)photoObserver.observe(status);else requestAnimationFrame(load);
     }
@@ -370,6 +401,8 @@
         document.dispatchEvent(new Event('aurel:planner-start'));
         notice(manual ? 'Bạn đang lập lịch thủ công. Có thể thêm hoạt động hoặc trao đổi với trợ lý bên phải.' : 'Lịch AI đã sẵn sàng. Bạn có thể chỉnh lại từng hoạt động. Giờ tham quan và phương tiện là dự kiến.');
     }
+    (() => { const d = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10); $('tripStartDate').min = d; })(); // hôm nay theo giờ Việt Nam
+    $('tripPeople').addEventListener('input',()=>{$('tripPeople').dataset.touched='1';});
     $('tripForm').addEventListener('submit', e => { e.preventDefault(); if ($('tripForm').reportValidity()) start(formData()); });
     $('tripContinueManual').addEventListener('click', () => { if ($('tripForm').reportValidity()) start(formData(),true); });
     $('tripNewButton').addEventListener('click', async () => {
@@ -516,6 +549,10 @@
     $('tripLibraryRefresh').addEventListener('click',()=>loadLibrary());
     $('tripLibraryMore').addEventListener('click', () => { libraryPage++; loadLibrary(true); });
     $('tripRetryDestinations').addEventListener('click',loadDestinations);
+    $('tripOtherToggle').addEventListener('click',()=>{const box=$('tripOtherBox');box.hidden=!box.hidden;$('tripOtherToggle').setAttribute('aria-expanded',String(!box.hidden));if(!box.hidden)$('tripOtherInput').focus();});
+    $('tripOtherAdd').addEventListener('click',addOtherDestination);
+    $('tripDestination').addEventListener('change',destinationNotice);
+    $('tripOtherInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addOtherDestination();}});
     root.querySelectorAll('[name=tripStay]').forEach(r => r.addEventListener('change',syncStay));
     root.querySelectorAll('[data-trip-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
     window.addEventListener('beforeunload', e => { if (dirty) {e.preventDefault();e.returnValue='';} });

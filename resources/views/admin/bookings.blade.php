@@ -323,9 +323,9 @@
         <option value="cancelled">Đã huỷ</option>
     </select>
 
-    <input type="date" id="dateFrom" onchange="loadBookings()"
+    <input type="date" id="dateFrom" onchange="loadBookings()" data-picker-label="Từ ngày" data-picker-placeholder="Từ ngày"
         style="padding:8px 12px;border:1px solid rgba(135,206,250,0.3);border-radius:10px;font-size:13px;background:var(--bg);color:var(--dark);outline:none;">
-    <input type="date" id="dateTo" onchange="loadBookings()"
+    <input type="date" id="dateTo" onchange="loadBookings()" data-picker-label="Đến ngày" data-picker-placeholder="Đến ngày"
         style="padding:8px 12px;border:1px solid rgba(135,206,250,0.3);border-radius:10px;font-size:13px;background:var(--bg);color:var(--dark);outline:none;">
 
     <button class="toolbar-btn" onclick="clearFilters()">Xoá bộ lọc</button>
@@ -519,7 +519,7 @@
     }
 
     function actionBtns(b) {
-        if (b.is_demo) return `<div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn-action" data-admin-action="view" href="/demo/admin/payments/${Number(b.id)}">Xử lý thanh toán</a>${b.status==='confirmed'?`<button class="btn-action btn-complete" onclick="quickStatus(${Number(b.id)},'completed',this)">Hoàn thành</button>`:''}</div>`;
+        if (b.is_demo) return `<div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn-action" data-admin-action="view" href="/demo/admin/payments/${Number(b.id)}">Chi tiết thanh toán</a>${b.status==='confirmed'?`<button class="btn-action btn-complete" onclick="quickStatus(${Number(b.id)},'completed',this)">Hoàn thành</button>`:''}</div>`;
         const btns = [];
         if (b.status === 'pending')
             btns.push('<span style="font-size:11px;color:var(--gray)">Chờ xác minh thanh toán</span>');
@@ -622,7 +622,7 @@
                     </div>
                     <div class="detail-item">
                         <div class="detail-label">Thanh toán</div>
-                        <div class="detail-value">${pay.payment_method ?? '—'} · ${pay.payment_status ?? '—'}</div>
+                        <div class="detail-value">${({demo:'Chuyển khoản QR',banking:'Chuyển khoản',vnpay:'VNPay',sepay:'Chuyển khoản SePay',cash:'Tiền mặt'})[pay.payment_method] ?? escHtml(pay.payment_method ?? '—')} · ${({success:'Đã thanh toán',pending:'Chờ thanh toán',failed:'Thất bại',expired:'Hết hạn',cancelled:'Đã hủy',refunded:'Đã hoàn tiền'})[pay.payment_status] ?? escHtml(pay.payment_status ?? '—')}</div>
                     </div>
                 </div>
             </div>

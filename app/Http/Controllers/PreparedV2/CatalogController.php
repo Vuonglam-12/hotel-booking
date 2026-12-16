@@ -19,7 +19,7 @@ class CatalogController extends Controller
             $rows=$catalog->query(['location_id'=>$l->id])->orderByDesc('avg_rating')->take(6)->get();
             return ['location'=>$l,'hotels'=>$rows,'hasMore'=>$rows->count()>5];
         })->filter(fn($s)=>$s['hotels']->isNotEmpty())->values();
-        return view('Home',compact('hotels','locations','hotelSections'));
+        return view('home',compact('hotels','locations','hotelSections'));
     }
     public function map(Request $r,HotelCatalogServiceV2 $catalog)
     {

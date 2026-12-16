@@ -1,4 +1,4 @@
-@extends('Layout')
+@extends('layout')
 @section('title', 'Cẩm nang du lịch — Angel')
 @section('description', 'Bài viết, trải nghiệm và kinh nghiệm du lịch giúp bạn chuẩn bị cho hành trình tiếp theo cùng Angel.')
 @section('content')

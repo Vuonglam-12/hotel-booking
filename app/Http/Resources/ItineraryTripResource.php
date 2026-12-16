@@ -23,6 +23,7 @@ final class ItineraryTripResource extends JsonResource
         $sheetPrimary=app(\App\Services\Places\SheetPlaceCatalog::class)->isPrimary($this->location_id);
         $unverifiedRoute=$snapshots->contains(fn($snapshot)=>($snapshot->provider==='google_sheet') || (json_decode($snapshot->snapshot,true)['travel_from_previous']['status'] ?? '')==='unverified');
         $planningArea=$snapshots->map(fn($snapshot)=>json_decode($snapshot->snapshot,true)['planning_area'] ?? null)->filter()->first();
+        if(is_array($planningArea) && ($planningArea['kind'] ?? '')==='source_catalog')$planningArea['notice']=null; // lịch cũ đã lưu thông báo này
         $availability=app(\App\Services\Itinerary\PlaceAvailability::class);$locationName=$this->location?->name ?? '';
         $hours=app(\App\Services\Places\ItineraryHours::class);$visitDatesConfirmed=!(bool)$this->resource->getAttribute('is_provisional');
 
@@ -31,7 +32,7 @@ final class ItineraryTripResource extends JsonResource
             'title' => $this->title, 'status' => $this->status,
             'provisional' => (bool) $this->resource->getAttribute('is_provisional'),
             'planning_area'=>$planningArea,
-            'planning_warnings'=>$this->resource->planning_metadata['warnings'] ?? [],
+            'planning_warnings'=>array_values(array_filter($this->resource->planning_metadata['warnings'] ?? [],fn($w)=>$w!==\App\Services\Itinerary\PlanningPolicy::UNVERIFIED_TRANSFER_NOTICE)),
             'planning_slots'=>$this->resource->planning_metadata['days'] ?? [],
             'planning_policy'=>$this->resource->planning_metadata['policy'] ?? null,
             'location' => ['id' => $this->location_id, 'name' => $this->location?->name],
@@ -84,7 +85,7 @@ final class ItineraryTripResource extends JsonResource
             'readiness' => ['validation_status' => $manual ? 'manually_edited' : ($generated ? ($unverifiedRoute?'route_unverified':'route_checked') : 'not_checked'), 'activities_generated' => $generated && ! $manual,
                 'provider_region_verified' => $regionVerified, 'provider_lookup_permitted' => $regionVerified, 'provider_candidates_available' => $generated,
                 'opening_hours_verified'=>false,'prices_verified'=>false,
-                'generation_available' => ($sheetPrimary || (bool)config('services.geoapify.api_key')) && (bool)config('services.groq.api_key'), 'phase' => $generated ? 2 : 1],
+                'generation_available' => ($sheetPrimary || (bool)config('services.geoapify.api_key')) && \App\Services\Itinerary\AiGateway::enabled(), 'phase' => $generated ? 2 : 1],
             'created_at' => $this->created_at, 'updated_at' => $this->updated_at,
         ];
     }

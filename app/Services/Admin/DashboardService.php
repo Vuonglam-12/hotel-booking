@@ -38,6 +38,8 @@ class DashboardService
             'pending_bookings'     => Booking::where('status', 'pending')->count(),
             'recent_bookings'      => $this->recentBookings(),
             'pending_reviews_list' => $this->pendingReviewsList(),
+            'new_reviews'          => Review::where('status', 'approved')->where('created_at', '>=', now()->subDays(7))->count(),
+            'latest_reviews_list'  => $this->latestReviewsList(),
             'revenue_7days'        => $this->revenue7Days(),
         ];
     }
@@ -71,6 +73,14 @@ class DashboardService
                 'user'        => $b->customer ? ['name' => $b->customer->name] : null,
                 'room'        => ['hotel' => $b->hotel ? ['name' => $b->hotel->name] : null],
             ]);
+    }
+
+    // 5 đánh giá mới nhất đang hiển thị (đánh giá đăng ngay, không qua duyệt)
+    private function latestReviewsList(): \Illuminate\Support\Collection
+    {
+        return Review::with(['customer:id,name', 'hotel:id,name'])->where('status', 'approved')->orderByDesc('created_at')->orderByDesc('id')->take(5)->get()
+            ->map(fn($r) => ['id'=>$r->id,'rating'=>$r->rating,'comment'=>$r->comment,'created_at'=>$r->created_at,
+                'user'=>$r->customer ? ['name'=>$r->customer->name] : null,'hotel'=>$r->hotel ? ['name'=>$r->hotel->name] : null]);
     }
 
     // Lấy danh sách 5 review đang chờ duyệt mới nhất, trả về Collection chứa thông tin review, khách hàng và khách sạn

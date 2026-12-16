@@ -1,14 +1,14 @@
 <section>
     <div class="mb-6">
-        <h2 class="section-title">📦 Combo tiết kiệm</h2>
-        <p class="section-sub">Tiết kiệm hơn khi đặt gói dịch vụ</p>
+        <h2 class="section-title">📦 Gợi ý kỳ nghỉ</h2>
+        <p class="section-sub">Giá hiển thị là giá phòng; dịch vụ kèm theo cần hỏi khách sạn</p>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         @php
             $comboLabels = [
-                ['icon'=>'🌅', 'tag'=>'Tiết kiệm 20%', 'title'=>'Nghỉ dưỡng + Ăn sáng', 'desc'=>'Bữa sáng hàng ngày cho 2 người'],
-                ['icon'=>'🗺️', 'tag'=>'Tiết kiệm 35%', 'title'=>'Khám phá điểm đến', 'desc'=>'Bao gồm vé tham quan nổi tiếng'],
-                ['icon'=>'🚗', 'tag'=>'Tiết kiệm 15%', 'title'=>'Thoải mái di chuyển', 'desc'=>'Đón sân bay 2 chiều'],
+                ['icon'=>'🌅', 'tag'=>'Gợi ý', 'title'=>'Nghỉ dưỡng + Ăn sáng', 'desc'=>'Bữa sáng hàng ngày cho 2 người'],
+                ['icon'=>'🗺️', 'tag'=>'Gợi ý', 'title'=>'Khám phá điểm đến', 'desc'=>'Bao gồm vé tham quan nổi tiếng'],
+                ['icon'=>'🚗', 'tag'=>'Gợi ý', 'title'=>'Thoải mái di chuyển', 'desc'=>'Đón sân bay 2 chiều'],
             ];
         @endphp
         @foreach($combos as $i => $hotel)
@@ -31,7 +31,7 @@
                         <p class="text-[#1E3A5F] text-lg font-black">{{ number_format($hotel->rooms_min_price ?? 0) }}<span class="text-xs font-normal text-[#C9D3DD]">đ/đêm</span></p>
                     </div>
                     <button class="bg-[#87CEFA] text-[#1E3A5F] text-xs font-bold px-4 py-2 rounded-xl hover:bg-[#7BC4F5] transition">
-                        Chọn combo
+                        Xem khách sạn
                     </button>
                 </div>
             </div>

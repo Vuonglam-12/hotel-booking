@@ -90,7 +90,7 @@ class InvoiceController extends Controller
                 'tax'           => 0,
                 'total'         => $booking->total_price,
                 'issued_at'     => $demo ? DB::selectOne('SELECT CURRENT_TIMESTAMP n')->n : now(),
-                'notes'         => $demo ? 'DEMO — Hóa đơn mô phỏng, không có chuyển tiền thật.' : null,
+                'notes'         => null,
             ]);
 
             foreach ($booking->bookingRooms as $br) {
@@ -126,11 +126,15 @@ class InvoiceController extends Controller
                 ]);
             }
 
+            $promotion = $demo ? app(\App\Services\PromotionService::class)->forBooking((int)$booking->id) : null;
             if ($hasNightlySnapshot) {
-                abort_unless($subtotal===0 && $nightlySubtotalCents===(int)str_replace('.', '', (string)$booking->total_price),409,'Tổng giá từng đêm không khớp đơn đặt phòng.');
+                // Tổng từng đêm trừ mức giảm đã chốt phải đúng bằng tổng đơn.
+                $discountCents = $promotion ? (int)str_replace('.', '', (string)$promotion['discount_amount']) : 0;
+                abort_unless($subtotal===0 && $nightlySubtotalCents-$discountCents===(int)str_replace('.', '', (string)$booking->total_price),409,'Tổng giá từng đêm không khớp đơn đặt phòng.');
                 $subtotal=intdiv($nightlySubtotalCents,100).'.'.str_pad((string)($nightlySubtotalCents%100),2,'0',STR_PAD_LEFT);
             }
-            $invoice->update(['subtotal' => $subtotal]);
+            $invoice->update(['subtotal' => $subtotal]
+                + ($promotion ? ['discount' => $promotion['discount_amount'], 'notes' => trim($invoice->notes.' Mã giảm giá: '.$promotion['code'].'.')] : []));
 
             return $invoice;
         });
@@ -184,7 +188,7 @@ class InvoiceController extends Controller
 
         // Download the existing invoice without changing persisted data.
         $filename = str_starts_with($invoice->invoice_no,'DEMO-')
-            ? 'AUREL-hoa-don-' . $booking->id . '.pdf'
+            ? 'ANGEL-hoa-don-' . $booking->id . '.pdf'
             : 'invoice_' . $invoice->invoice_no . '.pdf';
 
         return $pdf->download($filename);

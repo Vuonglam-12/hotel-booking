@@ -1,14 +1,15 @@
 # 🏨 AUREL — HỆ THỐNG ĐẶT PHÒNG KHÁCH SẠN
 
 ## 📋 **TỔNG QUAN DỰ ÁN**
-**AUREL** là hệ thống đặt phòng khách sạn được xây dựng bằng **Laravel 10.10** với tính năng tìm kiếm, đặt phòng, thanh toán VNPay, quản trị và AI hỗ trợ. Hệ thống có hai actor: **Admin** quản trị toàn bộ website và **Customer** tìm kiếm, đăng ký, đăng nhập và đặt khách sạn.
+**AUREL** là hệ thống đặt phòng khách sạn được xây dựng bằng **Laravel 10** với tính năng tìm kiếm, đặt phòng, quản trị và AI hỗ trợ. Thanh toán hiện chỉ chạy ở chế độ **DEMO, không dùng tiền thật**. Hệ thống có hai actor: **Admin** quản trị toàn bộ website và **Customer** tìm kiếm, đăng ký, đăng nhập và đặt khách sạn.
 
 | **Thông tin** | **Chi tiết** |
 |---------------|-------------|
-| **Framework** | Laravel 10.10 + Sanctum API + Vite + TailwindCSS |
-| **Database** | MySQL/PostgreSQL (60+ migrations, 50+ models) |
-| **Payment** | VNPay (VN Pay gateway) |
+| **Framework** | Laravel 10 + Sanctum API + Vite + TailwindCSS |
+| **Database** | MySQL 8 (97 migrations, 32 models) |
+| **Payment** | DEMO trên máy local; VNPay và SePay đã có mã nhưng chưa mở |
 | **Frontend** | Blade + Tailwind (responsive, glassmorphism UI) |
+| **Ngôn ngữ phía khách** | Tiếng Việt, English (US) |
 | **AI Features** | Chatbot + Itinerary generator |
 | **Admin** | Dashboard quản lý booking/hotel/review/revenue |
 
@@ -20,17 +21,18 @@
 ✅ Xem chi tiết KS + rooms available
 ✅ Đăng ký/Đăng nhập (email/phone/OTP/Google)
 ✅ Wishlist + Reviews + Ratings
-✅ Booking + Thanh toán VNPay/Manual
-✅ Invoice PDF + Email xác nhận
+✅ Đặt phòng + thanh toán DEMO (Admin giả lập kết quả thanh toán)
+✅ Invoice PDF + Email xác nhận (bật/tắt bằng BOOKING_CONFIRMATION_MAIL)
 ✅ Lịch sử booking + Hủy booking
 ✅ Chatbot AI tư vấn
 ✅ AI Itinerary generator (lịch trình du lịch + map)
+✅ Đổi ngôn ngữ VIE / US trên giao diện khách
 ```
 
 ### **2. Admin Dashboard**
 ```
 ✅ Quản lý tất cả bookings (update status)
-✅ Quản lý hotels (approve/reject)
+✅ Quản lý hotels (trạng thái active / inactive / closed)
 ✅ Quản lý customers
 ✅ Review moderation (delete spam)
 ✅ Revenue reports (monthly)
@@ -42,8 +44,8 @@
 ```
 📁 app/Http/Controllers/
 ├── WebController.php (home, hotel detail, booking)
-├── BookingController.php (CRUD bookings)
-├── PaymentController.php (VNPay + manual)
+├── BookingController.php (bookings)
+├── PaymentController.php (thanh toán, hiện đang đóng)
 ├── HotelController.php (search/map/rooms)
 ├── AdminController.php (admin dashboard)
 ├── AuthController.php (auth API)
@@ -51,7 +53,7 @@
 ├── ItineraryController.php (AI lịch trình)
 └── 10+ controllers khác...
 
-📁 app/Models/ (50+ models)
+📁 app/Models/ (32 models)
 ├── Hotel, Room, Booking, Payment
 ├── Customer, Review, Wishlist
 ├── ChatSession, Itinerary
@@ -65,11 +67,11 @@
 ├── Layout.blade.php (master layout đẹp)
 ├── Home.blade.php, Hotel-detail.blade.php
 ├── Dashboard.blade.php (user dashboard)
-├── Auth/ (login/register)
-└── Payment/, Blog/, Deals...
+├── auth/ (login/register)
+└── payment/, blog.blade.php, deals.blade.php...
 
-📂 database/migrations/ (60+ files - CẦN FIX)
-- Trùng timestamp: tất cả 2026_04_02_013436_* → LỖI migrate
+📂 database/migrations/ (97 files)
+📂 docs/ (báo cáo; dữ liệu kiểm chứng ở docs/validation/)
 ```
 
 ## 🔧 **Cài đặt & Chạy project**
@@ -83,14 +85,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-### **2. Fix Migrations (QUAN TRỌNG)**
-```bash
-# Tìm migrations trùng timestamp trong database/migrations/
-# Rename chúng unique: 2026_04_02_XXXXXX_unique_name.php
-php artisan migrate
-```
-
-### **3. Config**
+### **2. Config**
 ```env
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -99,10 +94,23 @@ DB_DATABASE=hotel_booking
 DB_USERNAME=root
 DB_PASSWORD=
 
-# VNPay (production)
-VNPAY_MERCHANT_ID=your_merchant_id
-VNPAY_SECRET=your_secret
+# AI lịch trình và địa điểm
+GROQ_API_KEY=
+GEOAPIFY_API_KEY=
+
+# Đăng nhập Google
+GOOGLE_CLIENT_ID=
+
+# VNPay: chưa cần vì cổng đang đóng. Tên biến mà code đọc:
+# VNPAY_TMN_CODE, VNPAY_HASH_SECRET, VNPAY_URL, VNPAY_RETURN_URL
 ```
+
+### **3. Tạo bảng**
+```bash
+php artisan migrate
+php artisan storage:link
+```
+Chỉ chạy `migrate` trên database trống, hoặc sau khi đã sao lưu. Nhiều file migration cùng mốc `2026_04_02_013436` không phải lỗi: Laravel phân biệt bằng tên file, còn khóa ngoại được thêm ở các file `013439` chạy sau.
 
 ### **4. Run**
 ```bash
@@ -111,10 +119,9 @@ npm install && npm run dev  # Frontend
 # Truy cập: http://127.0.0.1:8000
 ```
 
-## 🐛 **CÁC LỖI CẦN FIX**
-1. **Migrations duplicate timestamps** → Rename unique timestamps
-2. **app/Models/BookingCtroller.php** → Typo (delete or rename)
-3. Missing views: `booking.blade.php`, `deals.blade.php` content?
+## ⚠️ **HẠN CHẾ HIỆN TẠI**
+1. **Đặt phòng và thanh toán thật chưa mở.** Ngoài chế độ DEMO, API đặt phòng trả mã 503. Chế độ DEMO cần cấu hình riêng trên máy, xem [hướng dẫn DEMO](docs/booking-demo-local-live.md).
+2. Trang `/booking/{id}` gọi view `booking` không tồn tại. Khi bật DEMO, trang này tự chuyển về trang khách sạn nên không bị lỗi.
 
 ## 📊 **API ENDPOINTS** (Prefix: `/api`)
 
@@ -123,14 +130,14 @@ npm install && npm run dev  # Frontend
 POST /api/register, /api/login
 GET  /api/hotels, /api/hotels/{id}/rooms
 GET  /api/locations
-GET  /api/payments/vnpay-return (callback)
+GET  /api/payments/vnpay-return (đang đóng, trả 503)
 ```
 
 ### **Auth required** (Bearer token)
 ```
-POST /api/bookings (create)
+POST /api/bookings (chỉ hoạt động ở chế độ DEMO)
 GET  /api/bookings/my
-POST /api/payments/create
+POST /api/payments/create (đang đóng, trả 503)
 GET  /api/invoices/{booking_id}/pdf
 POST /api/chat/start, /api/itineraries/generate
 ```
@@ -144,7 +151,7 @@ PUT  /api/admin/bookings/{id}/status
 
 Admin và Customer dùng Model `Customer`, với role lần lượt là `admin` và `user`. API Admin yêu cầu `auth:admin`, `AdminMiddleware` và token `admin_token` có ability `admin`. Thông tin giao diện Admin lưu dưới `admin_account`; login/logout không thu hồi phiên của actor còn lại.
 
-Actor Staff đã được loại khỏi source đang hoạt động. Bảng `staff` và migration lịch sử được giữ nguyên để chờ phê duyệt migration dọn schema riêng. Xem [báo cáo và phương án xử lý database](docs/staff-removal.md).
+Actor Staff đã được loại khỏi source đang hoạt động. Bảng `staff` không còn trên database chính (ghi nhận ngày 11/10/2026); các migration lịch sử vẫn được giữ. Xem [báo cáo loại bỏ Staff](docs/staff-removal.md) và [hiện trạng schema](docs/staff-schema-migration.md).
 
 ## 🎨 **Giao diện**
 - **Design**: Glassmorphism navbar, responsive mobile-first
@@ -152,16 +159,16 @@ Actor Staff đã được loại khỏi source đang hoạt động. Bảng `sta
 - **Features**: Toast notifications, dropdowns, mobile hamburger
 
 ## 🔮 **TÍNH NĂNG ĐỈNH CAO**
-1. **VNPay integration** với idempotency + signature verify
+1. **VNPay** đã có phần chống xử lý trùng và kiểm tra chữ ký (chưa mở cho khách)
 2. **AI Chatbot** (ChatSession/Message models)
-3. **Itinerary AI** generate lịch trình + Google Maps route
+3. **Itinerary AI** tạo lịch trình, hiển thị bản đồ và mở chỉ đường trên Google Maps
 4. **PDF Invoice** tự động từ dompdf
-5. **Email confirmation** booking success
+5. **Email confirmation** sau khi đặt thành công (tùy cấu hình)
 
 ## 📞 **LIÊN HỆ**
 **Author**: Nguyen Tran Quoc Anh  
 **License**: MIT  
-**Demo**: `http://127.0.0.1:8000` (sau khi fix migrations)
+**Demo**: `http://127.0.0.1:8000` (chạy trên máy local)
 
 ---
 

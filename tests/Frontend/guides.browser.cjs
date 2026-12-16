@@ -24,7 +24,7 @@ const readHttp = (url, headers = {}) => new Promise((resolve,reject) => {
     const stage = JSON.parse(fs.readFileSync(setup.stage_file,'utf8'));
     assert.equal(stage.synthetic_only && stage.driver === (mysql?'mysql':'sqlite'),true);
     if(mysql){assert.match(stage.database,/^aurel_catalog_test_[a-f0-9]{12}$/);fs.mkdirSync(path.join(stage.runtime,'public'));fs.symlinkSync(path.join(stage.runtime,'uploads'),path.join(stage.runtime,'public/storage'),'junction');}
-    const sources = ['resources/views/Layout.blade.php','resources/views/partials/layout/header.blade.php','resources/views/partials/layout/search.blade.php',
+    const sources = ['resources/views/layout.blade.php','resources/views/partials/layout/header.blade.php','resources/views/partials/layout/search.blade.php',
         'resources/views/admin/layouts/admin.blade.php','resources/views/admin/guides.blade.php',
         ...fs.readdirSync(path.join(root,'resources/views/guides')).filter(file=>file.endsWith('.blade.php')).map(file=>'resources/views/guides/'+file)];
     const css = await postcss([tailwind({content:sources.map(file=>({raw:fs.readFileSync(path.join(root,file),'utf8'),extension:'html'}))})])

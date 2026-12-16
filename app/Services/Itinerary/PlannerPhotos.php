@@ -25,6 +25,7 @@ final class PlannerPhotos
     {
         return ['name'=>$source['name'] ?? $source['title'] ?? '', 'coordinates'=>$source['coordinates'] ?? null,
             'address'=>$source['address'] ?? null,'wikidata_id'=>$source['wikidata_id'] ?? null,
+            'location'=>$source['planning_area']['name'] ?? $source['location'] ?? null,
             'provider'=>!empty($source['source_place_id'])?'google_sheet':($source['provider'] ?? null),'image'=>$source['image'] ?? null];
     }
 
@@ -37,6 +38,8 @@ final class PlannerPhotos
 
     public function eligible(array $place): bool
     {
-        return ($place['provider'] ?? '')!=='google_sheet' && !empty($place['name']) && !empty($place['coordinates']);
+        if (empty($place['name'])) return false;
+        // Dòng Sheet chỉ có ảnh khi có bản ghi đã duyệt (xem PlacePhoto::known); các nguồn khác vẫn cần tọa độ như trước.
+        return ($place['provider'] ?? '')==='google_sheet' ? (config('services.geoapify.external_photos',true) || app(PlacePhoto::class)->known($place)!==null) : !empty($place['coordinates']);
     }
 }

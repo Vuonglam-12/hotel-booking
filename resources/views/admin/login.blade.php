@@ -271,7 +271,7 @@
 
             {{-- Logo --}}
             <a href="{{ route('home') }}" class="logo-link">
-                @include('partials.brand-logo')
+                @include('partials.brand-logo', ['brandLogoVariant' => 'white'])
                 <span class="admin-pill">Admin</span>
             </a>
 

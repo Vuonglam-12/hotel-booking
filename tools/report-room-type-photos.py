@@ -17,7 +17,7 @@ lines=['# Bổ sung ảnh loại phòng — 31/10/2026','',
 'Đã ghi **125 ảnh và 125 bản ghi nguồn ảnh** vào database DEMO. Hiện **362/362 loại phòng chưa archived của 40 khách sạn** có ít nhất một ảnh tải được qua bộ xử lý ảnh hiện có (trước đợt ảnh: 237/362). Mỗi gallery trước đó trống nhận đúng một ảnh; giữ nguyên toàn bộ gallery cũ.','',
 'Tại thời điểm hoàn tất đợt ảnh: danh mục **362 → 362**, phòng vật lý **417 → 417** (332 phòng chưa nghỉ quản lý). Đợt ảnh không tăng khách sạn, hạng phòng, tồn kho, giá hay trạng thái mở bán; lúc đó 234 hạng mới chưa có giá tiếp tục inactive. Trạng thái/sức chứa/tiện ích và giá tham khảo cập nhật sau đó được nêu ở [báo cáo 01/11/2026](room-catalog-update-2026-11-01.md). Không thay UI hoặc logic đặt phòng.','',
 'Ảnh lấy từ gallery đúng hạng hoặc ảnh được nguồn đặt phòng gắn rõ với tên/ID hạng tại đúng cơ sở. Có ảnh phòng ngủ, phòng khách, phòng tắm, sân hiên/hồ bơi và ngoại thất villa trong chính gallery của hạng; không mô tả các ảnh này thành ảnh chụp từng số phòng vật lý. Các gallery cũ có nhiều ảnh tiếp tục được giữ.','',
-'Ngày đối chiếu: **31/10/2026**. URL trang nguồn, URL ảnh, đường dẫn nội bộ và mã băm từng ảnh có trong [CSV nguồn ảnh](validation/room-type-photos-2026-10-31.csv) và [manifest](../database/data/verified-room-type-photos-2026-10-31.json); nguồn cũng đã ghi vào `hotel_room_type_evidence`.','',
+'Ngày đối chiếu: **31/10/2026**. URL trang nguồn, URL ảnh, đường dẫn nội bộ và mã băm từng ảnh có trong [CSV nguồn ảnh](validation/rooms/room-type-photos-2026-10-31.csv) và [manifest](../database/data/verified-room-type-photos-2026-10-31.json); nguồn cũng đã ghi vào `hotel_room_type_evidence`.','',
 '| Khách sạn | Loại có ảnh trước/sau | Phòng vật lý | Nguồn ảnh bổ sung (đại diện) | Còn thiếu ảnh |',
 '|---|---:|---:|---|---:|']
 for h in inventory:
@@ -33,7 +33,7 @@ lines+=['','Không còn loại phòng chưa archived thiếu ảnh. Những dữ
 if (ROOT/'storage/app/private/room-admin-update-20261102/final-summary-20261104.json').exists():
     lines[2:2]=['Các gallery ảnh tiếp tục được giữ. Số phòng quản lý và giá đã được cập nhật trong đợt sau: [báo cáo 04/11/2026](room-admin-update-2026-11-04.md). Số phòng/trạng thái trong phần kiểm tra dưới đây là lịch sử đợt ảnh.','']
 (ROOT/'docs/room-type-photos-2026-10-31.md').write_text('\n'.join(lines),encoding='utf8')
-with (ROOT/'docs/validation/room-type-photos-2026-10-31.csv').open('w',encoding='utf-8-sig',newline='') as f:
+with (ROOT/'docs/validation/rooms/room-type-photos-2026-10-31.csv').open('w',encoding='utf-8-sig',newline='') as f:
     writer=csv.writer(f);writer.writerow(['hotel_id','hotel_room_type_id','room_type_id','hotel','room_type','checked_on','source_page_url','source_image_url','local_path','sha256','width','height','evidence_note'])
     for r in records:
         h=next(h for h in inventory if h['id']==r['hotel_id']);writer.writerow([r['hotel_id'],r['id'],r['room_type_id'],h['name'],r['name'],r['checked_on'],r['page_url'],r['source_url'],r['local_path'],r['sha256'],*r['dimensions'],r['evidence_note']])

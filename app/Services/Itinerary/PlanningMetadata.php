@@ -38,7 +38,7 @@ final class PlanningMetadata
             $day['visits']=$visits;
             if(isset($day['slots']['morning'],$day['slots']['afternoon']) && $visits<$pace['min'])$warnings[]='Ngày '.$number.': chưa đủ điểm tham quan theo pace '.$pace['name'].'.';
         }unset($day);
-        $meta['days']=$days;$meta['warnings']=[...array_values(array_unique($warnings)),PlanningPolicy::UNVERIFIED_TRANSFER_NOTICE];
+        $meta['days']=$days;$meta['warnings']=array_values(array_unique($warnings));
         $trip->forceFill(['planning_metadata'=>$meta])->save();
     }
 }

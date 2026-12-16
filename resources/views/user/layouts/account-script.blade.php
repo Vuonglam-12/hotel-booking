@@ -64,7 +64,7 @@ function loadUserUI() {
 }
 function setActiveNav() {
     const path = ('/' + location.pathname.split('/').filter(Boolean).join('/')).replace(/\/$/, '') || '/';
-    const key = {'/profile':'profile','/bookings':'bookings','/itineraries':'itineraries','/password':'password','/settings':'settings'}[path] || (/^\/payments\/bookings\/\d+$/.test(path) ? 'bookings' : null);
+    const key = {'/profile':'profile','/bookings':'bookings','/payments':'payments','/my-orders':'car-orders','/itineraries':'itineraries','/password':'password','/settings':'settings'}[path] || (/^\/payments\/bookings\/\d+$/.test(path) ? 'payments' : null);
     document.querySelectorAll('.sidebar-nav-item[data-nav]').forEach(el => { el.classList.toggle('active', el.dataset.nav === key); if (el.dataset.nav === key) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current'); });
 }
 const accountMobile = matchMedia('(max-width: 1023px)');
@@ -153,6 +153,16 @@ document.addEventListener('keydown', event => {
 });
 function accountLegacyNavigation() { if (location.pathname.replace(/\/$/,'') === '/profile' && location.hash === '#password') location.replace('/password'); }
 function applyAccountMotion(value) { document.documentElement.dataset.accountMotion = value === 'reduced' ? 'reduced' : 'system'; }
+// Đồng bộ cài đặt lưu theo tài khoản (chuyển động, ngôn ngữ) một lần mỗi phiên trình duyệt.
+(async function syncAccountSettings() {
+    try {
+        if (sessionStorage.getItem('angel_settings_synced') === localStorage.getItem('token')) return;
+        const r = await api('/me/settings'); if (!r.ok) return;
+        const s = (await r.json()).data; sessionStorage.setItem('angel_settings_synced', localStorage.getItem('token'));
+        applyAccountMotion(s.motion); try { localStorage.setItem('aurel_account_motion', s.motion); } catch {}
+        if (window.AngelI18n && s.language && s.language !== window.AngelI18n.lang) window.AngelI18n.select(s.language);
+    } catch (e) { /* chỉ là đồng bộ nền, không ảnh hưởng trang */ }
+})();
 window.addEventListener('hashchange', accountLegacyNavigation);
 document.addEventListener('DOMContentLoaded', () => { loadUserUI(); setActiveNav(); syncSidebar(); accountLegacyNavigation(); });
 </script>

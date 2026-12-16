@@ -10,14 +10,15 @@
             ['label' => 'Khách hàng', 'route' => 'admin.customers', 'icon' => 'users-round'],
             ['label' => 'Đánh giá', 'route' => 'admin.reviews', 'icon' => 'star', 'badge' => 'js-review-badge'],
             ['label' => 'Đặt phòng', 'route' => 'admin.bookings', 'icon' => 'calendar-days', 'badge' => 'js-booking-badge'],
+            ['label' => 'Thuê xe', 'route' => 'admin.cars', 'icon' => 'calendar-days'],
         ]],
         ['label' => 'Marketing', 'items' => [
             ['label' => 'Trải nghiệm', 'route' => 'admin.experiences', 'icon' => 'compass'],
-            ['label' => 'Ưu đãi & Deal', 'icon' => 'tag'],
+            ['label' => 'Ưu đãi & Deal', 'route' => 'admin.promotions', 'icon' => 'tag'],
             ['label' => 'Cẩm nang', 'route' => 'admin.guides', 'icon' => 'notebook-pen'],
         ]],
         ['label' => 'Hệ thống', 'items' => [
-            ['label' => 'Cài đặt', 'icon' => 'settings-2'],
+            ['label' => 'Cài đặt', 'route' => 'admin.settings', 'icon' => 'settings-2'],
         ]],
     ];
 @endphp
@@ -26,7 +27,8 @@
         <a href="{{ route('home') }}" class="sb-brand" aria-label="Angel — về website">
             <span class="sb-logo-full">@include('partials.brand-logo')</span>
             <span class="sb-logo-mark">
-                <img src="{{ asset(config('brand.logo_url')) }}" alt="Angel" width="2172" height="724" decoding="async">
+                <img class="brand-logo-on-light" src="{{ asset(config('brand.mark_url')) }}" alt="Angel" width="512" height="512" decoding="async">
+                <img class="brand-logo-on-dark" src="{{ asset(config('brand.mark_white_url')) }}" alt="Angel" width="512" height="512" decoding="async" loading="lazy">
             </span>
         </a>
         <button type="button" class="admin-icon-button sb-mobile-close" id="sidebarClose" aria-label="Đóng menu điều hướng">

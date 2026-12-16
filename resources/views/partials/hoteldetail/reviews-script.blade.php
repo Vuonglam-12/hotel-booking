@@ -16,7 +16,7 @@
         const total=number(stats.total),average=stats.avg_overall===null?null:number(stats.avg_overall);
         section.querySelector('[data-review-overall]').textContent=average===null?'—':average.toFixed(1);
         section.querySelector('[data-review-verdict]').textContent=average===null?'Chưa có điểm đánh giá':verdict(average);
-        section.querySelector('[data-review-basis]').textContent='Từ '+total+' đánh giá đã duyệt';
+        section.querySelector('[data-review-basis]').textContent='Từ '+total+' đánh giá';
         const stars=section.querySelector('[data-review-summary-stars]');
         stars.style.setProperty('--review-fill',Math.max(0,Math.min(100,(average||0)*20))+'%');
         stars.setAttribute('aria-label',average===null?'Chưa có điểm':average.toFixed(1)+' trên 5 sao');

@@ -30,12 +30,12 @@
 <body>
   <div class="container">
     <div class="header">
-      <img src="{{ isset($message) ? $message->embed(public_path(config('brand.logo'))) : asset(config('brand.logo_url')) }}" alt="Angel" width="130" height="43" style="display: block; width: 130px; max-width: 100%; height: auto; margin: 0 auto; border-radius: 6px;">
+      <img src="{{ isset($message) ? $message->embed(public_path(config('brand.logo_white_url'))) : asset(config('brand.logo_white_url')) }}" alt="Angel" width="130" height="43" style="display: block; width: 130px; max-width: 100%; height: auto; margin: 0 auto; border-radius: 6px;">
       <p>Xác nhận đặt phòng</p>
     </div>
     <div class="body">
       <h2>Đặt phòng thành công!</h2>
-      <p>Xin chào <strong>{{ $booking->customer->name }}</strong>,</p>
+      <p>Xin chào <strong>{{ !empty($guest) ? trim($guest['last_name'].' '.$guest['given_name']) : 'Quý khách' }}</strong>,</p>
       <p>Đặt phòng của bạn đã được xác nhận. Dưới đây là thông tin chi tiết:</p>
 
       <table class="info-table">
@@ -51,6 +51,10 @@
           <td>{{ \Carbon\Carbon::parse($booking->check_out)->format('d/m/Y') }}</td>
         </tr>
         <tr><td>Số khách</td><td>{{ $booking->num_guests }} người</td></tr>
+        @if(!empty($guest))
+        <tr><td>Người lưu trú</td><td>{{ trim($guest['last_name'].' '.$guest['given_name']) }}</td></tr>
+        <tr><td>Liên hệ</td><td>{{ $guest['phone'] }}</td></tr>
+        @endif
         <tr><td>Trạng thái</td><td><span class="badge">Đã xác nhận</span></td></tr>
         @if($booking->special_request)
         <tr><td>Yêu cầu đặc biệt</td><td>{{ $booking->special_request }}</td></tr>
@@ -67,18 +71,22 @@
         </div>
         <table>
           <tr><td>Số lượng</td><td>{{ $br->quantity }} phòng × {{ $br->nights }} đêm</td></tr>
-          <tr><td>Đơn giá</td><td>{{ number_format($br->price_at_booking, 0, '.', ',') }} VND / đêm</td></tr>
+          <tr><td>Đơn giá</td><td>{{ number_format($br->price_at_booking, 0, ',', '.') }} VND / đêm</td></tr>
           <tr>
             <td>Thành tiền</td>
-            <td><strong>{{ number_format($br->price_at_booking * $br->nights * $br->quantity, 0, '.', ',') }} VND</strong></td>
+            <td><strong>{{ number_format($br->price_at_booking * $br->nights * $br->quantity, 0, ',', '.') }} VND</strong></td>
           </tr>
         </table>
       </div>
       @endforeach
 
+      @if($booking->invoice && $booking->invoice->discount > 0)
+      <p class="note">Đã giảm {{ number_format($booking->invoice->discount, 0, ',', '.') }} VND bằng mã giảm giá.</p>
+      @endif
+
       <div class="total">
         <div class="label">Tổng thanh toán</div>
-        <div class="amount">{{ number_format($booking->total_price, 0, '.', ',') }} VND</div>
+        <div class="amount">{{ number_format($booking->total_price, 0, ',', '.') }} VND</div>
       </div>
 
       <p class="note">

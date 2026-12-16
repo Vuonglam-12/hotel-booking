@@ -18,7 +18,7 @@ final class CustomerAccountTestAssets
             if (!is_dir(dirname($path))) mkdir(dirname($path), 0700, true);
             if (!is_file($path)) file_put_contents($path, $pixel);
         }
-        foreach (['image/logothuonghieu.png', 'image/placeholders/accommodation.svg', 'vendor/accommodation-images.js'] as $asset) {
+        foreach ([config('brand.logo'), 'image/placeholders/accommodation.svg', 'vendor/accommodation-images.js'] as $asset) {
             if (!is_file($source.'/'.$asset)) continue;
             if (!is_dir(dirname($root.'/'.$asset))) mkdir(dirname($root.'/'.$asset), 0700, true);
             copy($source.'/'.$asset, $root.'/'.$asset);

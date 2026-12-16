@@ -28,12 +28,22 @@ final class ConversationState
             'pace' => 'nullable|in:relaxed,moderate,packed','interests' => 'nullable|array|max:30','interests.*' => 'string|max:100',
             'excluded_ids'=>'nullable|array|max:500','excluded_ids.*'=>'regex:/^[A-Za-z0-9:_-]{1,100}$/D',
             'constraints' => 'nullable|array|max:30','constraints.*' => 'string|max:150',
-            'food_restrictions' => 'nullable|array|max:30','food_restrictions.*' => 'string|max:100'];
+            'food_restrictions' => 'nullable|array|max:30','food_restrictions.*' => 'string|max:100',
+            'replace_lists' => 'nullable|array|max:4','replace_lists.*' => 'in:interests,constraints,food_restrictions,excluded_ids'];
         $allowed = array_filter(array_keys($rules), fn($key) => !str_contains($key, '.'));
         if (array_diff(array_keys($patch), $allowed)) app(TravelDialogue::class)->fail('AI chưa hiểu rõ thông tin chuyến đi. Bạn thử diễn đạt lại nhé.', 'invalid_state');
         $validator = Validator::make($patch, $rules);
         if ($validator->fails()) app(TravelDialogue::class)->fail('Một thông tin chuyến đi chưa hợp lệ. Bạn kiểm tra lại ngày, số người hoặc ngân sách nhé.', 'invalid_state', 422);
-        $state = array_replace($previous, $validator->validated());
+        $valid = $validator->validated();
+        // Danh sách (sở thích, ràng buộc, kiêng ăn, địa điểm loại trừ): mục mới được CỘNG vào mục cũ. Chỉ thay hẳn khi khách
+        // nói rõ (replace_lists) hoặc xóa hết (null), để một câu "thêm món chay" không làm mất sở thích đã có.
+        $replace = (array) ($valid['replace_lists'] ?? []);
+        unset($valid['replace_lists']);
+        foreach (['interests' => 30, 'constraints' => 30, 'food_restrictions' => 30, 'excluded_ids' => 500] as $list => $max) {
+            if (!array_key_exists($list, $valid) || $valid[$list] === null || in_array($list, $replace, true)) continue;
+            $valid[$list] = $this->union((array) ($previous[$list] ?? []), (array) $valid[$list], $max);
+        }
+        $state = array_replace($previous, $valid);
         if(array_key_exists('duration_days',$patch) && !array_key_exists('duration_range',$patch))unset($state['duration_range']);
         if(!empty($patch['budget']))$state['budget_flexible']=false;
         if (!empty($state['requested_transport'])) {
@@ -78,6 +88,17 @@ final class ConversationState
             if (!empty($state['start_date'])) $state['end_date'] = $state['start_date'];
         }
         return $state;
+    }
+
+    /** Gộp hai danh sách, bỏ trùng (không phân biệt hoa/thường), giữ thứ tự và giữ tối đa $max mục mới nhất. */
+    private function union(array $old, array $new, int $max): array
+    {
+        $out = [];
+        foreach ([...$old, ...$new] as $item) {
+            if (!is_string($item) || trim($item) === '') continue;
+            $out[mb_strtolower(trim($item))] ??= trim($item);
+        }
+        return array_slice(array_values($out), -$max);
     }
 
     public function resolve(string $name, array $locations): ?array

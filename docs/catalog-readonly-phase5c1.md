@@ -127,4 +127,4 @@ Các truy vấn tổng hợp có thể đọc nhiều row; cần thống nhất 
 
 **Tiến độ Trải nghiệm giữ ở ước tính 80%**, chưa tăng so với 5B: bốn trong năm nhóm có trọng số quản lý bằng nhau đã có bằng chứng kỹ thuật (Client, Admin, API/schema/liên kết, kiểm thử/an toàn); nhóm dữ liệu thực/vận hành còn chặn. Đây không phải tỷ lệ bản ghi đã xác minh hoặc độ sẵn sàng production.
 
-**Bước tiếp theo được đề xuất:** bổ sung điều kiện truy cập RO rồi hoàn tất chính Phase 5C.1. Chưa chuyển 5C.2, chưa triển khai production. Bằng chứng offline: [catalog-readonly-phase5c1.json](validation/catalog-readonly-phase5c1.json).
+**Bước tiếp theo được đề xuất:** bổ sung điều kiện truy cập RO rồi hoàn tất chính Phase 5C.1. Chưa chuyển 5C.2, chưa triển khai production. Bằng chứng offline: [catalog-readonly-phase5c1.json](validation/catalog/catalog-readonly-phase5c1.json).

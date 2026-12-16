@@ -56,7 +56,7 @@ class ReviewService
             abort_if(Review::where('customer_id',$customerId)->where('hotel_id',$hotel->id)->exists(),422,'Bạn đã gửi đánh giá cho khách sạn này.');
             $review=Review::create([
                 'customer_id'=>$customerId,'booking_id'=>$booking->id,'hotel_id'=>$hotel->id,
-                'rating'=>$data['rating'],'status'=>'pending',
+                'rating'=>$data['rating'],'status'=>'approved', // đăng ngay, không cần Admin duyệt (người dùng chốt 13/12/2026)
                 'rating_cleanliness'=>$data['rating_cleanliness']??null,'rating_service'=>$data['rating_service']??null,
                 'rating_location'=>$data['rating_location']??null,'comment'=>$data['comment']??null,
                 'helpful_count'=>0,'created_at'=>now(),
@@ -75,23 +75,6 @@ class ReviewService
             $review=Review::whereKey($id)->when($customerId!==null,fn($q)=>$q->where('customer_id',$customerId))->lockForUpdate()->firstOrFail();
             $hotelId=$review->hotel_id;$review->delete();
             if($hotelId)$this->recalcAvgRating($hotelId);
-        },3);
-    }
-
-    public function moderate(int $id,string $status): Review
-    {
-        $candidate=Review::findOrFail($id);
-        return DB::transaction(function()use($candidate,$id,$status){
-            if($candidate->hotel_id)Hotel::whereKey($candidate->hotel_id)->lockForUpdate()->firstOrFail();
-            $review=Review::whereKey($id)->lockForUpdate()->firstOrFail();
-            if($review->status===$status)return $review;
-            $review->update(['status'=>$status]);
-            if($review->hotel_id)$this->recalcAvgRating($review->hotel_id);
-            if($status==='approved')CustomerNotification::create([
-                'customer_id'=>$review->customer_id,'type'=>'review_approved',
-                'data'=>['title'=>'Đánh giá đã được duyệt','message'=>'Đánh giá của bạn đã được hiển thị trên trang khách sạn.','review_id'=>$review->id,'hotel_id'=>$review->hotel_id,'link'=>$review->hotel_id?'/hotels/'.$review->hotel_id.'#hotel-reviews':'/bookings'],
-            ]);
-            return $review;
         },3);
     }
 

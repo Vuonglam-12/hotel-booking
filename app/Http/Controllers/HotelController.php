@@ -134,6 +134,32 @@ class HotelController extends Controller
         return response()->json($rooms);
     }
 
+    /**
+     * Booking page: stock and price of every offered room type for one stay, in a single request.
+     * Replaces /rooms plus one /quote call per type (13+ requests for a typical hotel).
+     */
+    public function stayOptions(Request $request, int $id, \App\Services\RoomPricingService $pricing)
+    {
+        $hotel = Hotel::where('status', 'active')->findOrFail($id);
+        $data = $request->validate([
+            'check_in' => 'required|date_format:Y-m-d|after_or_equal:'.\Carbon\CarbonImmutable::today('Asia/Ho_Chi_Minh')->toDateString(),
+            'check_out' => 'required|date_format:Y-m-d|after:check_in',
+            'quantity' => 'sometimes|integer|between:1,10',
+        ]);
+        $quantity = (int) ($data['quantity'] ?? 1);
+        $typeIds = $hotel->rooms()->whereIn('status', ['available', 'locked'])->offered()->distinct()->pluck('room_type_id')->map(fn($v) => (int) $v)->sort()->values()->all();
+        $stock = $this->roomAvailability->forHotelTypes($hotel->id, $typeIds, $data['check_in'], $data['check_out']);
+        $quotes = $pricing->quoteMany($hotel->id, $typeIds, $data['check_in'], $data['check_out'], $quantity);
+        $types = [];
+        foreach ($typeIds as $typeId) {
+            $availability = $stock[$typeId]['availability'];
+            $types[$typeId] = ['available_rooms' => $availability['available_rooms'], 'total_rooms' => $availability['total_rooms'],
+                'quote' => $quotes[$typeId]['quote'] ?? null, 'error' => $quotes[$typeId]['error'] ?? null];
+        }
+        return response()->json(['hotel_id' => $hotel->id, 'check_in' => $data['check_in'], 'check_out' => $data['check_out'], 'quantity' => $quantity, 'types' => (object) $types])
+            ->header('Cache-Control', 'no-store');
+    }
+
     // API cho Google Maps — trả về tất cả KS có tọa độ
     public function mapData(Request $request)
     {

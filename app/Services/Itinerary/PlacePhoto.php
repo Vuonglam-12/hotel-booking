@@ -11,7 +11,8 @@ final class PlacePhoto
 {
     public function forPlace(array $place, ?TravelProgress $progress = null): ?array
     {
-        if (($place['provider'] ?? '')==='google_sheet') return null; // Do not infer images for source rows with no licensed photo metadata.
+        // Hàng nguồn Google Sheet: không suy đoán ảnh; chỉ dùng bản ghi ảnh đã duyệt thủ công (có tác giả + giấy phép) khớp đúng tên.
+        if (($place['provider'] ?? '')==='google_sheet') return $this->known($place) ?? $this->autoForSheet($place);
         if ($known=$this->known($place)) return $known;
         if (!config('services.geoapify.external_photos',true) || empty($place['coordinates'])) return null;
         $key=$this->key($place);
@@ -57,18 +58,44 @@ final class PlacePhoto
         }
     }
 
+    /**
+     * Dòng Sheet chưa có bản ghi duyệt tay: tự tìm ảnh trên Wikimedia Commons theo tên (bản demo, người dùng chấp nhận rủi ro bản quyền).
+     * Chỉ nhận khi tên khớp đủ; kết quả (kể cả "không có") được nhớ để không gọi lại; lỗi mạng không bao giờ làm hỏng trang.
+     */
+    private function autoForSheet(array $place): ?array
+    {
+        if (!config('services.geoapify.external_photos',true) || empty($place['name'])) return null;
+        $key='itinerary.photo.sheet.v1.'.sha1(PlacePhotoImporter::norm($place['name']));
+        $cached=Cache::get($key);if(is_array($cached))return $cached['image'];
+        try {
+            $found=app(PlacePhotoImporter::class)->find($place['name'],$place['location'] ?? $place['area'] ?? null,null,0.6,4,false,false);
+        } catch (\Throwable) { Cache::put($key,['image'=>null],600); return null; }
+        $image=$found?['url'=>$found['url'],'alt'=>$place['name'],'author'=>mb_substr($found['author'],0,250),'source'=>$found['source'],'source_url'=>$found['source_url'],
+            'license'=>$found['license'],'attribution_note'=>'Ảnh tự tìm theo tên địa điểm cho bản demo; có thể chưa đúng địa điểm.']:null;
+        Cache::put($key,['image'=>$image],$image?604800:86400);
+        return $image;
+    }
+
     /** No network: safe for saved-trip resources and the synchronous generation budget. */
     public function known(array $place): ?array
     {
         if (!empty($place['image'])) return $place['image'];
-        if (($place['provider'] ?? '')==='google_sheet') return null;
-        if (empty($place['coordinates']) || empty($place['name'])) return null;
-        $path=resource_path('content/itinerary/place-photos.json');
+        $sheet=($place['provider'] ?? '')==='google_sheet';
+        if (empty($place['name']) || (!$sheet && empty($place['coordinates']))) return null;
+        $path=config('itinerary-photos.path') ?: resource_path('content/itinerary/place-photos.json');
         $records=is_file($path)?json_decode(file_get_contents($path),true):[];
         foreach ($records['places'] ?? [] as $record) {
-            if (in_array($this->name($place['name']),array_map($this->name(...),$record['names']),true)
-                && $this->distance($place['coordinates'],$record['coordinates'])<=$record['radius_metres']) return $record['image'];
+            $providers=$record['providers'] ?? null;
+            // Bản ghi dành cho dòng Google Sheet phải khai báo providers=["google_sheet"]; bản ghi cũ (theo tọa độ) không áp cho Sheet.
+            if ($sheet ? !(is_array($providers) && in_array('google_sheet',$providers,true)) : (is_array($providers) && !in_array($place['provider'] ?? '',$providers,true))) continue;
+            if (!in_array($this->name($place['name']),array_map($this->name(...),$record['names'] ?? []),true)) continue;
+            if (!empty($record['coordinates']) && !empty($place['coordinates'])) {
+                if ($this->distance($place['coordinates'],$record['coordinates'])<=($record['radius_metres'] ?? 150)) return $record['image'];
+                continue;
+            }
+            if ($sheet) return $record['image']; // Sheet thiếu tọa độ: khớp đúng tên đã duyệt
         }
+        if ($sheet) return null;
         return Cache::get($this->key($place))['image'] ?? null;
     }
 

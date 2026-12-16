@@ -16,6 +16,13 @@ class ReviewController extends Controller
         return response()->json($this->service->getHotelReviews($hotel_id,$data));
     }
 
+    /** Điểm + vài đánh giá từ Google Maps (chỉ hiển thị, ghi nguồn). Không có dữ liệu thì available=false. */
+    public function googleReviews(int $hotel_id, \App\Services\GooglePlacesReviews $google)
+    {
+        $hotel = \App\Models\Hotel::where('status', 'active')->findOrFail($hotel_id);
+        return response()->json($google->forPlace($hotel->google_place_id));
+    }
+
     public function store(Request $request)
     {
         $data=$request->validate([
@@ -24,7 +31,7 @@ class ReviewController extends Controller
             'rating_service'=>'nullable|integer|between:1,5','rating_location'=>'nullable|integer|between:1,5',
             'comment'=>'nullable|string|max:2000','status'=>'prohibited',
         ]);
-        return response()->json(['message'=>'Đã gửi đánh giá. Nội dung đang chờ Admin duyệt.','review'=>$this->service->create((int)auth('sanctum')->id(),$data)],201);
+        return response()->json(['message'=>'Đã đăng đánh giá của bạn. Cảm ơn bạn đã chia sẻ!','review'=>$this->service->create((int)auth('sanctum')->id(),$data)],201);
     }
 
     public function destroy(int $id)

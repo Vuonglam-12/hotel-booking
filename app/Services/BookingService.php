@@ -162,6 +162,7 @@ class BookingService
         }
         $booking->setRelation('payment', $payment);
         $booking->payment_method = $payment?->payment_method;
+        $booking->promotion = app(PromotionService::class)->forBooking((int) $booking->id);
         if (\App\Support\LocalBookingDemo::isDemo((int)$booking->id)) {
             $meta = DB::table('booking_demo')->where('booking_id',$booking->id)->first();
             $booking->is_demo = true;

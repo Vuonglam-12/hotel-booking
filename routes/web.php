@@ -14,11 +14,17 @@ use App\Http\Controllers\ExperienceController;
 */
 
 Route::get('/',             [WebController::class, 'home'])->name('home');
+Route::view('/car-rentals', 'transport.index')->name('car-rentals.index');
+Route::permanentRedirect('/thue-xe', '/car-rentals');
+Route::view('/car-rentals/vehicle', 'transport.car-detail')->name('car-rentals.vehicle');
+Route::get('/car-rentals/checkout', fn () => view('transport.car-checkout', ['orderId' => null]))->name('car-rentals.checkout');
+Route::get('/car-rentals/orders/{id}', fn (int $id) => view('transport.car-checkout', ['orderId' => $id]))->whereNumber('id')->name('car-rentals.order');
 Route::get('/hotels/{id}',  [WebController::class, 'hotelDetail'])->name('hotel.detail');
 Route::get('/booking/{id}', [WebController::class, 'booking'])->name('booking');
 Route::get('/login',        [WebController::class, 'login'])->name('login');
 Route::get('/register',     [WebController::class, 'register'])->name('register');
 Route::get('/deals',        [DealsController::class, 'index'])->name('deals');
+Route::get('/offers', [\App\Http\Controllers\PromotionController::class, 'offers'])->name('offers.index');
 Route::get('/blog',         [BlogController::class, 'index'])->name('blog');
 Route::get('/blog/{id}',    [BlogController::class, 'detail'])->name('blog.detail');
 Route::get('/cam-nang', [\App\Http\Controllers\GuideController::class, 'index'])->name('guides.index');
@@ -42,6 +48,8 @@ Route::middleware(\App\Http\Middleware\LocalBookingDemoOnly::class)->group(funct
 Route::get('/profile', fn() => view('user.profile'));
 Route::get('/password', fn() => view('user.password'));
 Route::get('/bookings', fn() => view('user.booking'));
+Route::get('/payments', fn() => view('user.payments'));
+Route::get('/my-orders', fn() => view('user.car-orders'))->name('car-orders');
 Route::get('/itineraries', fn() => view('user.itineraries'));
 Route::get('/settings', fn() => view('user.settings'));
 
@@ -57,7 +65,9 @@ Route::get('/reset-password/{token}', function ($token) {
 // ADMIN ROUTES - Blade views
 // ==========================================
 Route::prefix('admin')->name('admin.')->group(function () {
-    
+    Route::view('/promotions', 'admin.promotions')->name('promotions');
+    Route::view('/settings', 'admin.settings')->name('settings');
+
     // Login page (không cần middleware)
     Route::get('/login', function () {
         return view('admin.login');
@@ -91,6 +101,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             return view('admin.reviews');
         })->name('reviews');
         
+        Route::get('/cars', fn () => view('admin.cars'))->name('cars');
+
         Route::get('/revenue', function () { // Đây là trang quản lý doanh thu của admin
             return view('admin.revenue');
         })->name('revenue');

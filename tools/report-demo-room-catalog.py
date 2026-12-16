@@ -5,7 +5,7 @@ before=json.loads((ROOT/'storage/app/private/room-catalog-readiness-20261031/aud
 after=json.loads((ROOT/'storage/app/private/room-catalog-readiness-20261031/audit-current.json').read_text(encoding='utf8'))
 manifest=json.loads((ROOT/'database/data/demo-room-catalog-2026-10-31.json').read_text(encoding='utf8'))
 rates=json.loads((ROOT/'database/data/verified-room-rate-references-2026-11-01.json').read_text(encoding='utf8'))['records']
-with (ROOT/'docs/validation/room-type-enrichment-2026-10-31.csv').open(encoding='utf-8-sig',newline='') as f:
+with (ROOT/'docs/validation/rooms/room-type-enrichment-2026-10-31.csv').open(encoding='utf-8-sig',newline='') as f:
     original_catalog={int(r['hotel_id']):r for r in csv.DictReader(f)}
 http_quotes=json.loads((WORK/'http-quote-report.json').read_text(encoding='utf8'))
 applied=json.loads((WORK/'apply-report.json').read_text(encoding='utf8'));result=applied['result'];assert applied['checks']['all_passed']
@@ -36,7 +36,7 @@ for old_h in before['hotels']:
     if quotes:source+=f"; [7 báo giá]({quotes[0]['source_url']})"
     row={'hotel_id':h['id'],'hotel':h['name'],'types_before_initial_enrichment':int(original['before']),'types_before_demo_update':len(old_types),'types_after':len(new_types),'capacities_filled':sum(r['before']['capacity'] is None for r in selected),'room_amenities_added':sum(len(r['amenities_added']) for r in selected),'hotel_amenities_added':len(hotel_config['amenities_added']),'dated_quote_types':len(quotes),'physical_rooms':rooms,'catalog_source':original['source'],'price_gap':missing,'unverified_real_metadata':original['missing']}
     rows.append(row);lines.append(f"| {h['name']} (ID {h['id']}) | {original['before']} → {len(new_types)} | {rooms} | {source} | {missing} |")
-lines+=['','Chi tiết sức chứa/tiện ích thêm, giá và phần thông số thực tế chưa xác minh theo từng khách sạn: [CSV cập nhật](validation/room-catalog-update-2026-11-01.csv). Đối chiếu diện tích, giường, tên cũ và thông số còn thiếu nguồn: [báo cáo danh mục](room-type-enrichment-2026-10-31.md). Nguồn ảnh từng hạng: [báo cáo ảnh](room-type-photos-2026-10-31.md).']
+lines+=['','Chi tiết sức chứa/tiện ích thêm, giá và phần thông số thực tế chưa xác minh theo từng khách sạn: [CSV cập nhật](validation/rooms/room-catalog-update-2026-11-01.csv). Đối chiếu diện tích, giường, tên cũ và thông số còn thiếu nguồn: [báo cáo danh mục](room-type-enrichment-2026-10-31.md). Nguồn ảnh từng hạng: [báo cáo ảnh](room-type-photos-2026-10-31.md).']
 lines+=['','## Nguồn, kiểm tra và giới hạn','',
 '- [Cấu hình DEMO và các trường trước/sau](../database/data/demo-room-catalog-2026-10-31.json): sức chứa chỉ điền chỗ trống, tiện ích bổ sung theo giá dự án hoặc giá tham khảo xác minh được; không đổi dữ kiện cũ. 4 sức chứa mới lấy từ `HotelRoom.occupancy.maxValue` của [Cloudbeds chính thức MEANDER](https://hotels.cloudbeds.com/en/reservation/BscTin?currency=VND).',
 '- Nguồn giá khác đã thử: Trip.com trả lỗi 430 ở API phòng; Booking.com không giữ lựa chọn ngày/báo giá; Agoda không trả trang báo giá; Cloudbeds lỗi ở dữ liệu giá; các link đặt trực tiếp đang trả 404. Expedia trả CAPTCHA khi tra nhiều cơ sở, nên dừng phiên tra đó và giữ các giá chưa có bằng chứng trống. Không giải CAPTCHA hoặc lách kiểm soát truy cập.',
@@ -51,7 +51,7 @@ lines+=['## Tự kiểm tra trên website','',
 if (ROOT/'storage/app/private/room-admin-update-20261102/final-summary-20261104.json').exists():
     lines[2:2]=['**Cập nhật tiếp nối 04/11/2026:** người dùng đã cho phép tạo phòng quản lý và dùng giá thật tham khảo làm giá cơ bản dự án. Hiện có 1.119 phòng vật lý, 232/362 loại có giá cơ bản; các số 417 phòng và 234 loại chưa có tồn dưới đây là lịch sử ngày 01/11. [Báo cáo hiện tại](room-admin-update-2026-11-04.md).','']
 (ROOT/'docs/room-catalog-update-2026-11-01.md').write_text('\n'.join(lines),encoding='utf8')
-with (ROOT/'docs/validation/room-catalog-update-2026-11-01.csv').open('w',encoding='utf-8-sig',newline='') as f:
+with (ROOT/'docs/validation/rooms/room-catalog-update-2026-11-01.csv').open('w',encoding='utf-8-sig',newline='') as f:
     writer=csv.DictWriter(f,fieldnames=list(rows[0]));writer.writeheader();writer.writerows(rows)
 summary={'applied_on':'2026-11-01','hotels':40,'active_types':len(types),'archived_preserved':sum(t['status']=='archived' for h in after['hotels'] for t in h['types']),'missing_capacity':sum(t['capacity'] is None for t in types),'empty_room_amenities':sum(not t['amenities'] for t in types),'missing_base_price':sum(t['base_price'] is None for t in types),'new_dated_quote_types':len(rates),'physical_rooms':417,'without_physical_rooms':sum(t['physical_rooms']==0 for t in types),'result':result,'checks':applied['checks'],'http_quote_records':http_quotes,'http_40_hotel_rerun':'incomplete_timeout','additional_automated_tests':'stopped_per_approved_requirements'}
 (WORK/'final-summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf8');print(json.dumps(summary,ensure_ascii=False))

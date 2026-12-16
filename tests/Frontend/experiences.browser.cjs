@@ -29,7 +29,7 @@ const readHttp = (url, headers = {}) => new Promise((resolve,reject) => {
         fs.symlinkSync(path.join(stage.runtime,'uploads'),path.join(stage.runtime,'public','storage'),process.platform==='win32'?'junction':'dir');
         assert.equal(fs.realpathSync(path.join(stage.runtime,'public','storage')),fs.realpathSync(path.join(stage.runtime,'uploads')));
     }
-    const sources = ['resources/views/Layout.blade.php','resources/views/partials/layout/header.blade.php','resources/views/partials/layout/search.blade.php',
+    const sources = ['resources/views/layout.blade.php','resources/views/partials/layout/header.blade.php','resources/views/partials/layout/search.blade.php',
         'resources/views/admin/layouts/admin.blade.php','resources/views/admin/experiences.blade.php',
         ...fs.readdirSync(path.join(root,'resources/views/experiences')).filter(file=>file.endsWith('.blade.php')).map(file=>'resources/views/experiences/'+file)];
     const css = await postcss([tailwind({content:sources.map(file=>({raw:fs.readFileSync(path.join(root,file),'utf8'),extension:'html'}))})])

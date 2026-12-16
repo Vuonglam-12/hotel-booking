@@ -1,4 +1,4 @@
-@extends('Layout')
+@extends('layout')
 @section('title', $experience['name'].' — Trải nghiệm Angel')
 @section('description', $experience['summary'])
 @section('content')

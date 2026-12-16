@@ -21,9 +21,11 @@
     @include('admin.partials.styles')
 
     @include('admin.partials.room-type-validation-assets')
+    @include('admin.partials.compact-picker-styles')
     @stack('styles')
     @include('admin.partials.content-styles')
     @include('admin.partials.semantic-styles')
+    @include('admin.partials.appearance')
 </head>
 <body class="admin-ui">
     <a class="admin-skip-link" href="#adminMain">Đến nội dung chính</a>
@@ -181,5 +183,6 @@
     @include('admin.partials.navigation-script')
     @include('admin.partials.semantic-script')
     @stack('scripts')
+    @include('admin.partials.compact-picker-script')
 </body>
 </html>

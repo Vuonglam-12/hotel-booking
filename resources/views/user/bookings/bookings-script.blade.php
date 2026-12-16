@@ -91,7 +91,7 @@
         const payment = booking.payment;
         const method = payment?.payment_method ?? booking.payment_method;
         const status = payment?.display_status ?? payment?.payment_status;
-        const methods = { demo:'Thanh toán đặt phòng', cash: 'Tiền mặt', banking: 'Chuyển khoản', vnpay: 'VNPay', sepay: 'Chuyển khoản SePay', card: 'Thẻ', momo: 'MoMo', zalopay: 'ZaloPay' };
+        const methods = { demo:'Chuyển khoản QR', cash: 'Tiền mặt', banking: 'Chuyển khoản', vnpay: 'VNPay', sepay: 'Chuyển khoản SePay', card: 'Thẻ', momo: 'MoMo', zalopay: 'ZaloPay' };
         const states = { success: 'Đã thanh toán', pending: 'Chờ thanh toán', failed: 'Thanh toán thất bại', expired: 'Hết hạn thanh toán', refunded: 'Đã hoàn tiền', reconciliation: 'Cần đối soát', cancelled: 'Đã hủy' };
         return {
             method: methods[method] || (method ? 'Chưa xác định (' + String(method) + ')' : 'Chưa xác định'),
@@ -280,7 +280,7 @@
                         <span>${accountIcon('calendar-days')} ${checkIn} → ${checkOut}</span><span>${nights} đêm · ${guests} khách · ${rooms} phòng</span>
                         <span class="room-line">${escapeHtml(summary.labels)}</span>
                         <span class="payment-line"><strong>Thanh toán:</strong> <span class="payment-status" data-tone="${payment.tone}">${escapeHtml(payment.status)}</span> · ${escapeHtml(payment.method)}</span>
-                        ${ownReview?`<span class="payment-line"><strong>Đánh giá:</strong> <span class="payment-status" data-tone="${ownReview.status==='approved'?'success':ownReview.status==='pending'?'warning':'neutral'}">${({pending:'Chờ duyệt',approved:'Đã duyệt',hidden:'Tạm ẩn'})[ownReview.status]||'Đã gửi'}</span></span>`:''}
+                        ${ownReview?`<span class="payment-line"><strong>Đánh giá:</strong> <span class="payment-status" data-tone="${ownReview.status==='hidden'?'neutral':'success'}">${({approved:'Đã đăng',pending:'Đã đăng',hidden:'Tạm ẩn'})[ownReview.status]||'Đã gửi'}</span></span>`:''}
                     </div>
                     <div class="booking-card-footer"><div class="booking-price">${totalPrice}</div><div class="booking-actions">${actionButtons}</div></div>
                 </div></article>`;
@@ -360,7 +360,8 @@
                 <div class="detail-item"><span class="detail-label">Số khách</span><span class="detail-value">${guests}</span></div>
                 <div class="detail-item"><span class="detail-label">Phương thức</span><span class="detail-value">${escapeHtml(payment.method)}</span></div>
                 <div class="detail-item"><span class="detail-label">Thanh toán</span><span class="detail-value"><span class="payment-status" data-tone="${payment.tone}">${escapeHtml(payment.status)}</span></span></div>
-                <div class="detail-item"><span class="detail-label">Hóa đơn</span><span class="detail-value">${booking.invoice?.id ? escapeHtml(booking.is_demo ? 'AUREL-HD-'+String(booking.id).padStart(6,'0') : booking.invoice.invoice_no) : 'Chưa phát hành'}</span></div>
+                <div class="detail-item"><span class="detail-label">Hóa đơn</span><span class="detail-value">${booking.invoice?.id ? escapeHtml(booking.is_demo ? 'ANGEL-HD-'+String(booking.id).padStart(6,'0') : booking.invoice.invoice_no) : 'Chưa phát hành'}</span></div>
+                ${booking.promotion ? `<div class="detail-item"><span class="detail-label">Tiền phòng</span><span class="detail-value">${formatPrice(booking.promotion.subtotal)}</span></div><div class="detail-item"><span class="detail-label">Mã giảm giá</span><span class="detail-value">${escapeHtml(booking.promotion.code)} · −${formatPrice(booking.promotion.discount_amount)}</span></div>` : ''}
                 <div class="detail-item" style="grid-column: span 2;"><span class="detail-label">Ghi chú</span><span class="detail-value">${escapeHtml(note)}</span></div>
             </div>
             <hr class="detail-divider">
@@ -605,7 +606,7 @@
             // Mark as reviewed
             reviewedBookingIds.add(selectedReviewBookingId);
             ownHotelReviews.set(Number(hotelId),data.review);
-            showToast(data.message || 'Đã gửi đánh giá, đang chờ Admin duyệt.', 'success');
+            showToast(data.message || 'Đã đăng đánh giá của bạn.', 'success');
             if (btn) btn.disabled = false;
             closeReviewModal();
             // Re-render list to hide review button

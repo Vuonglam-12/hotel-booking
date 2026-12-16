@@ -22,7 +22,7 @@ Descriptor bắt buộc phải khớp tên database/username theo nonce, thư m�
 
 Cache, compiled views, upload và Chrome profile đều thuộc runtime riêng. Router test chỉ cho phép hai module, API Admin liên quan và `/api/admin/me`; các luồng Booking/Payment/AI không được đưa vào môi trường kiểm thử. Mail/Notification dùng fake và HTTP client chặn request ra ngoài. Không có bảng booking/payment/itinerary trong schema test.
 
-Bằng chứng bền vững đã loại bỏ password, token và descriptor bí mật: [validation/catalog-mysql-b9bfb9f66452.json](validation/catalog-mysql-b9bfb9f66452.json). File này chứa identity, GRANT, schema/index/FK, kết quả import, 21 nhóm Chrome, SHA-256 nguồn đã kiểm thử và trạng thái shutdown. Không chia sẻ `stage.json`, `bootstrap-secret.json`, `root-init.sql` hoặc `browser-state.json` vì chúng chứa thông tin truy cập synthetic của runner.
+Bằng chứng bền vững đã loại bỏ password, token và descriptor bí mật: [validation/catalog/catalog-mysql-b9bfb9f66452.json](validation/catalog/catalog-mysql-b9bfb9f66452.json). File này chứa identity, GRANT, schema/index/FK, kết quả import, 21 nhóm Chrome, SHA-256 nguồn đã kiểm thử và trạng thái shutdown. Không chia sẻ `stage.json`, `bootstrap-secret.json`, `root-init.sql` hoặc `browser-state.json` vì chúng chứa thông tin truy cập synthetic của runner.
 
 ## B. Migration và dữ liệu
 
@@ -101,7 +101,7 @@ File mới của giai đoạn này:
 - Isolation/fixtures: `tests/Support/CatalogMysqlEnvironment.php`, `CatalogMysqlFixture.php`, `catalog_mysql_bootstrap.php`.
 - Runner/control/router: `tests/Support/run_catalog_mysql_integration.cjs`, `catalog_mysql_control.php`, `catalog_mysql_browser_router.php`.
 - Chrome: `tests/Frontend/catalog-mysql.browser.cjs`.
-- Báo cáo và bằng chứng: tài liệu này và `docs/validation/catalog-mysql-b9bfb9f66452.json`.
+- Báo cáo và bằng chứng: tài liệu này và `docs/validation/catalog/catalog-mysql-b9bfb9f66452.json`.
 
 ## F. Điều kiện còn thiếu trước khi triển khai vào hotel_booking
 
