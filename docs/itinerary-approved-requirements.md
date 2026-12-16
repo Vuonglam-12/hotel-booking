@@ -718,3 +718,8 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 ## Báo cáo đồ án – vẽ lại Hình 3.2 và Hình 3.3 (16/12/2026)
 - Hình 3.2 (use case nhóm đặt phòng): thêm use case "Áp dụng mã giảm giá" (extend của Đặt phòng); Khách hàng đặt trong sơ đồ, nối với Đặt phòng và Hủy đơn; nhãn include/extend không đè lên mũi tên.
 - Hình 3.3 (activity đặt phòng): thêm bước "Nhập mã giảm giá (nếu có)" của khách sau khi xem báo giá; điều kiện rẽ nhánh đặt trong hình thoi; giữ nguyên nhánh "Hết hạn" của Bộ lập lịch (chưa đổi sang "Đã hủy/hết hạn thanh toán" vì cần người dùng chốt cùng các mục 2.2, 3.2.3, 3.2.6, 4.4.3, UC-06, Test 7).
+
+## Báo cáo đồ án – căn chỉnh bảng theo yêu cầu của giáo viên (16/12/2026)
+- Giáo viên yêu cầu mọi bảng phải canh theo Table Layout → Alignment → Align Center (căn giữa cả ngang và dọc trong ô).
+- Áp dụng cho cả 9 bảng (3.1–3.6, 4.1, 4.2, 5.1): tất cả đoạn trong ô đặt `jc=center` (trước đó chỉ tiêu đề và cột STT căn giữa, các cột chữ căn trái), vAlign giữ `center`. Không có chiều cao hàng cố định, nên chữ không bị cắt; độ rộng bảng, nội dung và số trang (53) không đổi.
+- Quy tắc này thay cho ghi chú cũ "chữ trong bảng căn trái" ở các lần rà soát trước: bảng căn giữa theo yêu cầu giáo viên.
