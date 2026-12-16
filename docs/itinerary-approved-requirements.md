@@ -704,6 +704,6 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 
 ## Báo cáo đồ án – mục 5.1 (v12, 16/12/2026)
 - Mục 5.1 chỉ ghi tính năng đã hoàn thành; hạn chế chưa làm xong nằm ở 5.2, không ghi ở 5.1 và Bảng 5.1.
-- Bổ sung vào 5.1: mã giảm giá, ttự hủy đơn quá hạn, xác thực chữ ký HMAC-SHA256 và tự đồng bộ payOS, giới hạn tần suất trợ lý AI/lịch trình.
+- Bổ sung vào 5.1: mã giảm giá, tự hủy đơn quá hạn, xác thực chữ ký HMAC-SHA256 và tự đồng bộ payOS, giới hạn tần suất trợ lý AI/lịch trình.
 - Bảng 5.1 giữ 8 mục tiêu theo mục 1.2; cột Ghi chú chỉ nêu phần đã làm (bỏ "chưa dùng Google Maps", "hoàn tiền thủ công", "cần khóa API").
 - Hoàn tiền và giá cuối tuần chưa được push nên chưa đưa vào 5.1; thêm sau khi code được đẩy lên.
