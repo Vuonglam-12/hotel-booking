@@ -707,3 +707,7 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Bổ sung vào 5.1: mã giảm giá, tự hủy đơn quá hạn, xác thực chữ ký HMAC-SHA256 và tự đồng bộ payOS, giới hạn tần suất trợ lý AI/lịch trình.
 - Bảng 5.1 giữ 8 mục tiêu theo mục 1.2; cột Ghi chú chỉ nêu phần đã làm (bỏ "chưa dùng Google Maps", "hoàn tiền thủ công", "cần khóa API").
 - Hoàn tiền và giá cuối tuần chưa được push nên chưa đưa vào 5.1; thêm sau khi code được đẩy lên.
+
+## Báo cáo đồ án – rà soát định dạng bản v11 của người dùng (16/12/2026)
+- Chỉ sửa định dạng, không đổi nội dung: thu nhỏ Hình 4.11 còn 86% để không để trống nửa trang 29; thêm khoảng cách trước tiêu đề 5.2 (sát Bảng 5.1); cập nhật số trang mục lục (báo cáo còn 53 trang; 4.3.6 → 30, 4.4 → 33, 4.4.2–4.4.4 → 34, 4.4.5 → 35, 4.4.6 và 4.5 → 36, Chương 5 và 5.1 → 40, 5.2 → 41, 5.3 → 42, Tài liệu tham khảo → 43).
+- Bản người dùng upload vẫn giữ 5.1/Bảng 5.1/5.2 cũ (chưa có nội dung v12); khi hợp nhất cần áp dụng lại nội dung 5.1 của v12 và bản 5.2 rút gọn.
