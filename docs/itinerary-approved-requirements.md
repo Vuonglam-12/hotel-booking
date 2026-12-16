@@ -688,3 +688,9 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Câu truy vấn khóa dòng ghi đầy đủ `SELECT ... FROM ... FOR UPDATE`. Số hóa đơn hiển thị là `ANGEL-HD-NNNNNN` (NNNNNN = mã đơn, đủ 6 chữ số), đúng với code đang chạy.
 - Mọi bảng: căn giữa theo chiều dọc; tiêu đề căn giữa; cột chỉ chứa số (STT, phiên bản) căn giữa; cột chữ căn trái.
 - Còn mở: thầy yêu cầu dữ liệu demo đúng giá thực tế (không dùng 2.000đ). Người dùng sẽ tự làm lại demo thanh toán và gửi ảnh mới; sau đó cập nhật Hình 4.5–4.11 cho cùng một phòng, cùng ngày, cùng giá.
+
+## Ghi chú báo cáo – demo đặt phòng #19 (16/12/2026)
+
+- Hình 4.2–4.11 thay bằng ảnh chụp thật từ người dùng: MEANDER Sai Gon, phòng tập thể nam nữ 400.000 đ/đêm, 16/12 → 17/12/2026, 4 khách, đơn #19 (thay dữ liệu 2.000 đ theo góp ý của thầy). Hình 4.4 và 4.11 chia hai cột; Hình 4.10 che số tài khoản (`9883•••••8899`).
+- Hình 4.9 (email + hóa đơn PDF) dựng lại từ đúng template `emails/booking_confirmed.blade.php` và `pdf/invoice.blade.php` với dữ liệu đơn #19 (không phải ảnh Gmail thật); số hóa đơn hiển thị `ANGEL-HD-000019`. Mã hiển thị `ANGEL-HD-NNNNNN` đúng với code cho đơn demo (`DEMO-INV-{id}`); đơn thường dùng `INV-YYYYMMDD-NNNN`.
+- Còn mở: ảnh báo giá Hình 4.5 và ảnh chi tiết Hình 4.4 độ phân giải thấp, cần chụp lại nét hơn; Hình 4.8 đang hiện dòng "Chưa gửi được email xác nhận" do SMTP chưa cấu hình trên máy dev.
