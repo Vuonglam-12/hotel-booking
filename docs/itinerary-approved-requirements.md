@@ -701,3 +701,9 @@ Chi tiết kỹ thuật: [trình soạn lịch](itinerary-two-step-editor.md), [
 - Phát hiện còn mở (chờ người dùng duyệt, chưa sửa nội dung): đơn quá hạn trong code chuyển `cancelled` (cancelled_by=system) + payment `expired`, báo cáo ghi `expired`; mục 5.3 còn ghi "thêm mã giảm giá, gửi email thật" nhưng hệ thống đã có; quy tắc đánh giá (code: đơn confirmed/completed đã thanh toán, không cần lưu trú xong); đồng hồ giữ chỗ hiển thị ở bước 2 chứ không phải bước 1; Hình 4.3 thực chất là trang chủ; Hình 4.11 còn đơn 2.000/1.000 VND; thiếu mô tả hoàn tiền thủ công và quy tắc giá cuối tuần (chờ code).
 
 - 16/12/2026: viết lại mục 5.2 (làm rõ thanh toán payOS chạy đủ quy trình nhưng webhook cần máy chủ công khai; giới hạn khác) và 5.3 (hướng phát triển dành cho người có kinh nghiệm: vận hành quy mô thật/DevOps, Google Maps, channel manager, hoàn tiền tự động + hóa đơn điện tử, kiểm thử xâm nhập + dữ liệu cá nhân, định giá động/AI). Bỏ "thêm mã giảm giá, gửi email thật" vì đã có trong hệ thống; bỏ ý mua tên miền.
+
+## Báo cáo đồ án – mục 5.1 (v12, 16/12/2026)
+- Mục 5.1 chỉ ghi tính năng đã hoàn thành; hạn chế chưa làm xong nằm ở 5.2, không ghi ở 5.1 và Bảng 5.1.
+- Bổ sung vào 5.1: mã giảm giá, ttự hủy đơn quá hạn, xác thực chữ ký HMAC-SHA256 và tự đồng bộ payOS, giới hạn tần suất trợ lý AI/lịch trình.
+- Bảng 5.1 giữ 8 mục tiêu theo mục 1.2; cột Ghi chú chỉ nêu phần đã làm (bỏ "chưa dùng Google Maps", "hoàn tiền thủ công", "cần khóa API").
+- Hoàn tiền và giá cuối tuần chưa được push nên chưa đưa vào 5.1; thêm sau khi code được đẩy lên.
